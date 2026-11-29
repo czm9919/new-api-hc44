@@ -35,10 +35,6 @@ var ErrInsufficientWalletQuota = errors.New("wallet quota insufficient")
 type WalletFunding struct {
 	userId   int
 	consumed int // 实际预扣的用户额度
-	// useFreeQuota 本次计费是否允许消耗免费额度（FreeQuotaAllowedGroups
-	// 分组白名单 + FreeQuotaAllowedModels 模型白名单同时放行才允许）。
-	// 预扣/补扣沿同一策略执行，避免预扣吃免费、补扣吃付费（或反之）的不一致。
-	useFreeQuota bool
 }
 
 func (w *WalletFunding) Source() string { return BillingSourceWallet }
@@ -47,7 +43,7 @@ func (w *WalletFunding) PreConsume(amount int) error {
 	if amount <= 0 {
 		return nil
 	}
-	reserved, err := model.TryReserveUserQuotaUseFree(w.userId, amount, w.useFreeQuota)
+	reserved, err := model.TryReserveUserQuota(w.userId, amount)
 	if err != nil {
 		return err
 	}
@@ -64,9 +60,6 @@ func (w *WalletFunding) Settle(delta int) error {
 		return nil
 	}
 	if delta > 0 {
-		if !w.useFreeQuota {
-			return model.DecreaseUserQuotaPaidOnly(w.userId, delta, false)
-		}
 		return model.DecreaseUserQuota(w.userId, delta, false)
 	}
 	return model.IncreaseUserQuota(w.userId, -delta, false)

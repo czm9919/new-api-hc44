@@ -34,7 +34,6 @@ import {
   Box,
   ClipboardList,
   CreditCard,
-  Dices,
   FileBarChart,
   FileText,
   FlaskConical,
@@ -213,14 +212,6 @@ export const NAV_CATALOG: NavCatalogGroup[] = [
         titleKey: 'Key Pool',
         url: '/contribute-key',
         icon: KeyRound,
-      },
-      {
-        // v1.1.0 M2 大转盘：每日免费抽奖，奖品进免费额度；
-        // 与免费模型共用「绑定 QQ」门禁。
-        id: 'personal.lottery',
-        titleKey: 'Lucky Wheel',
-        url: '/lottery',
-        icon: Dices,
       },
       {
         // hc48 加速专线：按月付费解锁专用分组，出口走代理线路。

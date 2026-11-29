@@ -230,8 +230,6 @@ export interface UserWalletData {
   username: string
   /** Current quota balance */
   quota: number
-  /** 免费余额（签到等赠送），是 quota 中的免费部分；仅可在免费分组消耗 */
-  free_quota: number
   /** Total used quota */
   used_quota: number
   /** Total request count */

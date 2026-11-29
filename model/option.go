@@ -292,11 +292,6 @@ func InitOptionMap() {
 	common.OptionMap["MjActionCheckSuccessEnabled"] = strconv.FormatBool(setting.MjActionCheckSuccessEnabled)
 	common.OptionMap["DemoSiteEnabled"] = strconv.FormatBool(operation_setting.DemoSiteEnabled)
 	common.OptionMap["SelfUseModeEnabled"] = strconv.FormatBool(operation_setting.SelfUseModeEnabled)
-	common.OptionMap["FreeQuotaAllowedGroups"] = GetFreeQuotaAllowedGroups()
-	// v1.1.0 M2 · B89 免费额度可用模型白名单（逗号分隔，支持 prefix* 通配，空=不限制）
-	common.OptionMap["FreeQuotaAllowedModels"] = GetFreeQuotaAllowedModels()
-	// 余额显示配置（hc23）：付费余额 / 免费额度在用户管理列表如何展示。
-	common.OptionMap[common.BalanceDisplaySettingOptionKey] = common.BalanceDisplaySettingDefault
 	// 自定义 Head 代码（hc24）：原样插入首页 </head> 之前，用于站长验证/统计/第三方挂件。
 	common.OptionMap[common.CustomHeadHTMLOptionKey] = ""
 	common.OptionMap["ModelRequestRateLimitEnabled"] = strconv.FormatBool(setting.ModelRequestRateLimitEnabled)
@@ -429,9 +424,6 @@ func validateOptionValue(key string, value string) error {
 	}
 	if key == "MaxTokenAutoGroups" {
 		return setting.ValidateMaxTokenAutoGroups(value)
-	}
-	if key == common.BalanceDisplaySettingOptionKey {
-		return common.ValidateBalanceDisplaySetting(value)
 	}
 	if key == common.CustomHeadHTMLOptionKey {
 		return common.ValidateCustomHeadHTML(value)
@@ -688,10 +680,6 @@ func updateOptionMap(key string, value string) (err error) {
 		jsplugin.DefaultRegistry.SetDisabledFactoryKeys(setting.ParseTaskPluginDisabledFactoryKeys(value))
 	}
 	switch key {
-	case "FreeQuotaAllowedGroups":
-		SetFreeQuotaAllowedGroups(value)
-	case "FreeQuotaAllowedModels":
-		SetFreeQuotaAllowedModels(value)
 	case "EmailDomainWhitelist":
 		common.EmailDomainWhitelist = strings.Split(value, ",")
 	case "SMTPServer":

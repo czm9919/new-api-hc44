@@ -14,7 +14,7 @@ import (
 // QQ 机器人接入配置（v1.1.0 M2 管理端）
 //
 // 与 service/qq_gate.go 的分工：
-//   - qq_gate.go 负责「运行时判定」（令牌比对、免费模型门禁）
+//   - qq_gate.go 负责「运行时判定」（令牌比对）
 //   - 本文件负责「配置读写」（展示用视图、令牌轮换/清除、输入校验）
 //
 // 令牌只写不读：任何接口都不会回显明文，管理端只看到尾号提示。
@@ -36,8 +36,6 @@ type QQAgentConfig struct {
 	AgentConfigured bool `json:"agent_configured"`
 	// AgentTokenHint 令牌尾号提示，形如 "••••f0c1"；未配置为空。
 	AgentTokenHint string `json:"agent_token_hint"`
-	// RequireForFree 免费模型是否要求绑定 QQ。
-	RequireForFree bool `json:"require_for_free"`
 	// BoundUsers 已绑定 QQ 的用户数。
 	BoundUsers int64 `json:"bound_users"`
 	// ActiveBindCodes 未使用且未过期的绑定码数量。
@@ -106,8 +104,7 @@ func GetQQAgentConfig() QQAgentConfig {
 	token := GetQQAgentToken()
 	config := QQAgentConfig{
 		AgentConfigured: token != "",
-		AgentTokenHint:  MaskQQAgentToken(token),
-		RequireForFree:  QQRequireForFreeEnabled(),
+		AgentTokenHint: MaskQQAgentToken(token),
 	}
 	if bound, err := model.CountQQBoundUsers(); err == nil {
 		config.BoundUsers = bound
@@ -127,8 +124,8 @@ func persistQQAgentOptions(values map[string]string) error {
 // 语义（与旧版「空串=保持原值」相比更明确，前端也按这套调用）：
 //   - clearToken=true：删除令牌（绑定码接口立刻回到 503）
 //   - token 非空：写入新令牌（覆盖旧的）
-//   - token 为空且 clearToken=false：只改 require_for_free，不动令牌
-func SaveQQAgentSettings(token string, clearToken bool, requireForFree bool) (QQAgentConfig, error) {
+//   - token 为空且 clearToken=false：什么都不改
+func SaveQQAgentSettings(token string, clearToken bool) (QQAgentConfig, error) {
 	token = strings.TrimSpace(token)
 	if clearToken && token != "" {
 		return QQAgentConfig{}, &QQAgentTokenError{
@@ -140,9 +137,7 @@ func SaveQQAgentSettings(token string, clearToken bool, requireForFree bool) (QQ
 			return QQAgentConfig{}, err
 		}
 	}
-	values := map[string]string{
-		QQRequireForFreeOptionKey: fmt.Sprintf("%t", requireForFree),
-	}
+	values := map[string]string{}
 	if clearToken {
 		values[QQAgentTokenOptionKey] = ""
 	} else if token != "" {

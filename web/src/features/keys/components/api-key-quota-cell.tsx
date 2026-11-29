@@ -73,27 +73,8 @@ export function ApiKeyQuotaCell(props: ApiKeyQuotaCellProps) {
     : `${remainingDescription}; ${usageDescription}`
 
   const details = []
-  // 免费（每日赠送）余额是剩余额度的一部分，剩下即付费余额；两者分开展示，便于运营核对。
-  const freeRemaining = Math.min(
-    Math.max(props.apiKey.free_quota ?? 0, 0),
-    Math.max(remaining, 0)
-  )
-  const paidRemaining = Math.max(remaining - freeRemaining, 0)
   if (!props.apiKey.unlimited_quota) {
     details.push({ label: t('Remaining'), value: formattedRemaining })
-    // 只有确实存在免费余额时才拆分展示；纯付费 token 再列一行「付费余额」纯属噪音。
-    if (freeRemaining > 0) {
-      details.push({
-        label: t('Free balance'),
-        value: formatQuotaWithCurrency(freeRemaining, { showSymbol: false }),
-      })
-      if (paidRemaining > 0) {
-        details.push({
-          label: t('Paid balance'),
-          value: formatQuotaWithCurrency(paidRemaining, { showSymbol: false }),
-        })
-      }
-    }
   }
   details.push({ label: t('Used amount'), value: formattedUsed })
   if (!props.apiKey.unlimited_quota) {
@@ -101,7 +82,7 @@ export function ApiKeyQuotaCell(props: ApiKeyQuotaCellProps) {
   }
   if (props.apiKey.daily_gift_quota > 0) {
     details.push({
-      label: t('Daily gifted balance'),
+      label: t('Daily quota'),
       value: formatQuotaWithCurrency(props.apiKey.daily_gift_quota, {
         showSymbol: false,
       }),

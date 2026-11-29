@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next'
 import { SectionPageLayout } from '@/components/layout'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
-import { api, getSelf } from '@/lib/api'
+import { getSelf } from '@/lib/api'
 
 import { AffiliateRewardsCard } from './components/affiliate-rewards-card'
 import { BillingHistoryDialog } from './components/dialogs/billing-history-dialog'
@@ -79,24 +79,6 @@ export function Wallet(props: WalletProps) {
   const [selectedCreemProduct, setSelectedCreemProduct] =
     useState<CreemProduct | null>(null)
   const [showSubscriptionPanel, setShowSubscriptionPanel] = useState(true)
-  const [freeQuota, setFreeQuota] = useState(0)
-
-  // 免费额度（号池每日赠送剩余）与付费余额分开展示；无号池订阅时为 0。
-  useEffect(() => {
-    api
-      .get('/api/user/key-pool/cards')
-      .then((res) => {
-        const cards = Array.isArray(res.data?.data) ? res.data.data : []
-        const total = cards.reduce(
-          (sum: number, c: { free_quota?: number }) =>
-            sum + (c.free_quota ?? 0),
-          0
-        )
-        setFreeQuota(total)
-      })
-      .catch(() => setFreeQuota(0))
-  }, [])
-
   const { status } = useStatus()
   const { currency } = useSystemConfig()
   const { topupInfo, presetAmounts, loading: topupLoading } = useTopupInfo()
@@ -305,7 +287,7 @@ export function Wallet(props: WalletProps) {
         <SectionPageLayout.Title>{t('Wallet')}</SectionPageLayout.Title>
         <SectionPageLayout.Content>
           <div className='mx-auto flex w-full max-w-7xl flex-col gap-4 sm:gap-5'>
-            <WalletStatsCard user={user} loading={userLoading} freeQuota={freeQuota} />
+            <WalletStatsCard user={user} loading={userLoading} />
 
             <div
               className={

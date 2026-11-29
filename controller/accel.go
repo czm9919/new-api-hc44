@@ -208,7 +208,7 @@ func GetAccelOverview(c *gin.Context) {
 			}
 		}
 	}
-	paidBalance := int64(user.Quota - user.FreeQuota)
+	paidBalance := int64(user.Quota)
 	if paidBalance < 0 {
 		paidBalance = 0
 	}

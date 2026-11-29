@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Activity, BarChart3, Gift, WalletCards } from 'lucide-react'
+import { Activity, BarChart3, WalletCards } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { IconBadge, type IconBadgeTone } from '@/components/ui/icon-badge'
@@ -28,16 +28,14 @@ import type { UserWalletData } from '../types'
 interface WalletStatsCardProps {
   user: UserWalletData | null
   loading?: boolean
-  /** 免费额度合计（号池每日赠送剩余），与付费余额分开展示 */
-  freeQuota?: number
 }
 
 export function WalletStatsCard(props: WalletStatsCardProps) {
   const { t } = useTranslation()
   if (props.loading) {
     return (
-      <div className='grid grid-cols-2 divide-x rounded-lg border sm:grid-cols-4'>
-        {['balance', 'free', 'usage', 'requests'].map((key) => (
+      <div className='grid grid-cols-2 divide-x rounded-lg border sm:grid-cols-3'>
+        {['balance', 'usage', 'requests'].map((key) => (
           <div key={key} className='min-w-0 px-2.5 py-2.5 sm:px-5 sm:py-4'>
             <Skeleton className='h-3.5 w-full' />
             <Skeleton className='mt-2 h-6 w-full sm:h-7' />
@@ -48,11 +46,6 @@ export function WalletStatsCard(props: WalletStatsCardProps) {
     )
   }
 
-  // hc20 免费/付费余额隔离：付费余额 = 总余额 - 免费余额（签到等赠送部分）。
-  const userFreeQuota = props.user?.free_quota ?? 0
-  const paidBalance = Math.max(0, (props.user?.quota ?? 0) - userFreeQuota)
-  // 免费余额 = 用户级赠送（签到）+ 号池 token 每日赠送剩余。
-  const freeBalance = userFreeQuota + (props.freeQuota ?? 0)
 
   const stats: {
     label: string
@@ -62,18 +55,11 @@ export function WalletStatsCard(props: WalletStatsCardProps) {
     tone: IconBadgeTone
   }[] = [
     {
-      label: t('Paid balance'),
-      value: formatQuota(paidBalance),
+      label: t('Available Balance'),
+      value: formatQuota(props.user?.quota ?? 0),
       description: t('Recharged balance'),
       icon: WalletCards,
       tone: 'success',
-    },
-    {
-      label: t('Free quota'),
-      value: formatQuota(freeBalance),
-      description: t('Sign-in rewards + key pool daily gift'),
-      icon: Gift,
-      tone: 'info',
     },
     {
       label: t('Total Usage'),
@@ -92,7 +78,7 @@ export function WalletStatsCard(props: WalletStatsCardProps) {
   ]
 
   return (
-    <div className='grid grid-cols-2 divide-x rounded-lg border sm:grid-cols-4'>
+    <div className='grid grid-cols-2 divide-x rounded-lg border sm:grid-cols-3'>
       {stats.map((item) => (
         <div key={item.label} className='min-w-0 px-2.5 py-2.5 sm:px-5 sm:py-4'>
           <div className='flex items-center gap-1.5 sm:gap-2.5'>

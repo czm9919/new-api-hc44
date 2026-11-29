@@ -152,7 +152,7 @@ func TestGetKeyPoolTokensListsPoolTokens(t *testing.T) {
 
 	tokens := []model.Token{
 		{UserId: 1, Key: "pool-token-aaaaaaaa", Status: 1, Name: "英伟达NVIDIA-号池token-1",
-			SourceChannelId: ch.Id, DailyGiftQuota: 50000, RemainQuota: 20000, FreeQuota: 20000},
+			SourceChannelId: ch.Id, DailyGiftQuota: 50000, RemainQuota: 20000},
 		{UserId: 2, Key: "pool-token-bbbbbbbb", Status: 1, Name: "英伟达NVIDIA-号池token-2",
 			SourceChannelId: ch.Id, DailyGiftQuota: 10000, RemainQuota: 0},
 	}
@@ -207,7 +207,7 @@ func TestResetKeyPoolTokenQuota(t *testing.T) {
 	ch := newPoolChannel(t, "英伟达NVIDIA-号池-1", "k1", "model-a")
 	tk := &model.Token{
 		UserId: 1, Key: "pool-token-dddddddd", Status: 1, Name: "t1",
-		SourceChannelId: ch.Id, DailyGiftQuota: 8888, RemainQuota: 100, FreeQuota: 100,
+		SourceChannelId: ch.Id, DailyGiftQuota: 8888, RemainQuota: 100,
 	}
 	require.NoError(t, tk.Insert())
 
@@ -215,7 +215,6 @@ func TestResetKeyPoolTokenQuota(t *testing.T) {
 	var got model.Token
 	require.NoError(t, model.DB.First(&got, "id = ?", tk.Id).Error)
 	assert.Equal(t, 8888, got.RemainQuota)
-	assert.Equal(t, 8888, got.FreeQuota)
 
 	// 非号池 Token（没有每日额度）不允许重置
 	plain := &model.Token{UserId: 1, Key: "plain-token-eeeeeeee", Status: 1, Name: "t2"}

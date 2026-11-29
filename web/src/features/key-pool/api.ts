@@ -27,8 +27,6 @@ export interface KeyPoolResult {
     key: string
     remain_quota: number
     daily_gift_quota: number
-    free_quota?: number
-    paid_quota?: number
   }[]
   invalid_keys: string[]
   message: string
@@ -40,8 +38,6 @@ export interface KeyPoolCard {
   provider_label: string
   daily_quota: number
   remain_quota: number
-  free_quota: number
-  paid_quota: number
   next_reset: number
   alive: boolean
 }
@@ -58,13 +54,6 @@ export interface KeyPoolSettings {
   allow_user_contribute: boolean
   /** 号池渠道是否自动从上游拉取模型列表。 */
   auto_bind_models: boolean
-  /** 免费额度（签到奖励）可用分组白名单，逗号分隔；空表示不限制。 */
-  free_quota_allowed_groups: string
-  /**
-   * 免费额度可用模型白名单，逗号分隔，支持 `prefix*` 通配；空表示不限制。
-   * 与分组白名单是「同时满足」关系：分组合格但模型不在白名单内时仍扣付费余额。
-   */
-  free_quota_allowed_models: string
   /** 单模型自动检查+自动下架开关。 */
   model_auto_check_enabled: boolean
 }
@@ -119,7 +108,6 @@ export interface KeyPoolTokenRow {
   status: number
   daily_gift_quota: number
   remain_quota: number
-  free_quota: number
   source_channel_id: number
   provider: string
   provider_label: string

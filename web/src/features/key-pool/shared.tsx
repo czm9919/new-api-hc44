@@ -35,8 +35,6 @@ export function ResultPanel({ result, onDone }: { result: KeyPoolResult; onDone?
       key: k,
       remain_quota: 0,
       daily_gift_quota: 0,
-      free_quota: 0,
-      paid_quota: 0,
     }))
   const nothingCreated = (result.valid_count ?? 0) === 0 && (result.tokens_created ?? 0) === 0
   // 渠道实际绑定的模型：渠道模型是精确匹配，这里把结果显式展示出来，方便确认号池真的可用。
@@ -154,11 +152,11 @@ export function ResultPanel({ result, onDone }: { result: KeyPoolResult; onDone?
                     </Button>
                   </div>
                   <div className='mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground'>
-                    <span className='text-emerald-600 dark:text-emerald-400'>
-                      免费余额：<b className='tabular-nums'>{fmtQuota(tk.free_quota ?? 0)}</b>
+                    <span>
+                      可用余额：<b className='tabular-nums text-foreground'>{fmtQuota(tk.remain_quota ?? 0)}</b>
                     </span>
                     <span>
-                      付费余额：<b className='tabular-nums text-foreground'>{fmtQuota((tk.remain_quota ?? 0) - (tk.free_quota ?? 0))}</b>
+                      每日额度：<b className='tabular-nums text-foreground'>{fmtQuota(tk.daily_gift_quota ?? 0)}</b>
                     </span>
                   </div>
                 </li>

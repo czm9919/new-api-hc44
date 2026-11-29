@@ -32,7 +32,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { useBalanceDisplay } from '@/hooks/use-balance-display'
 import { getCurrencyDisplay } from '@/lib/currency'
 import { formatQuota } from '@/lib/format'
 import { useSystemConfigStore } from '@/stores/system-config-store'
@@ -52,10 +51,6 @@ export function useUsersColumns(): ColumnDef<User>[] {
   const currencyConfig = useSystemConfigStore((state) => state.config.currency)
   const { meta: currency } = getCurrencyDisplay()
   const quotaUnit = currency.kind === 'tokens' ? t('Tokens') : currency.symbol
-  const balanceDisplay = useBalanceDisplay()
-  // 拆分展示要同时满足「全局总开关」与「用户管理列表开关」
-  const splitBalance =
-    balanceDisplay.splitEnabled && balanceDisplay.showInUserList
   return useMemo<ColumnDef<User>[]>(
     () => [
       {
@@ -194,20 +189,11 @@ export function useUsersColumns(): ColumnDef<User>[] {
         cell: ({ row }) => {
           const user = row.original
           return (
-            <UserQuotaCell
-              remaining={user.quota}
-              used={user.used_quota}
-              freeQuota={user.free_quota ?? 0}
-              split={splitBalance}
-              hideFree={balanceDisplay.hideFree}
-              paidLabel={balanceDisplay.paidLabel}
-              freeLabel={balanceDisplay.freeLabel}
-            />
+            <UserQuotaCell remaining={user.quota} used={user.used_quota} />
           )
         },
-        // 拆成「付费余额 / 免费额度 / 已用」三行后 160px 摆不下两列标签+数值
-        size: splitBalance ? 200 : 160,
-        minSize: splitBalance ? 200 : 160,
+        size: 160,
+        minSize: 160,
         meta: { mobileOrder: 40 },
       },
       {
@@ -314,6 +300,6 @@ export function useUsersColumns(): ColumnDef<User>[] {
     ],
     // formatQuota reads the currency configuration from the store.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, quotaUnit, currencyConfig, balanceDisplay, splitBalance]
+    [t, quotaUnit, currencyConfig]
   )
 }

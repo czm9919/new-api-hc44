@@ -399,15 +399,7 @@ func NewBillingSession(c *gin.Context, relayInfo *relaycommon.RelayInfo, preCons
 		if err != nil {
 			return nil, types.NewError(err, types.ErrorCodeQueryDataError, types.ErrOptionWithSkipRetry())
 		}
-		// 免费额度白名单（分组 hc17 + 模型 hc31-B89）之外的计费，
-		// 只有付费余额可用（quota - free_quota）。
-		useFreeQuota := relayFreeQuotaUsable(relayInfo)
 		available := userQuota
-		if !useFreeQuota {
-			if freeQuota, ferr := model.GetUserFreeQuota(relayInfo.UserId); ferr == nil && freeQuota > 0 {
-				available = userQuota - freeQuota
-			}
-		}
 		if available <= 0 {
 			return nil, types.NewErrorWithStatusCode(
 				errors.New(i18n.T(c, i18n.MsgQuotaUserInsufficient, map[string]any{"Remaining": logger.FormatQuota(userQuota)})),
@@ -435,7 +427,7 @@ func NewBillingSession(c *gin.Context, relayInfo *relaycommon.RelayInfo, preCons
 
 		session := &BillingSession{
 			relayInfo: relayInfo,
-			funding:   &WalletFunding{userId: relayInfo.UserId, useFreeQuota: useFreeQuota},
+			funding:   &WalletFunding{userId: relayInfo.UserId},
 			lang:      i18n.StatedLang(c),
 		}
 		if apiErr := session.preConsume(c, preConsumedQuota); apiErr != nil {

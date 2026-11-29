@@ -109,8 +109,6 @@ func GetStatus(c *gin.Context) {
 		"SidebarModulesAdmin": common.OptionMap["SidebarModulesAdmin"],
 		// 导航栏自定义配置（hc22）：菜单项显示/隐藏、重命名、排序，管理员全局生效。
 		"SidebarNavCustom": common.OptionMap["SidebarNavCustom"],
-		// 余额显示配置（hc23）：付费余额 / 免费额度是否拆分展示、自定义名称等。
-		"BalanceDisplay": common.BalanceDisplaySettingJSON(),
 
 		"oidc_enabled":                system_setting.GetOIDCSettings().Enabled,
 		"oidc_client_id":              system_setting.GetOIDCSettings().ClientId,
@@ -126,7 +124,6 @@ func GetStatus(c *gin.Context) {
 		"setup":                       constant.Setup,
 		"user_agreement_enabled":      legalSetting.UserAgreement != "",
 		"privacy_policy_enabled":      legalSetting.PrivacyPolicy != "",
-		"checkin_enabled":             operation_setting.GetCheckinSetting().Enabled,
 		"log_export_enabled":          operation_setting.GetLogSetting().UserExportEnabled,
 		"log_max_range_days":          operation_setting.GetLogSetting().MaxRangeDays,
 		"quota_remind_enabled":        common.QuotaRemindEnabled,

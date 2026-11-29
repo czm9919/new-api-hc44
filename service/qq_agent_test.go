@@ -50,46 +50,45 @@ func TestValidateQQAgentToken(t *testing.T) {
 }
 
 func TestSaveQQAgentSettingsKeepsTokenWhenBlank(t *testing.T) {
-	setupLotteryTestDB(t)
+	setupAgentTestDB(t)
 	token := strings.Repeat("k", 32)
-	_, err := SaveQQAgentSettings(token, false, true)
+	_, err := SaveQQAgentSettings(token, false)
 	require.NoError(t, err)
 	require.True(t, QQAgentEnabled())
 
-	// 只改 require_for_free：令牌不能被清掉
-	config, err := SaveQQAgentSettings("", false, false)
+	// 空令牌表示不改，不是清空
+	config, err := SaveQQAgentSettings("", false)
 	require.NoError(t, err)
 	assert.True(t, config.AgentConfigured)
-	assert.False(t, config.RequireForFree)
 	assert.True(t, QQAgentEnabled(), "空令牌表示不改，不是清空")
 }
 
 func TestSaveQQAgentSettingsRejectsTokenWithSpaces(t *testing.T) {
-	setupLotteryTestDB(t)
-	_, err := SaveQQAgentSettings("0123456789abc def", false, true)
+	setupAgentTestDB(t)
+	_, err := SaveQQAgentSettings("0123456789abc def", false)
 	require.ErrorIs(t, err, ErrQQAgentTokenInvalid)
 	assert.False(t, QQAgentEnabled())
 }
 
 func TestSaveQQAgentSettingsClearIsExplicit(t *testing.T) {
-	setupLotteryTestDB(t)
-	_, err := SaveQQAgentSettings(strings.Repeat("x", 24), false, true)
+	setupAgentTestDB(t)
+	_, err := SaveQQAgentSettings(strings.Repeat("x", 24), false)
 	require.NoError(t, err)
 
-	config, err := SaveQQAgentSettings("", true, true)
+	config, err := SaveQQAgentSettings("", true)
 	require.NoError(t, err)
 	assert.False(t, config.AgentConfigured)
 	assert.False(t, QQAgentEnabled())
 
 	// 同时给新令牌和清除标记 → 拒绝，避免「以为改了其实删了」
-	_, err = SaveQQAgentSettings(strings.Repeat("y", 24), true, true)
+	_, err = SaveQQAgentSettings(strings.Repeat("y", 24), true)
 	require.ErrorIs(t, err, ErrQQAgentTokenInvalid)
 }
 
 func TestRotateQQAgentToken(t *testing.T) {
-	setupLotteryTestDB(t)
+	setupAgentTestDB(t)
 	old := strings.Repeat("o", 24)
-	_, err := SaveQQAgentSettings(old, false, true)
+	_, err := SaveQQAgentSettings(old, false)
 	require.NoError(t, err)
 
 	token, config, err := RotateQQAgentToken()
@@ -104,8 +103,8 @@ func TestRotateQQAgentToken(t *testing.T) {
 }
 
 func TestClearQQAgentToken(t *testing.T) {
-	setupLotteryTestDB(t)
-	_, err := SaveQQAgentSettings(strings.Repeat("z", 24), false, true)
+	setupAgentTestDB(t)
+	_, err := SaveQQAgentSettings(strings.Repeat("z", 24), false)
 	require.NoError(t, err)
 
 	config, err := ClearQQAgentToken()
@@ -116,11 +115,11 @@ func TestClearQQAgentToken(t *testing.T) {
 }
 
 func TestGetQQAgentConfigReportsStats(t *testing.T) {
-	setupLotteryTestDB(t)
-	bound := createLotteryTestUser(t, "bound-user")
+	setupAgentTestDB(t)
+	bound := createAgentTestUser(t, "bound-user")
 	require.NoError(t, model.DB.Model(&model.User{}).Where("id = ?", bound.Id).
 		Updates(map[string]any{"qq": "100012345", "qq_bound_at": time.Now().Unix()}).Error)
-	createLotteryTestUser(t, "unbound-user")
+	createAgentTestUser(t, "unbound-user")
 
 	code, err := model.CreateQQBindCode(bound.Id)
 	require.NoError(t, err)
@@ -130,7 +129,6 @@ func TestGetQQAgentConfigReportsStats(t *testing.T) {
 	assert.Equal(t, int64(1), config.BoundUsers, "只统计已绑定的用户")
 	assert.Equal(t, int64(1), config.ActiveBindCodes)
 	assert.False(t, config.AgentConfigured)
-	assert.True(t, config.RequireForFree, "默认开启免费模型门禁")
 
 	// 绑定码用掉后不再计入
 	_, err = model.BindQQByCode(code.Code, "100012345")

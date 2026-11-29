@@ -214,41 +214,6 @@ function SettingsCard() {
           />
         </div>
 
-        <div className='space-y-1.5'>
-          <Label className='text-sm font-medium'>免费额度可用分组</Label>
-          <Input
-            value={settings.free_quota_allowed_groups}
-            placeholder='留空表示所有分组都可用，例如：default,gy'
-            onChange={(e) =>
-              patch({ free_quota_allowed_groups: e.target.value })
-            }
-          />
-          <p className='text-muted-foreground text-xs'>
-            签到等奖励的免费额度只在列出的分组内消耗（逗号分隔分组名，如
-            号池、公益模型组的分组 key）。白名单外的分组视为「付费分组」：
-            只扣付费余额、付费不足则请求失败；号池发放的免费级 key
-            也只能路由到白名单内的分组（期望分组在白名单外时自动改绑）。
-          </p>
-        </div>
-
-        <div className='space-y-1.5'>
-          <Label className='text-sm font-medium'>免费额度可用模型</Label>
-          <Input
-            value={settings.free_quota_allowed_models}
-            placeholder='留空表示所有模型都可用，例如：gpt-4o-mini,claude-3-*'
-            onChange={(e) =>
-              patch({ free_quota_allowed_models: e.target.value })
-            }
-          />
-          <p className='text-muted-foreground text-xs'>
-            免费额度只在列出的模型上消耗（逗号分隔，支持 <code>prefix*</code>
-            前缀通配，例如 <code>gpt-4o*</code>
-            ）。与上面的分组白名单是「同时满足」
-            关系：分组在白名单内但模型不在白名单内时，请求仍然扣付费余额；
-            两处都留空则不做任何限制。
-          </p>
-        </div>
-
         <div className='flex items-start justify-between gap-4 rounded-lg border p-3'>
           <div className='space-y-0.5'>
             <Label className='text-sm font-medium'>自动绑定上游模型列表</Label>

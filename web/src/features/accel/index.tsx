@@ -260,7 +260,7 @@ function ActiveSubscriptionCard({
                 })}
               </span>
               <span>
-                {t('Paid balance')}: {formatCurrencyUSD(paidBalanceUSD)}
+                {t('Balance')}: {formatCurrencyUSD(paidBalanceUSD)}
               </span>
             </div>
           </div>
@@ -345,11 +345,11 @@ function EmptySubscriptionCard({
       </CardHeader>
       <CardContent>
         <div className='text-muted-foreground text-sm'>
-          {t('Paid balance')}:{' '}
+          {t('Balance')}:{' '}
           <span className='text-foreground font-medium'>
             {formatCurrencyUSD(paidBalanceUSD)}
           </span>{' '}
-          · {t('Monthly fee is charged from paid balance only')}
+          · {t('Monthly fee is charged from your balance')}
         </div>
       </CardContent>
     </Card>

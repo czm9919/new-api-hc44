@@ -48,7 +48,6 @@ var accessTokenExemptRoutes = []string{
 	"GET /api/qq/agent/verify",
 	// hc45 自助查询：同样只认机器人服务令牌，不参与面板 scope 登记。
 	"GET /api/qq/agent/me",
-	"POST /api/qq/agent/checkin",
 	"GET /api/qq/agent/rank",
 
 	// Anonymous account entry points.

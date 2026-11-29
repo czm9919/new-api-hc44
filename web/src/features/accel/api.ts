@@ -23,7 +23,7 @@ For commercial licensing, please contact support@quantumnous.com
  *  - 加速链接 = 套了 CDN 的门牌：调度/渠道/计费与主站完全一致，订阅只是
  *    「拿到专属链接」的门票。group_name 已是可选字段（留空 = 与主站一致），
  *    旧套餐绑分组的逻辑保留兼容但不再是主路径；
- *  - 月费以**美元**报价（price_usd），只从付费余额扣，免费额度用不了；
+ *  - 月费以**美元**报价（price_usd），从钱包余额扣；
  *  - 自动续费关闭后，到期前仍可用，到期自然失效，不做按天退款；
  *  - 用量（usage）从消费日志聚合：绑分组的套餐按分组统计，不绑分组统计全局。
  */
@@ -106,7 +106,7 @@ export interface AccelOverview {
   subscription: AccelSubscription | null
   /** 用户默认分组，用于提示「token 不设分组时走的就是它」。 */
   user_group: string
-  /** 付费余额（quota - free_quota），内部额度。 */
+  /** 钱包余额（内部额度）。 */
   paid_balance: number
   /** 付费余额的美元报价。 */
   paid_balance_usd: number

@@ -40,7 +40,6 @@ const baseApiKey: ApiKey = {
   key: 'sk-test',
   status: 1,
   remain_quota: 0,
-  free_quota: 0,
   daily_gift_quota: 0,
   used_quota: 0,
   unlimited_quota: true,

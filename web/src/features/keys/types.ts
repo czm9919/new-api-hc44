@@ -28,7 +28,6 @@ export const apiKeySchema = z.object({
   key: z.string(),
   status: z.number(), // 1: enabled, 2: disabled, 3: expired, 4: exhausted
   remain_quota: z.number(),
-  free_quota: z.number().default(0),
   daily_gift_quota: z.number().default(0),
   used_quota: z.number(),
   unlimited_quota: z.boolean(),

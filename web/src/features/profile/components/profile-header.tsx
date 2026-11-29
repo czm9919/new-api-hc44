@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Activity, BarChart3, Gift, WalletCards } from 'lucide-react'
+import { Activity, BarChart3, WalletCards } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { StatusBadge } from '@/components/status-badge'
@@ -28,7 +28,7 @@ import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
 import { formatCompactNumber, formatQuota } from '@/lib/format'
 import { getRoleLabel } from '@/lib/roles'
 
-import { getDisplayName, splitProfileQuota } from '../lib'
+import { getDisplayName } from '../lib'
 import type { UserProfile } from '../types'
 
 // ============================================================================
@@ -63,7 +63,7 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
           </div>
         </CardContent>
         <div className='border-t'>
-          <div className='divide-border/60 grid grid-cols-2 divide-y sm:grid-cols-4 sm:divide-x sm:divide-y-0'>
+          <div className='divide-border/60 grid grid-cols-2 divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0'>
             {['balance', 'usage', 'requests'].map((key) => (
               <div key={key} className='px-4 py-3.5 sm:px-5 sm:py-4'>
                 <Skeleton className='h-3.5 w-20' />
@@ -84,10 +84,6 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
   const avatarFallback = getUserAvatarFallback(avatarName)
   const avatarFallbackStyle = getUserAvatarStyle(avatarName)
   const roleLabel = getRoleLabel(profile.role)
-  // 钱包拆分与钱包页 / 用户管理列表保持一致：付费余额 = quota - free_quota。
-  // quota 是「总额（含免费）」，直接当余额展示会让签到后的两张卡同时上涨，
-  // 看起来像奖励发了两次。
-  const quotaSplit = splitProfileQuota(profile.quota, profile.free_quota)
   const stats: {
     label: string
     value: string
@@ -96,9 +92,9 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
     tone: IconBadgeTone
   }[] = [
     {
-      label: t('Paid balance'),
-      value: formatQuota(quotaSplit.paid),
-      description: `${t('Available Balance')} ${formatQuota(quotaSplit.total)}`,
+      label: t('Available Balance'),
+      value: formatQuota(profile.quota),
+      description: t('Recharged balance'),
       icon: WalletCards,
       tone: 'success',
     },
@@ -115,13 +111,6 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
       description: t('Total requests made'),
       icon: Activity,
       tone: 'chart-4',
-    },
-    {
-      label: t('Free quota'),
-      value: formatQuota(quotaSplit.free),
-      description: t('From check-ins, used first'),
-      icon: Gift,
-      tone: 'warning',
     },
   ]
 

@@ -8341,6 +8341,7 @@
     "Selected upstream model is no longer available": "选中的上游模型已不存在",
     "Upstream metadata changed; preview again": "上游元数据已变更，请重新预览",
     "invalid id": "ID 无效",
-    "Too many requests. Please try again later.": "请求过于频繁，请稍后再试。"
+    "Too many requests. Please try again later.": "请求过于频繁，请稍后再试。",
+    "Monthly fee is charged from your balance": "月费从余额中扣除"
   }
 }

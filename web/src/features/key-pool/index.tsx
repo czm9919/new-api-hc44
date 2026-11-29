@@ -109,16 +109,6 @@ function SubscriptionCards() {
                 <b className='tabular-nums'>{fmtQuota(c.remain_quota)}</b>
               </div>
               <div className='flex justify-between'>
-                <span className='text-muted-foreground'>其中免费余额</span>
-                <b className='tabular-nums text-emerald-600 dark:text-emerald-400'>
-                  {fmtQuota(c.free_quota ?? 0)}
-                </b>
-              </div>
-              <div className='flex justify-between'>
-                <span className='text-muted-foreground'>其中付费余额</span>
-                <b className='tabular-nums'>{fmtQuota(c.paid_quota ?? 0)}</b>
-              </div>
-              <div className='flex justify-between'>
                 <span className='text-muted-foreground'>下次重置（北京时间 00:00）</span>
                 <span className='tabular-nums'>{fmtTime(c.next_reset)}</span>
               </div>

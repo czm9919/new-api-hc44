@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { Coins, Grid2x2Check, ScanSearch } from 'lucide-react'
+import { Grid2x2Check, ScanSearch } from 'lucide-react'
 /*
  * 扩展设置（管理员可见）：本二开系列新增功能的统一设置入口。
  *
@@ -60,74 +60,10 @@ import {
 } from '@/features/key-pool/api'
 
 import { AccelLineCard } from './accel-line-card'
-import { BalanceDisplayCard } from './balance-display-card'
 import { CustomHeadCard } from './custom-head-card'
 import { LabCard } from './lab-card'
 import { NavCustomCard } from './nav-custom-card'
 import { describeSaveFailure } from './save-error'
-
-function IsolationCard(props: {
-  settings: KeyPoolSettings
-  patch: (next: Partial<KeyPoolSettings>) => void
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className='flex items-center gap-2 text-base'>
-          <Coins className='h-4 w-4' /> 免费 / 付费分组隔离
-        </CardTitle>
-        <CardDescription>
-          免费额度（签到奖励）与免费级 key（号池发放）的可用范围。
-        </CardDescription>
-      </CardHeader>
-      <CardContent className='space-y-1.5'>
-        <Label className='text-sm font-medium'>免费分组白名单</Label>
-        <Input
-          value={props.settings.free_quota_allowed_groups}
-          placeholder='留空表示不限制，例如：号池,公益模型组'
-          onChange={(e) =>
-            props.patch({ free_quota_allowed_groups: e.target.value })
-          }
-        />
-        <ul className='text-muted-foreground list-disc space-y-1 pl-5 text-xs'>
-          <li>列出的分组 = 免费分组：签到等免费额度只在白名单内的分组消耗。</li>
-          <li>
-            白名单外的分组 = <strong>付费分组</strong>
-            ：只扣付费余额，付费不足则请求失败。
-          </li>
-          <li>
-            号池发放的免费级 key
-            只能路由到白名单内的分组，调白名单外的分组时自动改绑。
-          </li>
-          <li>
-            填写的分组 key 需与「分组倍率」里配置的分组名一致（逗号分隔）。
-          </li>
-        </ul>
-        <div className='space-y-1.5 pt-2'>
-          <Label className='text-sm font-medium'>免费模型白名单</Label>
-          <Input
-            value={props.settings.free_quota_allowed_models}
-            placeholder='留空表示不限制，例如：gpt-4o-mini,claude-3-*'
-            onChange={(e) =>
-              props.patch({ free_quota_allowed_models: e.target.value })
-            }
-          />
-          <ul className='text-muted-foreground list-disc space-y-1 pl-5 text-xs'>
-            <li>列出的模型 = 免费可跑：免费额度只在白名单内的模型上消耗。</li>
-            <li>
-              支持 <code>prefix*</code> 前缀通配（如 <code>gpt-4o*</code>
-              ），也支持写完整模型名。
-            </li>
-            <li>
-              与分组白名单是<strong>同时满足</strong>
-              关系：分组在大名单内、模型不在 白名单内，仍然扣付费余额。
-            </li>
-          </ul>
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
 
 function KeyPoolCard(props: {
   settings: KeyPoolSettings
@@ -316,7 +252,6 @@ export function EnhancedSettings() {
           <CustomHeadCard />
 
           {/* 余额显示配置同样独立保存，管理员可决定付费/免费余额怎么展示 */}
-          <BalanceDisplayCard />
 
           {/* 自研实验室展示页（/lab）：纯展示 + 求赞助，与主站业务零关联 */}
           <LabCard />
@@ -328,7 +263,6 @@ export function EnhancedSettings() {
             <Skeleton className='h-64 w-full' />
           ) : (
             <>
-              <IsolationCard settings={settings} patch={patch} />
               <KeyPoolCard settings={settings} patch={patch} />
               <InspectionCard settings={settings} patch={patch} />
             </>

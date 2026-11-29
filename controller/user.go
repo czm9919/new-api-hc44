@@ -545,7 +545,6 @@ func buildSelfUserData(user *model.User) map[string]any {
 		"telegram_id":       user.TelegramId,
 		"group":             user.Group,
 		"quota":             user.Quota,
-		"free_quota":        user.FreeQuota, // 签到等赠送的免费部分；缺了它前端「免费额度」恒显示 0
 		"used_quota":        user.UsedQuota,
 		"request_count":     user.RequestCount,
 		"aff_code":          user.AffCode,

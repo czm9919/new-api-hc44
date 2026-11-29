@@ -43,8 +43,6 @@ export const userSchema = z.object({
   telegram_id: z.string().optional(),
   email: z.string().optional(),
   quota: z.number(),
-  /** 免费额度（签到等赠送）：属于 quota 的一部分，付费余额 = quota - free_quota */
-  free_quota: z.number().optional(),
   used_quota: z.number(),
   request_count: z.number(),
   group: z.string(),

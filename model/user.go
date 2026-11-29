@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"sync/atomic"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/logger"
@@ -101,7 +100,6 @@ type User struct {
 	AccessToken          *string                    `json:"-" gorm:"type:char(32);column:access_token;uniqueIndex"` // Deprecated: 旧版面板访问令牌，仅在升级后的过渡期内使用；删除 users.access_token 列时一并移除。
 	AccessTokenCreatedAt *int64                     `json:"-" gorm:"type:bigint;column:access_token_created_at"`    // Deprecated: 旧版面板访问令牌，仅在升级后的过渡期内使用；删除 users.access_token 列时一并移除。
 	Quota                int                        `json:"quota" gorm:"type:int;default:0"`
-	FreeQuota            int                        `json:"free_quota" gorm:"type:int;default:0"`                   // 用户免费额度（签到等赠送）：作为 quota 工作余额中的「免费部分」，消费时优先扣，累计不清零
 	UsedQuota            int                        `json:"used_quota" gorm:"type:int;default:0;column:used_quota"` // used quota
 	RequestCount         int                        `json:"request_count" gorm:"type:int;default:0;"`               // request number
 	Group                string                     `json:"group" gorm:"type:varchar(64);default:'default'"`
@@ -538,7 +536,7 @@ func GetSelfUserById(id int) (*User, error) {
 	err := DB.Model(&User{}).Select([]string{
 		"id", "username", "display_name", "role", "status", "email",
 		"github_id", "discord_id", "oidc_id", "wechat_id", "telegram_id",
-		"group", "quota", "free_quota", "used_quota", "request_count", "aff_code", "aff_count",
+		"group", "quota", "used_quota", "request_count", "aff_code", "aff_count",
 		"aff_quota", "aff_history", "inviter_id", "linux_do_id", "setting",
 		"stripe_customer", "auth_version",
 		"CASE WHEN password <> '' THEN 1 ELSE 0 END AS has_password",
@@ -1391,190 +1389,13 @@ func increaseUserQuota(id int, quota int) (err error) {
 	return ErrWalletQuotaLimitExceeded
 }
 
-// ---------------------------------------------------------------------------
-// 免费额度可用分组限制
-//
-// 免费额度（签到等赠送）默认在所有分组消费时都优先扣减；运营可通过
-// FreeQuotaAllowedGroups 选项限制只有白名单内的分组才能消耗免费额度，
-// 其余分组只扣付费余额（quota - free_quota），付费不足则请求失败。
-// 选项为空表示不限制（保持全局可用）。
-// ---------------------------------------------------------------------------
-
-var freeQuotaAllowedGroupsValue atomic.Value // 存 string
-
-// SetFreeQuotaAllowedGroups 更新免费额度可用分组白名单（由选项系统在加载/更新时调用）。
-func SetFreeQuotaAllowedGroups(v string) {
-	freeQuotaAllowedGroupsValue.Store(strings.TrimSpace(v))
-}
-
-// GetFreeQuotaAllowedGroups 返回白名单原始配置（逗号分隔分组名，空串表示不限制）。
-func GetFreeQuotaAllowedGroups() string {
-	if v, ok := freeQuotaAllowedGroupsValue.Load().(string); ok {
-		return v
-	}
-	return ""
-}
-
-// ParseFreeQuotaAllowedGroups 把逗号分隔的白名单解析为去空白的分组名列表。
-func ParseFreeQuotaAllowedGroups(raw string) []string {
-	groups := make([]string, 0, 4)
-	for _, g := range strings.Split(raw, ",") {
-		if g = strings.TrimSpace(g); g != "" {
-			groups = append(groups, g)
-		}
-	}
-	return groups
-}
-
-// IsFreeQuotaAllowedGroup 该分组是否允许消耗免费额度（白名单为空时全部允许）。
-func IsFreeQuotaAllowedGroup(group string) bool {
-	raw := GetFreeQuotaAllowedGroups()
-	if raw == "" {
-		return true
-	}
-	for _, g := range ParseFreeQuotaAllowedGroups(raw) {
-		if g == group {
-			return true
-		}
-	}
-	return false
-}
-
-// ---------------------------------------------------------------------------
-// 免费额度可用模型限制（hc31 · B89）
-//
-// FreeQuotaAllowedModels 与 FreeQuotaAllowedGroups 同一套语义：
-// 逗号分隔、支持 prefix* 通配（如 "gpt-3*,gemini-*"）；空串表示不限制。
-// 分组与模型两个白名单都放行时才允许消耗免费额度，否则只扣付费余额
-// （quota - free_quota），与 FreeQuotaAllowedGroups 走同一条消费判定路径。
-// ---------------------------------------------------------------------------
-
-var freeQuotaAllowedModelsValue atomic.Value // 存 string
-
-// SetFreeQuotaAllowedModels 更新免费额度可用模型白名单（由选项系统在加载/更新时调用）。
-func SetFreeQuotaAllowedModels(v string) {
-	freeQuotaAllowedModelsValue.Store(strings.TrimSpace(v))
-}
-
-// GetFreeQuotaAllowedModels 返回模型白名单原始配置（逗号分隔，支持 prefix*，空串表示不限制）。
-func GetFreeQuotaAllowedModels() string {
-	if v, ok := freeQuotaAllowedModelsValue.Load().(string); ok {
-		return v
-	}
-	return ""
-}
-
-// ParseFreeQuotaAllowedModels 把逗号分隔的模型白名单解析为去空白的条目列表（保留通配符）。
-func ParseFreeQuotaAllowedModels(raw string) []string {
-	models := make([]string, 0, 4)
-	for _, m := range strings.Split(raw, ",") {
-		if m = strings.TrimSpace(m); m != "" {
-			models = append(models, m)
-		}
-	}
-	return models
-}
-
-// IsFreeQuotaAllowedModel 该模型是否允许消耗免费额度（白名单为空时全部允许）。
-// 支持 prefix* 通配："gpt-3*" 匹配 "gpt-3.5-turbo"、"gpt-3-xxx"；"*" 单独一项匹配全部。
-func IsFreeQuotaAllowedModel(modelName string) bool {
-	raw := GetFreeQuotaAllowedModels()
-	if raw == "" {
-		return true
-	}
-	for _, m := range ParseFreeQuotaAllowedModels(raw) {
-		if strings.HasSuffix(m, "*") {
-			if strings.HasPrefix(modelName, strings.TrimSuffix(m, "*")) {
-				return true
-			}
-			continue
-		}
-		if m == modelName {
-			return true
-		}
-	}
-	return false
-}
-
-// FreeQuotaUsable 本次计费（分组 + 模型）是否允许消耗免费额度。
-// 分组白名单（FreeQuotaAllowedGroups）与模型白名单（FreeQuotaAllowedModels）
-// 必须同时放行；任一白名单为空表示该维度不限制。
-func FreeQuotaUsable(group, modelName string) bool {
-	return IsFreeQuotaAllowedGroup(group) && IsFreeQuotaAllowedModel(modelName)
-}
-
-// GetUserFreeQuota 返回用户免费额度（限制分组时用于计算付费可用余额）。
-func GetUserFreeQuota(id int) (int, error) {
-	var free int64
-	err := DB.Model(&User{}).Where("id = ?", id).Select("free_quota").Take(&free).Error
-	return int(free), err
-}
-
-// IncreaseUserFreeQuota 增加用户免费额度（签到等赠送专用）。
-// 免费额度是 quota 工作余额中的「免费部分」，因此同时抬升 quota 与 free_quota，
-// 维持 free_quota <= quota 的不变量；付费余额 quota - free_quota 不变。
-// 缓存侧只追踪工作余额 quota。
-func IncreaseUserFreeQuota(id int, quota int) (err error) {
-	if quota < 0 {
-		return errors.New("quota cannot be negative")
-	}
-	if err := common.ValidateWalletQuota(quota); err != nil {
-		return err
-	}
-	if err := increaseUserFreeQuotaTx(DB, id, quota); err != nil {
-		return err
-	}
-	gopool.Go(func() {
-		if err := cacheIncrUserQuota(id, int64(quota)); err != nil {
-			common.SysLog(common.LogText("failed to increase user free quota: %s", err.Error()))
-		}
-	})
-	return nil
-}
-
-// increaseUserFreeQuotaTx 在给定连接（或事务）上把奖励记进免费额度。
-//
-// 只加 free_quota 而不动 quota 会破坏「free_quota 是 quota 的一部分」这个不变量
-// （付费余额会变成负数、扣费时重复扣减），所以两个字段必须同步抬升；反过来说
-// 付费余额 quota - free_quota 在签到前后完全一致 —— 签到只送免费额度。
-//
-// 单独抽出来是为了让签到的事务路径（MySQL / PostgreSQL）和直写路径（SQLite）
-// 走同一段 SQL 与同一个钱包上限守卫，避免两条路径的语义漂移。
-func increaseUserFreeQuotaTx(db *gorm.DB, id int, quota int) error {
-	result := db.Model(&User{}).
-		Where("id = ? AND quota <= ?", id, common.MaxWalletQuota-quota).
-		Updates(map[string]any{
-			"quota":      gorm.Expr("quota + ?", quota),
-			"free_quota": gorm.Expr("free_quota + ?", quota),
-		})
-	if result.Error != nil {
-		return result.Error
-	}
-	if result.RowsAffected == 1 {
-		return nil
-	}
-	var count int64
-	if err := db.Model(&User{}).Where("id = ?", id).Count(&count).Error; err != nil {
-		return err
-	}
-	if count == 0 {
-		return gorm.ErrRecordNotFound
-	}
-	return ErrWalletQuotaLimitExceeded
+// DecreaseUserQuotaPaidOnly 保留为 DecreaseUserQuota 的同义调用点：hc61 起余额
+// 不再区分免费/付费，只维护一个工作余额，所有扣减走同一条路径。
+func DecreaseUserQuotaPaidOnly(id int, quota int, db bool) (err error) {
+	return DecreaseUserQuota(id, quota, db)
 }
 
 func DecreaseUserQuota(id int, quota int, db bool) (err error) {
-	return decreaseUserQuotaByFreePolicy(id, quota, db, true)
-}
-
-// DecreaseUserQuotaPaidOnly 只扣付费余额（quota - free_quota），不消耗免费额度。
-// 用于免费额度白名单外的分组：免费额度不参与本次消费，但整体余额仍会下降，
-// 不变量 free_quota <= quota 由扣减上限 <= 付费余额保证。
-func DecreaseUserQuotaPaidOnly(id int, quota int, db bool) (err error) {
-	return decreaseUserQuotaByFreePolicy(id, quota, db, false)
-}
-
-func decreaseUserQuotaByFreePolicy(id int, quota int, db bool, useFree bool) (err error) {
 	if quota < 0 {
 		return errors.New("quota cannot be negative")
 	}
@@ -1588,20 +1409,13 @@ func decreaseUserQuotaByFreePolicy(id int, quota int, db bool, useFree bool) (er
 		addNewRecord(BatchUpdateTypeUserQuota, id, -quota)
 		return nil
 	}
-	return decreaseUserQuota(id, quota, useFree)
+	return decreaseUserQuota(id, quota)
 }
 
-func decreaseUserQuota(id int, quota int, useFree bool) (err error) {
-	updates := map[string]any{
+func decreaseUserQuota(id int, quota int) (err error) {
+	return DB.Model(&User{}).Where("id = ?", id).Updates(map[string]any{
 		"quota": gorm.Expr("quota - ?", quota),
-	}
-	if useFree {
-		// 消费优先扣免费额度：free_quota 是 quota 工作余额中的「免费部分」，
-		// 扣减时先吃 free_quota，不足部分再吃付费余额（quota 本身）。
-		updates["free_quota"] = freeUserQuotaDeductExpr(quota)
-	}
-	err = DB.Model(&User{}).Where("id = ?", id).Updates(updates).Error
-	return err
+	}).Error
 }
 
 func DeltaUpdateUserQuota(id int, delta int) (err error) {

@@ -411,7 +411,6 @@ func migrateDB() error {
 		&Setup{},
 		&TwoFA{},
 		&TwoFABackupCode{},
-		&Checkin{},
 		&PoolKeyRecord{},
 		&SubscriptionOrder{},
 		&UserSubscription{},
@@ -429,7 +428,6 @@ func migrateDB() error {
 		&InvoiceProfile{},
 		&ModelNotice{},
 		&QQBindCode{},
-		&LotterySpin{},
 		&AccelPlan{},
 		&UserAccelSub{},
 	)
@@ -445,9 +443,6 @@ func migrateDB() error {
 	}
 	if err := EnsureLegacyAccessTokenRetireAt(common.GetTimestamp()); err != nil {
 		return fmt.Errorf("initialize legacy access token deadline: %w", err)
-	}
-	if err := BackfillTokenFreeQuota(); err != nil {
-		return fmt.Errorf("backfill token free quota: %w", err)
 	}
 	if err := InitializeExternalIdentityClaims(); err != nil {
 		return err

@@ -48,7 +48,6 @@ import { Route as AuthenticatedDashboardSectionRouteImport } from './routes/_aut
 import { Route as AuthenticatedEnhancedSettingsIndexRouteImport } from './routes/_authenticated/enhanced-settings/index'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
 import { Route as AuthenticatedKeysIndexRouteImport } from './routes/_authenticated/keys/index'
-import { Route as AuthenticatedLotteryIndexRouteImport } from './routes/_authenticated/lottery/index'
 import { Route as AuthenticatedModelsIndexRouteImport } from './routes/_authenticated/models/index'
 import { Route as AuthenticatedModelsSectionRouteImport } from './routes/_authenticated/models/$section'
 import { Route as AuthenticatedNotificationsIndexRouteImport } from './routes/_authenticated/notifications/index'
@@ -291,12 +290,6 @@ const AuthenticatedKeysIndexRoute = AuthenticatedKeysIndexRouteImport.update({
   path: '/keys/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedLotteryIndexRoute =
-  AuthenticatedLotteryIndexRouteImport.update({
-    id: '/lottery/',
-    path: '/lottery/',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedModelsIndexRoute =
   AuthenticatedModelsIndexRouteImport.update({
     id: '/models/',
@@ -566,7 +559,6 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/enhanced-settings/': typeof AuthenticatedEnhancedSettingsIndexRoute
   '/keys/': typeof AuthenticatedKeysIndexRoute
-  '/lottery/': typeof AuthenticatedLotteryIndexRoute
   '/models/': typeof AuthenticatedModelsIndexRoute
   '/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/playground/': typeof AuthenticatedPlaygroundIndexRoute
@@ -643,7 +635,6 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/enhanced-settings': typeof AuthenticatedEnhancedSettingsIndexRoute
   '/keys': typeof AuthenticatedKeysIndexRoute
-  '/lottery': typeof AuthenticatedLotteryIndexRoute
   '/models': typeof AuthenticatedModelsIndexRoute
   '/notifications': typeof AuthenticatedNotificationsIndexRoute
   '/playground': typeof AuthenticatedPlaygroundIndexRoute
@@ -724,7 +715,6 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_authenticated/enhanced-settings/': typeof AuthenticatedEnhancedSettingsIndexRoute
   '/_authenticated/keys/': typeof AuthenticatedKeysIndexRoute
-  '/_authenticated/lottery/': typeof AuthenticatedLotteryIndexRoute
   '/_authenticated/models/': typeof AuthenticatedModelsIndexRoute
   '/_authenticated/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/_authenticated/playground/': typeof AuthenticatedPlaygroundIndexRoute
@@ -804,7 +794,6 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/enhanced-settings/'
     | '/keys/'
-    | '/lottery/'
     | '/models/'
     | '/notifications/'
     | '/playground/'
@@ -881,7 +870,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/enhanced-settings'
     | '/keys'
-    | '/lottery'
     | '/models'
     | '/notifications'
     | '/playground'
@@ -961,7 +949,6 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/'
     | '/_authenticated/enhanced-settings/'
     | '/_authenticated/keys/'
-    | '/_authenticated/lottery/'
     | '/_authenticated/models/'
     | '/_authenticated/notifications/'
     | '/_authenticated/playground/'
@@ -1292,13 +1279,6 @@ declare module '@tanstack/react-router' {
       path: '/keys'
       fullPath: '/keys/'
       preLoaderRoute: typeof AuthenticatedKeysIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/lottery/': {
-      id: '/_authenticated/lottery/'
-      path: '/lottery'
-      fullPath: '/lottery/'
-      preLoaderRoute: typeof AuthenticatedLotteryIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/models/': {
@@ -1678,7 +1658,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedEnhancedSettingsIndexRoute: typeof AuthenticatedEnhancedSettingsIndexRoute
   AuthenticatedKeysIndexRoute: typeof AuthenticatedKeysIndexRoute
-  AuthenticatedLotteryIndexRoute: typeof AuthenticatedLotteryIndexRoute
   AuthenticatedModelsIndexRoute: typeof AuthenticatedModelsIndexRoute
   AuthenticatedNotificationsIndexRoute: typeof AuthenticatedNotificationsIndexRoute
   AuthenticatedPlaygroundIndexRoute: typeof AuthenticatedPlaygroundIndexRoute
@@ -1719,7 +1698,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEnhancedSettingsIndexRoute:
     AuthenticatedEnhancedSettingsIndexRoute,
   AuthenticatedKeysIndexRoute: AuthenticatedKeysIndexRoute,
-  AuthenticatedLotteryIndexRoute: AuthenticatedLotteryIndexRoute,
   AuthenticatedModelsIndexRoute: AuthenticatedModelsIndexRoute,
   AuthenticatedNotificationsIndexRoute: AuthenticatedNotificationsIndexRoute,
   AuthenticatedPlaygroundIndexRoute: AuthenticatedPlaygroundIndexRoute,

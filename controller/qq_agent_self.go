@@ -9,7 +9,6 @@ import (
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/service"
-	"github.com/QuantumNous/new-api/setting/operation_setting"
 	"github.com/gin-gonic/gin"
 )
 
@@ -73,12 +72,8 @@ func QQAgentMe(c *gin.Context) {
 			common.NewMessage("invalid qq"), gin.H{"code": "QQ_AGENT_BAD_REQUEST"})
 		return
 	}
-	checkinSetting := operation_setting.GetCheckinSetting()
 	if user == nil {
-		common.ApiSuccess(c, gin.H{
-			"bound":           false,
-			"checkin_enabled": checkinSetting.Enabled,
-		})
+		common.ApiSuccess(c, gin.H{"bound": false})
 		return
 	}
 	if user.Status != common.UserStatusEnabled {
@@ -94,7 +89,6 @@ func QQAgentMe(c *gin.Context) {
 		return
 	}
 	usedToday, dailyLimit, _ := service.DailyQuotaStatus(user.Id, user.Group)
-	checkedIn, _ := model.HasCheckedInToday(user.Id)
 	usedTotal, _ := model.GetUserUsedQuota(user.Id)
 
 	common.ApiSuccess(c, gin.H{
@@ -104,67 +98,8 @@ func QQAgentMe(c *gin.Context) {
 		"quota":            quota,
 		"quota_usd":        roundPricingFloat(quotaToUSD(float64(quota))),
 		"used_total":       usedTotal,
-		"used_today":       usedToday,
-		"daily_limit":      dailyLimit,
-		"checked_in_today": checkedIn,
-		"checkin_enabled":  checkinSetting.Enabled,
-		"checkin_min":      checkinSetting.MinQuota,
-		"checkin_max":      checkinSetting.MaxQuota,
-	})
-}
-
-// QQAgentCheckin POST /api/qq/agent/checkin {"qq":"123456"}
-// 代用户签到。重复签到返回 already=true 而不是报错，机器人侧好写文案。
-func QQAgentCheckin(c *gin.Context) {
-	if !guardQQAgent(c) {
-		return
-	}
-	var req struct {
-		QQ string `json:"qq"`
-	}
-	if err := c.ShouldBindJSON(&req); err != nil || strings.TrimSpace(req.QQ) == "" {
-		common.ApiErrorStatus(c, http.StatusBadRequest,
-			common.NewMessage("qq is required"), gin.H{"code": "QQ_AGENT_BAD_REQUEST"})
-		return
-	}
-	user, err := resolveQQUser(req.QQ)
-	if err != nil {
-		common.ApiErrorStatus(c, http.StatusBadRequest,
-			common.NewMessage("invalid qq"), gin.H{"code": "QQ_AGENT_BAD_REQUEST"})
-		return
-	}
-	if user == nil {
-		common.ApiSuccess(c, gin.H{"bound": false})
-		return
-	}
-	if user.Status != common.UserStatusEnabled {
-		common.ApiErrorStatus(c, http.StatusForbidden,
-			common.NewMessage("account is disabled"), gin.H{"code": "QQ_AGENT_ACCOUNT_DISABLED"})
-		return
-	}
-	if !operation_setting.GetCheckinSetting().Enabled {
-		common.ApiErrorStatus(c, http.StatusForbidden,
-			common.NewMessage("check-in feature is not enabled"), gin.H{"code": "QQ_AGENT_CHECKIN_DISABLED"})
-		return
-	}
-
-	checkin, err := model.UserCheckin(user.Id)
-	if err != nil {
-		if checked, _ := model.HasCheckedInToday(user.Id); checked {
-			common.ApiSuccess(c, gin.H{"bound": true, "already": true})
-			return
-		}
-		common.ApiError(c, err)
-		return
-	}
-	quota, _ := model.GetUserQuota(user.Id, true)
-	common.ApiSuccess(c, gin.H{
-		"bound":         true,
-		"already":       false,
-		"quota_awarded": checkin.QuotaAwarded,
-		"checkin_date":  checkin.CheckinDate,
-		"quota":         quota,
-		"quota_usd":     roundPricingFloat(quotaToUSD(float64(quota))),
+		"used_today":  usedToday,
+		"daily_limit": dailyLimit,
 	})
 }
 

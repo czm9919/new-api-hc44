@@ -232,8 +232,7 @@ func truncateAccelText(s string, max int) string {
 	return s[:max]
 }
 
-// chargePaidBalance 只扣付费余额（quota - free_quota），不碰免费额度。
-// 不能用 DecreaseUserQuota：那会优先消耗免费额度，等于把免费额度变现。
+// chargePaidBalance 从钱包余额扣费。hc61 起余额不再区分免费/付费，直接走统一预扣。
 func chargePaidBalance(userId int, price int64) (bool, error) {
 	if price <= 0 {
 		return true, nil
@@ -241,7 +240,7 @@ func chargePaidBalance(userId int, price int64) (bool, error) {
 	if price > AccelMaxPrice {
 		return false, fmt.Errorf("price %d exceeds limit %d", price, AccelMaxPrice)
 	}
-	return model.TryReserveUserQuotaUseFree(userId, int(price), false)
+	return model.TryReserveUserQuota(userId, int(price))
 }
 
 // UserCanUseGroup 在静态可用分组之外补上「订阅解锁」的判断。

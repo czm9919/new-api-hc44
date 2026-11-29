@@ -501,7 +501,6 @@ var reservedRouteNamespaces = []string{
 	"/channel-health",
 	"/consumption-rank",
 	"/cost-insight",
-	"/lottery",
 	"/notifications",
 	"/security-overview",
 	"/token-risk",

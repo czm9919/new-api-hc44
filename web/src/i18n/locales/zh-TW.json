@@ -7931,6 +7931,8 @@
     "Selected upstream model is no longer available": "選取的上游模型已不存在",
     "Upstream metadata changed; preview again": "上游中繼資料已變更，請重新預覽",
     "invalid id": "ID 無效",
-    "Too many requests. Please try again later.": "請求過於頻繁，請稍後再試。"
+    "Too many requests. Please try again later.": "請求過於頻繁，請稍後再試。",
+    "Daily quota": "每日額度",
+    "Monthly fee is charged from your balance": "月費從餘額中扣除"
   }
 }

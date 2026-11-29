@@ -160,8 +160,5 @@ func QQAgentPing(c *gin.Context) {
 			common.NewMessage("invalid agent token"), gin.H{"code": "QQ_AGENT_UNAUTHORIZED"})
 		return
 	}
-	common.ApiSuccess(c, gin.H{
-		"ok":              true,
-		"require_qq_free": service.QQRequireForFreeEnabled(),
-	})
+	common.ApiSuccess(c, gin.H{"ok": true})
 }

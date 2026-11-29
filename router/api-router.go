@@ -51,9 +51,8 @@ func SetApiRouter(router *gin.Engine) {
 			qqAgentRoute.GET("/ping", controller.QQAgentPing)
 			qqAgentRoute.POST("/verify", anonymousRequestBodyLimit, controller.QQAgentVerify)
 			qqAgentRoute.GET("/verify", controller.QQAgentVerify)
-			// 自助查询（hc45）：余额 / 用量 / 签到 / 排行，只读或只影响调用者自己
+			// 自助查询（hc45）：余额 / 用量 / 排行，只读。
 			qqAgentRoute.GET("/me", controller.QQAgentMe)
-			qqAgentRoute.POST("/checkin", anonymousRequestBodyLimit, controller.QQAgentCheckin)
 			qqAgentRoute.GET("/rank", controller.QQAgentRank)
 		}
 		apiRouter.GET("/user-agreement", controller.GetUserAgreement)
@@ -197,16 +196,6 @@ func SetApiRouter(router *gin.Engine) {
 				selfRoute.POST("/2fa/disable", middleware.DisableCache(), controller.Disable2FA)
 				selfRoute.POST("/2fa/backup_codes", middleware.DisableCache(), controller.RegenerateBackupCodes)
 
-				// Check-in routes
-				selfRoute.GET("/checkin", controller.GetCheckinStatus)
-				selfRoute.POST("/checkin", middleware.TurnstileCheck(), controller.DoCheckin)
-
-				// 大转盘抽奖（v1.1.0 M2）：奖池/次数由 option 配置，
-				// 默认要求绑定 QQ（与免费模型门禁同一凭据）。
-				selfRoute.GET("/lottery", controller.GetLottery)
-				selfRoute.POST("/lottery/spin", middleware.CriticalRateLimit(), controller.SpinLottery)
-				selfRoute.GET("/lottery/records", controller.GetLotteryRecords)
-
 				// 加速专线（hc48）：套餐列表 + 我的订阅 + 开通 + 自动续费开关。
 				// 真正决定「能不能用加速分组」的逻辑在 TokenAuth 里，这里只管售卖。
 				selfRoute.GET("/accel", controller.GetAccelOverview)
@@ -240,11 +229,6 @@ func SetApiRouter(router *gin.Engine) {
 				adminRoute.POST("/batch_grant_quota", controller.BatchGrantUserQuota)
 				// v1.1.0 M2 · B222 用户批量导入：逐行校验、独立事务、返回明细
 				adminRoute.POST("/batch_import", controller.BatchImportUsers)
-				// 大转盘抽奖配置（v1.1.0 M2）：开关/每日次数/奖池 JSON/是否要求 QQ
-				adminRoute.GET("/lottery/settings", controller.AdminGetLotterySettings)
-				adminRoute.PUT("/lottery/settings", controller.AdminUpdateLotterySettings)
-				// 恢复默认奖池：运营手改坏了不用记原始 JSON
-				adminRoute.POST("/lottery/settings/reset", controller.AdminResetLotterySettings)
 				// 加速专线套餐（hc48）：分组必须已在「分组倍率」里配好，
 				// 且不能出现在「用户可用分组」中（否则等于对全员免费）。
 				adminRoute.GET("/accel/plans", controller.AdminListAccelPlans)
@@ -257,13 +241,12 @@ func SetApiRouter(router *gin.Engine) {
 				// 单独开一条 admin 路由会和 selfRoute 撞同一个 path+method。
 				adminRoute.POST("/accel/subscriptions/extend", controller.AdminExtendAccelSub)
 				adminRoute.POST("/accel/subscriptions/revoke", controller.AdminRevokeAccelSub)
-				// QQ 机器人接入配置（v1.1.0 M2）：服务令牌 + 免费模型门禁开关。
-				// 单独一组接口，避免把令牌混进用户态 /api/user/lottery 响应。
-				adminRoute.GET("/lottery/qq/settings", controller.AdminGetQQAgentSettings)
-				adminRoute.PUT("/lottery/qq/settings", controller.AdminUpdateQQAgentSettings)
+				// QQ 机器人接入配置：服务令牌只写不读。
+				adminRoute.GET("/qq/agent/settings", controller.AdminGetQQAgentSettings)
+				adminRoute.PUT("/qq/agent/settings", controller.AdminUpdateQQAgentSettings)
 				// 撤销令牌（DELETE）与一键轮换（POST rotate，明文只回一次）
-				adminRoute.DELETE("/lottery/qq/settings", controller.AdminClearQQAgentToken)
-				adminRoute.POST("/lottery/qq/settings/rotate", controller.AdminRotateQQAgentToken)
+				adminRoute.DELETE("/qq/agent/settings", controller.AdminClearQQAgentToken)
+				adminRoute.POST("/qq/agent/settings/rotate", controller.AdminRotateQQAgentToken)
 				adminRoute.GET("/search", controller.SearchUsers)
 				// hc34 用户消耗排行榜：窗口内消费额度倒序前 N 名（管理员专属）
 				adminRoute.GET("/consumption_rank", controller.GetUserConsumptionRank)

@@ -673,36 +673,6 @@ func TokenAuth() func(c *gin.Context) {
 			userGroup = tokenGroup
 		}
 
-		// hc20 免费/付费 key 隔离：号池发放的免费级 key 只能路由到免费分组
-		// 白名单（FreeQuotaAllowedGroups）内的分组。白名单为空=不限制。
-		//   - 期望分组在白名单内：照常放行；
-		//   - 期望分组在白名单外：自动改绑到白名单内用户可用的第一个分组
-		//     （免费 key 无需任何配置即可调公益模型组）；
-		//   - 期望分组为 auto：交给后续 auto 组展开处过滤（GetRequestAutoGroups）。
-		if token.IsFreeTier() {
-			allowedGroups := model.ParseFreeQuotaAllowedGroups(model.GetFreeQuotaAllowedGroups())
-			if len(allowedGroups) > 0 {
-				if userGroup == "auto" {
-					common.SetContextKey(c, constant.ContextKeyTokenFreeGroupRestricted, true)
-				} else {
-					allowed := make(map[string]struct{}, len(allowedGroups))
-					for _, g := range allowedGroups {
-						allowed[g] = struct{}{}
-					}
-					if _, ok := allowed[userGroup]; !ok {
-						fallback := allowedGroups[0]
-						for _, g := range allowedGroups {
-							if service.GroupInUserUsableGroups(userCache.Group, g) {
-								fallback = g
-								break
-							}
-						}
-						common.SysLog(common.LogText("free-tier token %d (user %d) requested restricted group %q, rerouted to free group %q", token.Id, token.UserId, userGroup, fallback))
-						userGroup = fallback
-					}
-				}
-			}
-		}
 		common.SetContextKey(c, constant.ContextKeyUsingGroup, userGroup)
 
 		err = SetupContextForToken(c, token, parts...)

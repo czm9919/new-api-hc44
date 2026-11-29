@@ -113,8 +113,6 @@ describe('security sidebar visibility', () => {
       'Key Risk Check',
       // 本站定制新增：号池
       'Key Pool',
-      // hc37 新增：幸运轮盘
-      'Lucky Wheel',
       // hc48 新增：加速专线
       'Acceleration',
       // hc51 新增：消耗排行榜入口

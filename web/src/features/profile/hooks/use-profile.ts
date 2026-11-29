@@ -38,22 +38,17 @@ import type {
  * 把最新的余额同步到全局 auth store。
  *
  * 用户的登录态里带了一份 quota 快照（钱包页、数据看板、顶部用户卡都读它）。
- * 签到 / 领奖等直接加余额的操作之后，如果只刷新本页的 profile，全局那份仍然
+ * 充值 / 扣费之后，如果只刷新本页的 profile，全局那份仍然
  * 是旧值，用户会觉得「额度没加上」。这里只在值真的变化时写回，避免无谓重渲染。
  */
 function syncAuthUserQuota(profile: UserProfile) {
   const store = useAuthStore.getState()
   const current = store.auth.user
   if (!current || current.id !== profile.id) return
-  if (
-    current.quota === profile.quota &&
-    (current.free_quota ?? 0) === (profile.free_quota ?? 0)
-  )
-    return
+  if (current.quota === profile.quota) return
   store.auth.setUser({
     ...current,
     quota: profile.quota,
-    free_quota: profile.free_quota,
   })
 }
 

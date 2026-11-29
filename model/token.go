@@ -9,7 +9,6 @@ import (
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 	"github.com/bytedance/gopkg/util/gopool"
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 )
 
 type Token struct {
@@ -22,7 +21,6 @@ type Token struct {
 	AccessedTime       int64          `json:"accessed_time" gorm:"bigint"`
 	ExpiredTime        int64          `json:"expired_time" gorm:"bigint;default:-1"` // -1 means never expired
 	RemainQuota        int            `json:"remain_quota" gorm:"default:0"`
-	FreeQuota          int            `json:"free_quota" gorm:"bigint;default:0"`                                              // 免费（每日赠送）余额，是 remain_quota 的一部分；消费时优先扣减它，剩下的即付费余额(remain_quota - free_quota)
 	DailyGiftQuota     int            `json:"daily_gift_quota" gorm:"bigint;default:0"`                                        // 号池 token 的「每日额度上限」(管理员定)；每天 00:00(北京时间)重置时把 remain_quota 归位到此值(上游 alive)或 0(上游 dead)
 	SourceChannelId    int            `json:"source_channel_id" gorm:"bigint;default:0"`                                       // 号池 token 关联的上游渠道 id（用于每日重置前验活），0 表示无关联（按可用处理）
 	DailyQuotaDate     string         `json:"daily_quota_date" gorm:"column:last_daily_gift_date;type:varchar(20);default:''"` // 最近一次每日额度重置日期(yyyy-mm-dd)，复用历史列 last_daily_gift_date；用于幂等、避免重复重置
@@ -39,13 +37,6 @@ type Token struct {
 	AllowUserQuotaQuery bool   `json:"allow_user_quota_query"`
 	CacheExpiresAt      int64  `json:"-" gorm:"-"`
 	CacheMAC            string `json:"-" gorm:"-"`
-}
-
-// IsFreeTier 号池发放的 token（关联上游渠道）视为「免费级 key」：
-// 只能路由到免费分组白名单（FreeQuotaAllowedGroups）内的分组，
-// 与充值/管理员发放的付费 key 天然隔离，无需额外表字段。
-func (token *Token) IsFreeTier() bool {
-	return token != nil && token.SourceChannelId > 0
 }
 
 func (token *Token) GetAutoGroups() ([]string, error) {
@@ -435,7 +426,6 @@ func increaseTokenQuota(id int, quota int) (err error) {
 	err = DB.Model(&Token{}).Where("id = ?", id).Updates(
 		map[string]any{
 			"remain_quota":  gorm.Expr("remain_quota + ?", quota),
-			"free_quota":    freeQuotaAdjustExpr(quota),
 			"used_quota":    gorm.Expr("used_quota - ?", quota),
 			"accessed_time": common.GetTimestamp(),
 		},
@@ -463,59 +453,10 @@ func GetEligibleDailyResetTokens(batchSize int, today string) ([]Token, error) {
 // （上游 alive 时为 daily_gift_quota；上游 dead 时为 0），并记录重置日期 today，
 // 用于幂等、避免重复重置。注意：此函数直接写库，Redis 缓存需上层在 Redis 开启时另行处理。
 func ResetTokenDailyQuota(id int, newRemain int, today string) error {
-	// 每日重置时，新的可用余额全部来自「免费额度」，因此 free_quota 与 remain_quota 同步归位。
 	return DB.Model(&Token{}).Where("id = ?", id).Updates(map[string]any{
 		"remain_quota":         newRemain,
-		"free_quota":           newRemain,
 		"last_daily_gift_date": today,
 	}).Error
-}
-
-// BackfillTokenFreeQuota 一次性回填历史 token 的免费余额（free_quota）。
-// free_quota 是后加字段，历史数据默认为 0，会把「每日赠送撑起的余额」全算成付费余额。
-// 号池 token（daily_gift_quota > 0）的可用余额本来就来自每日赠送，故按 remain_quota 回填；
-// 其余 token 不动（其余额本来就算付费）。用 Option 标记保证只执行一次，避免每次启动重复覆盖。
-func BackfillTokenFreeQuota() error {
-	const markerKey = "token_free_quota_backfilled_v1"
-	// 注意：迁移阶段 common.OptionMap 尚未加载（为 nil），这里只能直接读写数据库，
-	// 不能走 UpdateOption（它会写内存 map 导致 panic）。
-	marker, err := GetOptionValue(markerKey)
-	if err != nil {
-		return err
-	}
-	if marker == "1" {
-		return nil
-	}
-	if err := DB.Model(&Token{}).
-		Where("daily_gift_quota > 0 AND free_quota = 0 AND remain_quota > 0").
-		Update("free_quota", gorm.Expr("remain_quota")).Error; err != nil {
-		return err
-	}
-	opt := Option{Key: markerKey}
-	if err := DB.Where("`key` = ?", markerKey).FirstOrCreate(&opt).Error; err != nil {
-		return err
-	}
-	return DB.Model(&Option{}).Where("`key` = ?", markerKey).Update("value", "1").Error
-}
-
-// freeQuotaDeductExpr 返回「优先扣免费余额」的 SQL 表达式：免费余额足够时扣减 quota，不足时归零。
-// 免费余额始终是 remain_quota 的一部分，因此扣减后 remain_quota - free_quota 即为付费余额。
-func freeQuotaDeductExpr(quota int) clause.Expr {
-	return gorm.Expr("CASE WHEN free_quota >= ? THEN free_quota - ? ELSE 0 END", quota, quota)
-}
-
-// freeQuotaAdjustExpr 同时处理「扣减」与「回补」两个方向的免费余额变化：
-//   - 消费(delta<0)：优先扣免费余额，不足部分再吃付费余额；
-//   - 回补(delta>=0，如预扣多于实扣的退款)：把退回的部分重新记回免费余额。
-//     否则每笔请求的退款都会把免费余额一点点「磨损」成付费余额，分开展示就失真了。
-//     回补上限是当日赠送额度(daily_gift_quota)；纯付费 token 该值为 0，不会被误记成免费。
-func freeQuotaAdjustExpr(delta int) clause.Expr {
-	if delta >= 0 {
-		return gorm.Expr(
-			"CASE WHEN free_quota + ? <= daily_gift_quota THEN free_quota + ? ELSE daily_gift_quota END",
-			delta, delta)
-	}
-	return freeQuotaDeductExpr(-delta)
 }
 
 func DecreaseTokenQuota(id int, key string, quota int) (err error) {
@@ -540,7 +481,6 @@ func decreaseTokenQuota(id int, quota int) (err error) {
 	err = DB.Model(&Token{}).Where("id = ?", id).Updates(
 		map[string]any{
 			"remain_quota":  gorm.Expr("remain_quota - ?", quota),
-			"free_quota":    freeQuotaDeductExpr(quota),
 			"used_quota":    gorm.Expr("used_quota + ?", quota),
 			"accessed_time": common.GetTimestamp(),
 		},
@@ -668,10 +608,10 @@ func GetPoolTokens(channelIds []int, userId int, keyword string, page, pageSize 
 
 // UpdatePoolQuotaFields 单独更新号池额度相关的字段。
 //
-// Token.Update 的 Select 白名单里没有 free_quota / daily_gift_quota / daily_quota_date，
+// Token.Update 的 Select 白名单里没有 daily_gift_quota / daily_quota_date，
 // 用它改不了每日额度字段（号池每日重置与手动补额度都必须用这个方法）。
 func (token *Token) UpdatePoolQuotaFields() error {
 	return DB.Model(token).
-		Select("remain_quota", "free_quota", "daily_gift_quota", "last_daily_gift_date").
+		Select("remain_quota", "daily_gift_quota", "last_daily_gift_date").
 		Updates(token).Error
 }

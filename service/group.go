@@ -95,46 +95,16 @@ func FilterUserTokenAutoGroups(userGroup string, groups []string) []string {
 // GetRequestAutoGroups resolves the ordered Auto groups for the current token.
 // The absence of the context value means that the token inherits the complete
 // global Auto list; a present (even empty) value is an explicit token snapshot.
-// 免费级 key（号池发放，ContextKeyTokenFreeGroupRestricted）的 auto 组只能在
-// 免费分组白名单（FreeQuotaAllowedGroups）内展开——付费分组对免费 key 不可见。
 func GetRequestAutoGroups(c *gin.Context, userGroup string) []string {
 	value, ok := common.GetContextKey(c, constant.ContextKeyTokenAutoGroups)
 	if !ok {
-		groups := GetUserAutoGroup(userGroup)
-		return filterGroupsForFreeTierToken(c, groups)
+		return GetUserAutoGroup(userGroup)
 	}
 	groups, ok := value.([]string)
 	if !ok {
 		return []string{}
 	}
-	return filterGroupsForFreeTierToken(c, FilterUserTokenAutoGroups(userGroup, groups))
-}
-
-// filterGroupsForFreeTierToken 免费级 key 的 auto 组白名单过滤；非免费 key 原样返回。
-func filterGroupsForFreeTierToken(c *gin.Context, groups []string) []string {
-	if c == nil {
-		return groups
-	}
-	if restricted, ok := common.GetContextKey(c, constant.ContextKeyTokenFreeGroupRestricted); !ok {
-		return groups
-	} else if b, isBool := restricted.(bool); !isBool || !b {
-		return groups
-	}
-	allowedRaw := model.GetFreeQuotaAllowedGroups()
-	if allowedRaw == "" {
-		return groups
-	}
-	allowed := make(map[string]struct{})
-	for _, g := range model.ParseFreeQuotaAllowedGroups(allowedRaw) {
-		allowed[g] = struct{}{}
-	}
-	filtered := make([]string, 0, len(groups))
-	for _, g := range groups {
-		if _, ok := allowed[g]; ok {
-			filtered = append(filtered, g)
-		}
-	}
-	return filtered
+	return FilterUserTokenAutoGroups(userGroup, groups)
 }
 
 // GetGroupsEnabledModels 按 groups 顺序获取各分组启用的模型并去重

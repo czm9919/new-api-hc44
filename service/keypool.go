@@ -255,8 +255,6 @@ type KeyPoolTokenInfo struct {
 	Key            string `json:"key"`
 	RemainQuota    int    `json:"remain_quota"`     // 固定余额
 	DailyGiftQuota int    `json:"daily_gift_quota"` // 每日赠送余额
-	FreeQuota      int    `json:"free_quota"`       // 其中属于免费（每日额度）的部分
-	PaidQuota      int    `json:"paid_quota"`       // 其中属于付费（固定额度）的部分
 }
 
 // KeyPoolDefaultQuota 用户自助贡献时每个号池 token 的默认固定额度（quota 单位）。
@@ -375,8 +373,6 @@ type KeyPoolCard struct {
 	ProviderLabel string `json:"provider_label"` // 中文标签
 	DailyQuota    int    `json:"daily_quota"`    // 该供应商每日订阅额度上限
 	RemainQuota   int    `json:"remain_quota"`   // 今日剩余（即当前 remain_quota 之和）
-	FreeQuota     int    `json:"free_quota"`     // 其中属于免费（每日额度）的剩余
-	PaidQuota     int    `json:"paid_quota"`     // 其中属于付费（固定额度）的剩余
 	NextReset     int64  `json:"next_reset"`     // 下次重置时间戳（北京时间 00:00，秒）
 	Alive         bool   `json:"alive"`          // 上游当前是否仍可用（true=正常，false=已归零/摘除）
 }
@@ -413,17 +409,11 @@ func GetUserKeyPoolCards(userId int) ([]KeyPoolCard, error) {
 			byProvider[provider] = card
 		}
 		card.RemainQuota += t.RemainQuota
-		card.FreeQuota += t.FreeQuota
 	}
 	next := nextBeijingMidnight()
 	cards := make([]KeyPoolCard, 0, len(byProvider))
 	for _, c := range byProvider {
 		c.NextReset = next
-		// 免费余额不可能超过总剩余，做一次兜底钳制，避免历史数据异常时算出负的付费余额。
-		if c.FreeQuota > c.RemainQuota {
-			c.FreeQuota = c.RemainQuota
-		}
-		c.PaidQuota = c.RemainQuota - c.FreeQuota
 		// 上游是否仍可用：以「今日剩余余额 > 0」作为卡片可用性的近似（死 key 会在每日重置时被归零，
 		// 因此 remain_quota==0 即代表今天已被归零/摘除，与示例的「死 key 当天归零/摘除」一致）。
 		c.Alive = c.RemainQuota > 0
@@ -847,11 +837,6 @@ func GenerateKeyPool(req KeyPoolRequest) (*KeyPoolResult, error) {
 		if req.DailyGiftQuota > 0 {
 			seedRemain = req.DailyGiftQuota
 		}
-		// 由每日额度撑起的余额属于「免费余额」；运营侧固定额度属于「付费余额」。
-		freeQuota := 0
-		if req.DailyGiftQuota > 0 {
-			freeQuota = seedRemain
-		}
 		token := model.Token{
 			UserId:          req.UserId,
 			Key:             key,
@@ -859,7 +844,6 @@ func GenerateKeyPool(req KeyPoolRequest) (*KeyPoolResult, error) {
 			CreatedTime:     common.GetTimestamp(),
 			AccessedTime:    common.GetTimestamp(),
 			RemainQuota:     seedRemain,
-			FreeQuota:       freeQuota,
 			DailyGiftQuota:  req.DailyGiftQuota,
 			SourceChannelId: srcChannelId,
 			UnlimitedQuota:  req.UnlimitedQuota,
@@ -874,8 +858,6 @@ func GenerateKeyPool(req KeyPoolRequest) (*KeyPoolResult, error) {
 			Key:            key,
 			RemainQuota:    seedRemain,
 			DailyGiftQuota: req.DailyGiftQuota,
-			FreeQuota:      freeQuota,
-			PaidQuota:      seedRemain - freeQuota,
 		})
 	}
 	result.TokenKeys = tokenKeys
