@@ -259,6 +259,14 @@ export const NAV_CATALOG: NavCatalogGroup[] = [
         requiredRole: ROLE.ADMIN,
       },
       {
+        // hc49 AI 管理员：规则聚合成风险分，只提示 + 一键处置，不自动封禁
+        id: 'admin.aiRisk',
+        titleKey: 'AI Risk',
+        url: '/ai-risk',
+        icon: ShieldAlert,
+        requiredRole: ROLE.ADMIN,
+      },
+      {
         id: 'admin.models',
         titleKey: 'Models',
         url: '/models/metadata',

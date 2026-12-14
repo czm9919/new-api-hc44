@@ -110,6 +110,14 @@ const (
 	MsgNotifyUsageAlertContent         = "notify.usage_alert_content"
 )
 
+// AI 管理员风险提示：用户侧提示 + 管理员汇总摘要
+const (
+	MsgNotifyAIRiskTitle        = "notify.ai_risk_title"
+	MsgNotifyAIRiskContent      = "notify.ai_risk_content"
+	MsgNotifyAIRiskAdminTitle   = "notify.ai_risk_admin_title"
+	MsgNotifyAIRiskAdminContent = "notify.ai_risk_admin_content"
+)
+
 // Channel notices sent to administrators who receive them and to model update
 // watchers
 const (

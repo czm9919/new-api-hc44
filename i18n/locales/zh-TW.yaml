@@ -87,6 +87,10 @@ notify.quota_low_gotify: "{{.Prompt}}，目前剩餘額度為 {{.Quota}}，請�
 notify.quota_low_email: "{{.Prompt}}，目前剩餘額度為 {{.Quota}}，為了不影響您的使用，請及時儲值。<br/>儲值連結：<a href='{{.Link}}'>{{.Link}}</a>"
 notify.usage_alert_title: "用量異常提醒"
 notify.usage_alert_content: "您今日的消耗為 {{.Today}}，是近幾日日均（{{.Baseline}}）的 {{.Ratio}} 倍。如非本人操作，請盡快檢查 API Key 是否洩露並修改密碼。"
+notify.ai_risk_title: "帳號安全提醒"
+notify.ai_risk_content: "系統偵測到您的帳號存在異常活動，風險等級：{{.Level}}。概要：{{.Summary}}。如非本人操作，請盡快修改密碼並停用不認識的 API 金鑰。"
+notify.ai_risk_admin_title: "AI 管理員風控彙總"
+notify.ai_risk_admin_content: "本輪巡檢有 {{.Count}} 個帳號超過風險閾值：{{.List}}。請開啟「AI 管理員」頁面查看風險訊號並決定處置方式。"
 
 # Channel notices sent to administrators who receive them and to model update watchers
 channel.notify_disabled_subject: "管道「{{.Name}}」（#{{.Id}}）已被停用"

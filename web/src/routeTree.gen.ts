@@ -37,6 +37,7 @@ import { Route as RankingsIndexRouteImport } from './routes/rankings/index'
 import { Route as SetupIndexRouteImport } from './routes/setup/index'
 import { Route as authUserResetRouteImport } from './routes/(auth)/user/reset'
 import { Route as AuthenticatedAccelIndexRouteImport } from './routes/_authenticated/accel/index'
+import { Route as AuthenticatedAiRiskIndexRouteImport } from './routes/_authenticated/ai-risk/index'
 import { Route as AuthenticatedChannelHealthIndexRouteImport } from './routes/_authenticated/channel-health/index'
 import { Route as AuthenticatedChannelsIndexRouteImport } from './routes/_authenticated/channels/index'
 import { Route as AuthenticatedChatChatIdRouteImport } from './routes/_authenticated/chat/$chatId'
@@ -226,6 +227,12 @@ const AuthenticatedAccelIndexRoute = AuthenticatedAccelIndexRouteImport.update({
   path: '/accel/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAiRiskIndexRoute =
+  AuthenticatedAiRiskIndexRouteImport.update({
+    id: '/ai-risk/',
+    path: '/ai-risk/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedChannelHealthIndexRoute =
   AuthenticatedChannelHealthIndexRouteImport.update({
     id: '/channel-health/',
@@ -551,6 +558,7 @@ export interface FileRoutesByFullPath {
   '/usage-logs/audit': typeof AuthenticatedUsageLogsAuditRoute
   '/usage-logs/statement': typeof AuthenticatedUsageLogsStatementRoute
   '/accel/': typeof AuthenticatedAccelIndexRoute
+  '/ai-risk/': typeof AuthenticatedAiRiskIndexRoute
   '/channel-health/': typeof AuthenticatedChannelHealthIndexRoute
   '/channels/': typeof AuthenticatedChannelsIndexRoute
   '/consumption-rank/': typeof AuthenticatedConsumptionRankIndexRoute
@@ -627,6 +635,7 @@ export interface FileRoutesByTo {
   '/usage-logs/audit': typeof AuthenticatedUsageLogsAuditRoute
   '/usage-logs/statement': typeof AuthenticatedUsageLogsStatementRoute
   '/accel': typeof AuthenticatedAccelIndexRoute
+  '/ai-risk': typeof AuthenticatedAiRiskIndexRoute
   '/channel-health': typeof AuthenticatedChannelHealthIndexRoute
   '/channels': typeof AuthenticatedChannelsIndexRoute
   '/consumption-rank': typeof AuthenticatedConsumptionRankIndexRoute
@@ -707,6 +716,7 @@ export interface FileRoutesById {
   '/_authenticated/usage-logs/audit': typeof AuthenticatedUsageLogsAuditRoute
   '/_authenticated/usage-logs/statement': typeof AuthenticatedUsageLogsStatementRoute
   '/_authenticated/accel/': typeof AuthenticatedAccelIndexRoute
+  '/_authenticated/ai-risk/': typeof AuthenticatedAiRiskIndexRoute
   '/_authenticated/channel-health/': typeof AuthenticatedChannelHealthIndexRoute
   '/_authenticated/channels/': typeof AuthenticatedChannelsIndexRoute
   '/_authenticated/consumption-rank/': typeof AuthenticatedConsumptionRankIndexRoute
@@ -786,6 +796,7 @@ export interface FileRouteTypes {
     | '/usage-logs/audit'
     | '/usage-logs/statement'
     | '/accel/'
+    | '/ai-risk/'
     | '/channel-health/'
     | '/channels/'
     | '/consumption-rank/'
@@ -862,6 +873,7 @@ export interface FileRouteTypes {
     | '/usage-logs/audit'
     | '/usage-logs/statement'
     | '/accel'
+    | '/ai-risk'
     | '/channel-health'
     | '/channels'
     | '/consumption-rank'
@@ -941,6 +953,7 @@ export interface FileRouteTypes {
     | '/_authenticated/usage-logs/audit'
     | '/_authenticated/usage-logs/statement'
     | '/_authenticated/accel/'
+    | '/_authenticated/ai-risk/'
     | '/_authenticated/channel-health/'
     | '/_authenticated/channels/'
     | '/_authenticated/consumption-rank/'
@@ -1202,6 +1215,13 @@ declare module '@tanstack/react-router' {
       path: '/accel'
       fullPath: '/accel/'
       preLoaderRoute: typeof AuthenticatedAccelIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ai-risk/': {
+      id: '/_authenticated/ai-risk/'
+      path: '/ai-risk'
+      fullPath: '/ai-risk/'
+      preLoaderRoute: typeof AuthenticatedAiRiskIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/channel-health/': {
@@ -1650,6 +1670,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedUsageLogsAuditRoute: typeof AuthenticatedUsageLogsAuditRoute
   AuthenticatedUsageLogsStatementRoute: typeof AuthenticatedUsageLogsStatementRoute
   AuthenticatedAccelIndexRoute: typeof AuthenticatedAccelIndexRoute
+  AuthenticatedAiRiskIndexRoute: typeof AuthenticatedAiRiskIndexRoute
   AuthenticatedChannelHealthIndexRoute: typeof AuthenticatedChannelHealthIndexRoute
   AuthenticatedChannelsIndexRoute: typeof AuthenticatedChannelsIndexRoute
   AuthenticatedConsumptionRankIndexRoute: typeof AuthenticatedConsumptionRankIndexRoute
@@ -1688,6 +1709,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedUsageLogsAuditRoute: AuthenticatedUsageLogsAuditRoute,
   AuthenticatedUsageLogsStatementRoute: AuthenticatedUsageLogsStatementRoute,
   AuthenticatedAccelIndexRoute: AuthenticatedAccelIndexRoute,
+  AuthenticatedAiRiskIndexRoute: AuthenticatedAiRiskIndexRoute,
   AuthenticatedChannelHealthIndexRoute: AuthenticatedChannelHealthIndexRoute,
   AuthenticatedChannelsIndexRoute: AuthenticatedChannelsIndexRoute,
   AuthenticatedConsumptionRankIndexRoute:

@@ -187,6 +187,9 @@ func main() {
 	// 每日战报：每天固定时刻把昨日的请求量、消耗、新增与渠道健康推给 root
 	service.StartDailyReportTask()
 
+	// AI 管理员：后台巡检识别风险用户，只提示不自动处置（AutoDisableToken 默认 false）。
+	service.StartAIRiskTask()
+
 	// Report this process as a system instance so the System Info page can show
 	// all currently alive nodes in multi-instance deployments.
 	service.StartSystemInstanceReporter()

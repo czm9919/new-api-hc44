@@ -24,6 +24,10 @@ const (
 	NotifyTypePoolHealth  = "pool_health"  // 号池熔断/恢复
 )
 
+// AIRisk 通知类型：AI 管理员识别到用户风险后，向管理员推送摘要、向用户本人推送提示。
+// 单独一个类型，不走 admin_alert 的限流窗口，避免一天一次的战报把风险提示挤掉。
+const NotifyTypeAIRisk = "ai_risk"
+
 func NewNotify(t string, title string, content string, values []any) Notify {
 	return Notify{
 		Type:    t,

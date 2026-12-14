@@ -427,6 +427,19 @@ var accessTokenRouteRules = map[string]accessTokenRouteRule{
 
 	// router/api-router.go: 订阅自助
 	"POST /api/subscription/self/:id/cancel": accessTokenAnyRule,
+
+	// router/api-router.go: AI 风险管理员（RootAuth；只做识别与提示，
+	// 处置动作为管理员手动触发，绝不自动封禁）。按 key-pool / vguard 的
+	// 惯例登记为 any，真正的角色校验由 RootAuth 完成。
+	"GET /api/ai-risk/status":                        accessTokenAnyRule,
+	"GET /api/ai-risk/list":                          accessTokenAnyRule,
+	"GET /api/ai-risk/actions":                       accessTokenAnyRule,
+	"POST /api/ai-risk/scan":                         accessTokenAnyRule,
+	"GET /api/ai-risk/user/:user_id":                 accessTokenAnyRule,
+	"POST /api/ai-risk/user/:user_id/ack":            accessTokenAnyRule,
+	"POST /api/ai-risk/user/:user_id/resolve":        accessTokenAnyRule,
+	"POST /api/ai-risk/user/:user_id/disable-token":  accessTokenAnyRule,
+	"POST /api/ai-risk/user/:user_id/unlock-login":   accessTokenAnyRule,
 }
 
 var (

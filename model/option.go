@@ -310,6 +310,34 @@ func InitOptionMap() {
 	common.OptionMap["AutomaticDisableStatusCodes"] = operation_setting.AutomaticDisableStatusCodesToString()
 	common.OptionMap["AutomaticRetryStatusCodes"] = operation_setting.AutomaticRetryStatusCodesToString()
 	common.OptionMap["ExposeRatioEnabled"] = strconv.FormatBool(ratio_setting.IsExposeRatioEnabled())
+	// AI 管理员风控：全部运维可调，默认不自动扫描、只提示不处置。
+	common.OptionMap["AIRiskEnabled"] = strconv.FormatBool(setting.AIRiskEnabled)
+	common.OptionMap["AIRiskScanIntervalMinutes"] = strconv.Itoa(setting.AIRiskScanIntervalMinutes)
+	common.OptionMap["AIRiskWindowDays"] = strconv.Itoa(setting.AIRiskWindowDays)
+	common.OptionMap["AIRiskMaxUsersPerRun"] = strconv.Itoa(setting.AIRiskMaxUsersPerRun)
+	common.OptionMap["AIRiskSignalTokenEnabled"] = strconv.FormatBool(setting.AIRiskSignalTokenEnabled)
+	common.OptionMap["AIRiskSignalVGuardEnabled"] = strconv.FormatBool(setting.AIRiskSignalVGuardEnabled)
+	common.OptionMap["AIRiskSignalLoginEnabled"] = strconv.FormatBool(setting.AIRiskSignalLoginEnabled)
+	common.OptionMap["AIRiskSignalQuotaEnabled"] = strconv.FormatBool(setting.AIRiskSignalQuotaEnabled)
+	common.OptionMap["AIRiskTokenMultiIPThreshold"] = strconv.Itoa(setting.AIRiskTokenMultiIPThreshold)
+	common.OptionMap["AIRiskTokenHighIPThreshold"] = strconv.Itoa(setting.AIRiskTokenHighIPThreshold)
+	common.OptionMap["AIRiskVGuardEventThreshold"] = strconv.Itoa(setting.AIRiskVGuardEventThreshold)
+	common.OptionMap["AIRiskVGuardStrongEventThreshold"] = strconv.Itoa(setting.AIRiskVGuardStrongEventThreshold)
+	common.OptionMap["AIRiskLoginFailureThreshold"] = strconv.Itoa(setting.AIRiskLoginFailureThreshold)
+	common.OptionMap["AIRiskQuotaMultiplier"] = setting.AIRiskQuotaMultiplierString()
+	common.OptionMap["AIRiskQuotaMinQuota"] = strconv.FormatInt(setting.AIRiskQuotaMinQuota, 10)
+	common.OptionMap["AIRiskLevelMediumThreshold"] = strconv.Itoa(setting.AIRiskLevelMediumThreshold)
+	common.OptionMap["AIRiskLevelHighThreshold"] = strconv.Itoa(setting.AIRiskLevelHighThreshold)
+	common.OptionMap["AIRiskLevelCriticalThreshold"] = strconv.Itoa(setting.AIRiskLevelCriticalThreshold)
+	common.OptionMap["AIRiskNotifyAdmins"] = strconv.FormatBool(setting.AIRiskNotifyAdmins)
+	common.OptionMap["AIRiskNotifyUser"] = strconv.FormatBool(setting.AIRiskNotifyUser)
+	common.OptionMap["AIRiskAutoDisableToken"] = strconv.FormatBool(setting.AIRiskAutoDisableToken)
+	common.OptionMap["AIRiskNotifyMaxPerRun"] = strconv.Itoa(setting.AIRiskNotifyMaxPerRun)
+	common.OptionMap["AIRiskUserWhitelist"] = setting.AIRiskUserWhitelist
+	common.OptionMap["AIRiskLLMRecheck"] = strconv.FormatBool(setting.AIRiskLLMRecheck)
+	common.OptionMap["AIRiskLLMRecheckMinScore"] = strconv.Itoa(setting.AIRiskLLMRecheckMinScore)
+	common.OptionMap["AIRiskLLMRecheckMaxPerRun"] = strconv.Itoa(setting.AIRiskLLMRecheckMaxPerRun)
+	common.OptionMap["AIRiskSnapshotRetentionDays"] = strconv.Itoa(setting.AIRiskSnapshotRetentionDays)
 
 	// 自动添加所有注册的模型配置
 	modelConfigs := config.GlobalConfig.ExportAllConfigs()
@@ -428,7 +456,42 @@ func validateOptionValue(key string, value string) error {
 	if key == common.CustomHeadHTMLOptionKey {
 		return common.ValidateCustomHeadHTML(value)
 	}
+	if strings.HasPrefix(key, "AIRisk") {
+		return validateAIRiskOptionValue(key, value)
+	}
 	return nil
+}
+
+// validateAIRiskOptionValue 在写库前拦住 AI 风控配置里的脏值。
+// 归一函数负责把合法范围内的值收敛，这里负责拒绝明显不是整数/布尔/浮点的输入，
+// 避免 "abc" 落库后在巡检时被静默当成 0。
+func validateAIRiskOptionValue(key string, value string) error {
+	switch key {
+	case "AIRiskUserWhitelist":
+		return nil
+	case "AIRiskEnabled", "AIRiskSignalTokenEnabled", "AIRiskSignalVGuardEnabled",
+		"AIRiskSignalLoginEnabled", "AIRiskSignalQuotaEnabled",
+		"AIRiskNotifyAdmins", "AIRiskNotifyUser", "AIRiskAutoDisableToken",
+		"AIRiskLLMRecheck":
+		if _, err := strconv.ParseBool(value); err != nil {
+			return common.NewMessage("option " + key + " must be a boolean")
+		}
+		return nil
+	case "AIRiskQuotaMultiplier":
+		v, err := strconv.ParseFloat(value, 64)
+		if err != nil {
+			return common.NewMessage("AI risk quota multiplier must be a number")
+		}
+		if v < 1.5 || v > 50 {
+			return common.NewMessage("AI risk quota multiplier must be between 1.5 and 50")
+		}
+		return nil
+	default:
+		if _, err := strconv.Atoi(value); err != nil {
+			return common.NewMessage("option " + key + " must be an integer")
+		}
+		return nil
+	}
 }
 
 // GetOptionValue 读取指定配置项的值；若该配置项不存在则返回空字符串与 nil（不视为错误）。
@@ -674,6 +737,17 @@ func updateOptionMap(key string, value string) (err error) {
 			setting.DefaultUseAutoGroup = boolValue
 		case "ExposeRatioEnabled":
 			ratio_setting.SetExposeRatioEnabled(boolValue)
+		// AI 风控：后缀是 Enabled，但下面通用 switch 里没有对应 case，必须显式列出
+		case "AIRiskEnabled":
+			setting.AIRiskEnabled = boolValue
+		case "AIRiskSignalTokenEnabled":
+			setting.AIRiskSignalTokenEnabled = boolValue
+		case "AIRiskSignalVGuardEnabled":
+			setting.AIRiskSignalVGuardEnabled = boolValue
+		case "AIRiskSignalLoginEnabled":
+			setting.AIRiskSignalLoginEnabled = boolValue
+		case "AIRiskSignalQuotaEnabled":
+			setting.AIRiskSignalQuotaEnabled = boolValue
 		}
 	}
 	if key == setting.TaskPluginDisabledFactoryKeysKey {
@@ -1195,8 +1269,86 @@ func updateOptionMap(key string, value string) (err error) {
 		// WaffoPayMethods is read directly from OptionMap via setting.GetWaffoPayMethods().
 		// The value is already stored in OptionMap at the top of this function (line: common.OptionMap[key] = value).
 		// No additional in-memory variable to update.
+	// AI 风控：数值类配置在这里再做一次归一，保证内存态永远落在合法区间，
+	// 即使有人绕过 validateOptionValue 直接改库，也不会把巡检周期调成 0。
+	case "AIRiskScanIntervalMinutes":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskScanIntervalMinutes = setting.AIRiskNormalizeInterval(n)
+	case "AIRiskWindowDays":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskWindowDays = setting.AIRiskNormalizeWindowDays(n)
+	case "AIRiskMaxUsersPerRun":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskMaxUsersPerRun = clampInt(n, 1, 5000)
+	case "AIRiskTokenMultiIPThreshold":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskTokenMultiIPThreshold = clampInt(n, 2, 1000)
+	case "AIRiskTokenHighIPThreshold":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskTokenHighIPThreshold = clampInt(n, 2, 1000)
+	case "AIRiskVGuardEventThreshold":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskVGuardEventThreshold = clampInt(n, 1, 100000)
+	case "AIRiskVGuardStrongEventThreshold":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskVGuardStrongEventThreshold = clampInt(n, 1, 100000)
+	case "AIRiskLoginFailureThreshold":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskLoginFailureThreshold = clampInt(n, 1, 1000)
+	case "AIRiskQuotaMultiplier":
+		v, _ := strconv.ParseFloat(value, 64)
+		setting.AIRiskQuotaMultiplier = setting.AIRiskNormalizeQuotaMultiplier(v)
+	case "AIRiskQuotaMinQuota":
+		v, err := strconv.ParseInt(value, 10, 64)
+		if err != nil || v < 0 {
+			v = 0
+		}
+		setting.AIRiskQuotaMinQuota = v
+	case "AIRiskLevelMediumThreshold":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskLevelMediumThreshold = clampInt(n, 1, 99)
+	case "AIRiskLevelHighThreshold":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskLevelHighThreshold = clampInt(n, 1, 100)
+	case "AIRiskLevelCriticalThreshold":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskLevelCriticalThreshold = clampInt(n, 1, 100)
+	case "AIRiskNotifyAdmins":
+		setting.AIRiskNotifyAdmins, _ = strconv.ParseBool(value)
+	case "AIRiskNotifyUser":
+		setting.AIRiskNotifyUser, _ = strconv.ParseBool(value)
+	case "AIRiskAutoDisableToken":
+		// 保留这个键只为兼容旧配置：巡检链路不会读它做自动禁用。
+		setting.AIRiskAutoDisableToken, _ = strconv.ParseBool(value)
+	case "AIRiskNotifyMaxPerRun":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskNotifyMaxPerRun = clampInt(n, 0, 500)
+	case "AIRiskUserWhitelist":
+		setting.AIRiskUserWhitelist = value
+	case "AIRiskLLMRecheck":
+		setting.AIRiskLLMRecheck, _ = strconv.ParseBool(value)
+	case "AIRiskLLMRecheckMinScore":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskLLMRecheckMinScore = clampInt(n, 0, 100)
+	case "AIRiskLLMRecheckMaxPerRun":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskLLMRecheckMaxPerRun = clampInt(n, 0, 50)
+	case "AIRiskSnapshotRetentionDays":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskSnapshotRetentionDays = clampInt(n, 1, 365)
 	}
 	return err
+}
+
+// clampInt 把数值收敛到 [lo, hi]；lo 必须不大于 hi。
+func clampInt(v int, lo int, hi int) int {
+	if v < lo {
+		return lo
+	}
+	if v > hi {
+		return hi
+	}
+	return v
 }
 
 // handleConfigUpdate 处理分层配置更新，返回是否已处理

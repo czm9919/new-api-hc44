@@ -237,7 +237,7 @@ func SetApiRouter(router *gin.Engine) {
 				adminRoute.DELETE("/accel/plans/:id", controller.AdminDeleteAccelPlan)
 				adminRoute.GET("/accel/subscriptions", controller.AdminListAccelSubs)
 				// 守卫放行/拦截计数（hc52）：拦截突增说明域名被传播。
-				adminRoute.GET("/accel/ingress/stats", controller.GetAccelIngressStats)				// 线路查询与用户端共用 /accel/lines：带 ?group= 时要求管理员角色，
+				adminRoute.GET("/accel/ingress/stats", controller.GetAccelIngressStats) // 线路查询与用户端共用 /accel/lines：带 ?group= 时要求管理员角色，
 				// 单独开一条 admin 路由会和 selfRoute 撞同一个 path+method。
 				adminRoute.POST("/accel/subscriptions/extend", controller.AdminExtendAccelSub)
 				adminRoute.POST("/accel/subscriptions/revoke", controller.AdminRevokeAccelSub)
@@ -313,6 +313,22 @@ func SetApiRouter(router *gin.Engine) {
 			vguardRoute.GET("/daily", controller.GetVGuardDaily)
 			vguardRoute.POST("/unblock", controller.PostVGuardUnblock)
 		}
+		// AI 风控（AI 管理员）：识别结果只做提示与建议，处置动作全部由 root 手动触发。
+		// 里面既有分页列表也有单用户快照，用的都是他人数据，因此整个组走 RootAuth。
+		aiRiskRoute := apiRouter.Group("/ai-risk")
+		aiRiskRoute.Use(middleware.RootAuth())
+		{
+			aiRiskRoute.GET("/status", controller.GetAIRiskStatus)
+			aiRiskRoute.GET("/list", controller.GetAIRiskList)
+			aiRiskRoute.GET("/actions", controller.GetAIRiskActions)
+			aiRiskRoute.POST("/scan", controller.PostAIRiskScan)
+			aiRiskRoute.GET("/user/:user_id", controller.GetAIRiskDetail)
+			aiRiskRoute.POST("/user/:user_id/ack", controller.PostAIRiskAck)
+			aiRiskRoute.POST("/user/:user_id/resolve", controller.PostAIRiskResolve)
+			aiRiskRoute.POST("/user/:user_id/disable-token", controller.PostAIRiskDisableToken)
+			aiRiskRoute.POST("/user/:user_id/unlock-login", controller.PostAIRiskUnlockLogin)
+		}
+
 		realnameRoute := apiRouter.Group("/realname")
 		realnameRoute.Use(middleware.RootAuth())
 		{
