@@ -1,10 +1,13 @@
 package controller
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -50,6 +53,17 @@ func GetAIRiskStatus(c *gin.Context) {
 			"auto_disable_token":       setting.AIRiskAutoDisableToken,
 			"snapshot_retention_days":  setting.AIRiskSnapshotRetentionDays,
 			"llm_recheck":              setting.AIRiskLLMRecheck,
+			// 模型研判（真正的 AI）现状：是否可用、走哪个上游、哪些模型。
+			"llm_ready":          setting.AIRiskLLMReady(),
+			"llm_base_url":       setting.AIRiskLLMResolvedBaseURL(),
+			"llm_models":         service.AIRiskLLMModelList(),
+			"llm_inherit_vguard": setting.AIRiskLLMInheritsVGuard(),
+			"llm_min_score":      setting.AIRiskLLMRecheckMinScore,
+			"llm_max_per_run":    setting.AIRiskLLMRecheckMaxPerRun,
+			"llm_timeout_sec":    setting.AIRiskLLMTimeoutSec,
+			"llm_health":         service.AIRiskLLMHealthSnapshot(),
+			"user_whitelist":     setting.AIRiskUserWhitelist,
+			"notify_max_per_run": setting.AIRiskNotifyMaxPerRun,
 		},
 	})
 }
@@ -311,5 +325,241 @@ func GetAIRiskActions(c *gin.Context) {
 			"page":      page,
 			"page_size": pageSize,
 		},
+	})
+}
+
+// ---------------------------------------------------------------------------
+// 总开关与配置写入
+//
+// 之前 27 个 AIRisk* 配置项只能靠 PUT /api/option/ 单条改，页面上既没有
+// 开关也没有表单，管理员实际上没法「打开这个功能」。这里补两个接口：
+//   - PUT  /api/ai-risk/config  批量写配置（开关、节奏、信号阈值、模型参数）
+//   - POST /api/ai-risk/llm-test 探一次模型，确认配置真的通
+// 写入走 model.UpdateOption，与 /api/option/ 同一条链路，改完立刻生效。
+// ---------------------------------------------------------------------------
+
+// AIRiskConfigUpdate 只声明可被这个接口修改的键，避免变成任意配置的后门。
+type AIRiskConfigUpdate struct {
+	Enabled *bool `json:"enabled"`
+	// 巡检节奏
+	ScanIntervalMinutes *int `json:"scan_interval_minutes"`
+	WindowDays          *int `json:"window_days"`
+	MaxUsersPerRun      *int `json:"max_users_per_run"`
+	// 信号开关
+	SignalTokenEnabled  *bool `json:"signal_token_enabled"`
+	SignalVGuardEnabled *bool `json:"signal_vguard_enabled"`
+	SignalLoginEnabled  *bool `json:"signal_login_enabled"`
+	SignalQuotaEnabled  *bool `json:"signal_quota_enabled"`
+	// 阈值
+	TokenMultiIPThreshold  *int     `json:"token_multi_ip_threshold"`
+	TokenHighIPThreshold   *int     `json:"token_high_ip_threshold"`
+	QuotaMultiplier        *float64 `json:"quota_multiplier"`
+	LoginFailureThreshold  *int     `json:"login_failure_threshold"`
+	LevelMediumThreshold   *int     `json:"level_medium_threshold"`
+	LevelHighThreshold     *int     `json:"level_high_threshold"`
+	LevelCriticalThreshold *int     `json:"level_critical_threshold"`
+	// 通知
+	NotifyAdmins    *bool `json:"notify_admins"`
+	NotifyUser      *bool `json:"notify_user"`
+	NotifyMaxPerRun *int  `json:"notify_max_per_run"`
+	// 白名单与保留
+	UserWhitelist         *string `json:"user_whitelist"`
+	SnapshotRetentionDays *int    `json:"snapshot_retention_days"`
+	// 模型研判
+	LLMRecheck          *bool   `json:"llm_recheck"`
+	LLMRecheckMinScore  *int    `json:"llm_recheck_min_score"`
+	LLMRecheckMaxPerRun *int    `json:"llm_recheck_max_per_run"`
+	// 别名：GET /ai-risk/status 回显用的是 llm_min_score / llm_max_per_run。
+	// 前端把整份回显原样回传时会落到这两个字段上，语义完全相同；两边都给值时
+	// 以 llm_recheck_* 为准，避免回传把用户刚改的值覆盖掉。
+	LLMMinScore  *int `json:"llm_min_score"`
+	LLMMaxPerRun *int `json:"llm_max_per_run"`
+	LLMBaseURL          *string `json:"llm_base_url"`
+	LLMKey              *string `json:"llm_key"`
+	LLMModel            *string `json:"llm_model"`
+	LLMTimeoutSec       *int    `json:"llm_timeout_sec"`
+	LLMMaxConcurrent    *int    `json:"llm_max_concurrent"`
+}
+
+// PutAIRiskConfig 批量更新 AI 风控配置，逐条走 model.UpdateOption（带校验与
+// 内存回写），有一条不合法就整体返回错误并列出失败项，避免半套配置生效。
+func PutAIRiskConfig(c *gin.Context) {
+	var req AIRiskConfigUpdate
+	if err := common.DecodeJson(c.Request.Body, &req); err != nil {
+		common.ApiError(c, errors.New("参数格式错误"))
+		return
+	}
+
+	changes := make(map[string]string, 24)
+	putBool := func(key string, v *bool) {
+		if v != nil {
+			changes[key] = strconv.FormatBool(*v)
+		}
+	}
+	putInt := func(key string, v *int) {
+		if v != nil {
+			changes[key] = strconv.Itoa(*v)
+		}
+	}
+	putStr := func(key string, v *string) {
+		if v != nil {
+			changes[key] = *v
+		}
+	}
+
+	putBool("AIRiskEnabled", req.Enabled)
+	putInt("AIRiskScanIntervalMinutes", req.ScanIntervalMinutes)
+	putInt("AIRiskWindowDays", req.WindowDays)
+	putInt("AIRiskMaxUsersPerRun", req.MaxUsersPerRun)
+	putBool("AIRiskSignalTokenEnabled", req.SignalTokenEnabled)
+	putBool("AIRiskSignalVGuardEnabled", req.SignalVGuardEnabled)
+	putBool("AIRiskSignalLoginEnabled", req.SignalLoginEnabled)
+	putBool("AIRiskSignalQuotaEnabled", req.SignalQuotaEnabled)
+	putInt("AIRiskTokenMultiIPThreshold", req.TokenMultiIPThreshold)
+	putInt("AIRiskTokenHighIPThreshold", req.TokenHighIPThreshold)
+	if req.QuotaMultiplier != nil {
+		changes["AIRiskQuotaMultiplier"] = strconv.FormatFloat(*req.QuotaMultiplier, 'f', -1, 64)
+	}
+	putInt("AIRiskLoginFailureThreshold", req.LoginFailureThreshold)
+	putInt("AIRiskLevelMediumThreshold", req.LevelMediumThreshold)
+	putInt("AIRiskLevelHighThreshold", req.LevelHighThreshold)
+	putInt("AIRiskLevelCriticalThreshold", req.LevelCriticalThreshold)
+	putBool("AIRiskNotifyAdmins", req.NotifyAdmins)
+	putBool("AIRiskNotifyUser", req.NotifyUser)
+	putInt("AIRiskNotifyMaxPerRun", req.NotifyMaxPerRun)
+	putStr("AIRiskUserWhitelist", req.UserWhitelist)
+	putInt("AIRiskSnapshotRetentionDays", req.SnapshotRetentionDays)
+	putBool("AIRiskLLMRecheck", req.LLMRecheck)
+	// llm_recheck_min_score 与别名 llm_min_score 等价，正式键优先。
+	switch {
+	case req.LLMRecheckMinScore != nil:
+		putInt("AIRiskLLMRecheckMinScore", req.LLMRecheckMinScore)
+	case req.LLMMinScore != nil:
+		putInt("AIRiskLLMRecheckMinScore", req.LLMMinScore)
+	}
+	switch {
+	case req.LLMRecheckMaxPerRun != nil:
+		putInt("AIRiskLLMRecheckMaxPerRun", req.LLMRecheckMaxPerRun)
+	case req.LLMMaxPerRun != nil:
+		putInt("AIRiskLLMRecheckMaxPerRun", req.LLMMaxPerRun)
+	}
+	putStr("AIRiskLLMBaseURL", req.LLMBaseURL)
+	putStr("AIRiskLLMKey", req.LLMKey)
+	putStr("AIRiskLLMModel", req.LLMModel)
+	putInt("AIRiskLLMTimeoutSec", req.LLMTimeoutSec)
+	putInt("AIRiskLLMMaxConcurrent", req.LLMMaxConcurrent)
+
+	if len(changes) == 0 {
+		common.ApiError(c, errors.New("没有需要更新的配置项"))
+		return
+	}
+
+	// 打开总开关前先确认没有把「启用」和「全信号关闭」同时设上，
+	// 那种配置扫一轮也不会产生任何记录，属于无效开启。
+	if v, ok := changes["AIRiskEnabled"]; ok && v == "true" {
+		anySignal := false
+		for _, key := range []string{"AIRiskSignalTokenEnabled", "AIRiskSignalVGuardEnabled",
+			"AIRiskSignalLoginEnabled", "AIRiskSignalQuotaEnabled"} {
+			// 本次请求显式改过的，以此为准；没改过的，看库里现值。
+			if val, exists := changes[key]; exists {
+				if val == "true" {
+					anySignal = true
+					break
+				}
+				continue
+			}
+			if currentOptionBool(key) {
+				anySignal = true
+				break
+			}
+		}
+		if !anySignal {
+			common.ApiError(c, errors.New("至少要保留一个检测信号，否则扫描不会产生任何风险记录"))
+			return
+		}
+	}
+
+	failed := make([]string, 0, 4)
+	for key, value := range changes {
+		if err := model.UpdateOption(key, value); err != nil {
+			failed = append(failed, key+": "+err.Error())
+		}
+	}
+	if len(failed) > 0 {
+		common.ApiError(c, errors.New("部分配置未生效："+strings.Join(failed, "; ")))
+		return
+	}
+
+	recordAIRiskConfigChange(c, changes)
+	common.ApiSuccess(c, gin.H{
+		"applied": len(changes),
+		"keys":    sortedKeys(changes),
+		"enabled": setting.AIRiskEnabled,
+	})
+}
+
+// currentOptionBool 读当前配置项的布尔值（缺失按 false）。
+func currentOptionBool(key string) bool {
+	common.OptionMapRWMutex.RLock()
+	raw, ok := common.OptionMap[key]
+	common.OptionMapRWMutex.RUnlock()
+	if !ok {
+		return false
+	}
+	v, _ := strconv.ParseBool(raw)
+	return v
+}
+
+func sortedKeys(m map[string]string) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// recordAIRiskConfigChange 配置变更也留审计，尤其「开关打开/关闭」要能查。
+func recordAIRiskConfigChange(c *gin.Context, changes map[string]string) {
+	parts := make([]string, 0, len(changes))
+	for _, key := range sortedKeys(changes) {
+		value := changes[key]
+		// 密钥类只记「已设置」，不落明文。
+		if strings.Contains(strings.ToLower(key), "key") && value != "" {
+			value = "***"
+		}
+		parts = append(parts, key+"="+value)
+	}
+	model.RecordAuditLog(c, model.AuditLog{
+		UserId:    c.GetInt("id"),
+		Username:  c.GetString("username"),
+		ActorRole: c.GetInt("role"),
+		CreatedAt: common.GetTimestamp(),
+		Category:  model.AuditCategorySecurity,
+		Action:    "ai_risk.config_update",
+		Success:   true,
+		Content:   strings.Join(parts, " "),
+	})
+}
+
+// PostAIRiskLLMTest 让管理员在打开模型研判前先试一下配置通不通。
+// 用固定样例证据走完整链路（选模型/超时/解析），返回模型原话。
+func PostAIRiskLLMTest(c *gin.Context) {
+	if strings.TrimSpace(setting.AIRiskLLMResolvedBaseURL()) == "" {
+		common.ApiError(c, errors.New("还没有配置模型地址：可直接填 VGuard 使用的那套地址，或先去内容审核里配好"))
+		return
+	}
+	ctx, cancel := context.WithTimeout(c.Request.Context(), time.Duration(setting.AIRiskLLMTimeoutSec)*time.Second)
+	defer cancel()
+
+	verdict, err := service.AIRiskLLMSelfTest(ctx)
+	if err != nil {
+		common.ApiError(c, fmt.Errorf("模型研判测试失败：%w", err))
+		return
+	}
+	common.ApiSuccess(c, gin.H{
+		"verdict": verdict,
+		"models":  service.AIRiskLLMModelList(),
+		"health":  service.AIRiskLLMHealthSnapshot(),
 	})
 }

@@ -322,6 +322,8 @@ func SetApiRouter(router *gin.Engine) {
 			aiRiskRoute.GET("/list", controller.GetAIRiskList)
 			aiRiskRoute.GET("/actions", controller.GetAIRiskActions)
 			aiRiskRoute.POST("/scan", controller.PostAIRiskScan)
+			aiRiskRoute.PUT("/config", controller.PutAIRiskConfig)
+			aiRiskRoute.POST("/llm-test", controller.PostAIRiskLLMTest)
 			aiRiskRoute.GET("/user/:user_id", controller.GetAIRiskDetail)
 			aiRiskRoute.POST("/user/:user_id/ack", controller.PostAIRiskAck)
 			aiRiskRoute.POST("/user/:user_id/resolve", controller.PostAIRiskResolve)

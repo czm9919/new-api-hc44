@@ -12,7 +12,12 @@ package service
 // 本文件不得再定义 TestMain。
 
 import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -414,13 +419,13 @@ func TestAIRiskLevelRankOrdering(t *testing.T) {
 func TestAIRiskSuggestionPrefixByLevel(t *testing.T) {
 	signals := []model.AIRiskSignal{{Type: setting.AIRiskSignalTokenLeak}}
 
-	assert.True(t, strings.HasPrefix(aiRiskSuggestion(signals, setting.AIRiskLevelCritical), "高危，建议立即处置："))
-	assert.True(t, strings.HasPrefix(aiRiskSuggestion(signals, setting.AIRiskLevelHigh), "高风险，建议尽快处置："))
-	assert.True(t, strings.HasPrefix(aiRiskSuggestion(signals, setting.AIRiskLevelMedium), "建议："))
-	assert.True(t, strings.HasPrefix(aiRiskSuggestion(signals, setting.AIRiskLevelLow), "建议："))
+	assert.True(t, strings.HasPrefix(aiRiskSuggestion(signals, setting.AIRiskLevelCritical, nil), "高危，建议立即处置："))
+	assert.True(t, strings.HasPrefix(aiRiskSuggestion(signals, setting.AIRiskLevelHigh, nil), "高风险，建议尽快处置："))
+	assert.True(t, strings.HasPrefix(aiRiskSuggestion(signals, setting.AIRiskLevelMedium, nil), "建议："))
+	assert.True(t, strings.HasPrefix(aiRiskSuggestion(signals, setting.AIRiskLevelLow, nil), "建议："))
 
 	// 无信号时兜底文案
-	assert.Equal(t, "建议：继续观察", aiRiskSuggestion(nil, setting.AIRiskLevelLow))
+	assert.Equal(t, "建议：继续观察", aiRiskSuggestion(nil, setting.AIRiskLevelLow, nil))
 }
 
 func TestAIRiskSummaryTruncatesLongText(t *testing.T) {
@@ -786,4 +791,333 @@ func TestCountVGuardEventsByUserSinceAggregatesKinds(t *testing.T) {
 	require.Contains(t, stats, 702)
 	assert.EqualValues(t, 1, stats[702].Total)
 	assert.EqualValues(t, 1, stats[702].Blocked)
+}
+
+// ---------------------------------------------------------------------------
+// 模型研判（真正的 AI）
+// ---------------------------------------------------------------------------
+
+// 模型回包格式很杂：纯 JSON、Markdown 代码块包一层、甚至直接一句
+// 「unsafe」。解析必须都吃得住，且「模型没说」和「模型说 0」要区分开。
+func TestAIRiskParseVerdict(t *testing.T) {
+	// 标准 JSON
+	v, err := aiRiskParseVerdict(`{"suspicious": true, "confidence": 88, "verdict": "多 IP 共用同一密钥", "advice": "立即禁用该密钥并联系用户"}`)
+	require.NoError(t, err)
+	assert.True(t, v.Suspicious)
+	assert.Equal(t, 88, v.Confidence)
+	assert.Equal(t, "多 IP 共用同一密钥", v.Verdict)
+	assert.Contains(t, v.Advice, "立即禁用")
+
+	// ```json 代码块包一层
+	v, err = aiRiskParseVerdict("```json\n{\"suspicious\": false, \"confidence\": 40, \"verdict\": \"正常扩容\", \"advice\": \"继续观察\"}\n```")
+	require.NoError(t, err)
+	assert.False(t, v.Suspicious)
+	assert.Equal(t, 40, v.Confidence)
+	assert.Equal(t, "正常扩容", v.Verdict)
+
+	// 纯文本判定，没有 JSON：按关键词兜底，置信度给保守中值
+	v, err = aiRiskParseVerdict("unsafe")
+	require.NoError(t, err)
+	assert.True(t, v.Suspicious)
+
+	v, err = aiRiskParseVerdict("safe")
+	require.NoError(t, err)
+	assert.False(t, v.Suspicious)
+
+	// 完全读不出结论必须报错，让调用方保持规则结论、不要瞎猜
+	_, err = aiRiskParseVerdict("我无法判断")
+	assert.Error(t, err)
+}
+
+// 置信度越界要夹紧，模型漏给 suspicious 时不能当成 false 处理成「正常」。
+func TestAIRiskParseVerdictClampsConfidence(t *testing.T) {
+	v, err := aiRiskParseVerdict(`{"suspicious": true, "confidence": 250, "verdict": "x"}`)
+	require.NoError(t, err)
+	assert.Equal(t, 100, v.Confidence)
+
+	v, err = aiRiskParseVerdict(`{"suspicious": true, "confidence": -30, "verdict": "x"}`)
+	require.NoError(t, err)
+	assert.Equal(t, 0, v.Confidence)
+}
+
+// 折算成信号：可疑就按置信度给分（权重 25），判正常则 0 分但结论仍写进
+// 信号——这条很重要，管理员要能看到「规则说可疑、模型看完觉得正常」。
+func TestAIRiskLLMApplySignal(t *testing.T) {
+	sig := AIRiskLLMApplySignal(&AIRiskLLMVerdict{
+		Suspicious: true, Confidence: 80, Verdict: "疑似盗刷", Advice: "禁用密钥", Model: "gpt-4o-mini",
+	})
+	require.NotNil(t, sig)
+	assert.Equal(t, setting.AIRiskSignalLLMRecheck, sig.Type)
+	assert.Equal(t, 20, sig.Score, "25 * 80% = 20")
+	assert.Contains(t, sig.Title, "确认可疑")
+	assert.Contains(t, sig.Detail, "80%")
+	assert.Contains(t, sig.Detail, "禁用密钥")
+	assert.EqualValues(t, 80, sig.Data["confidence"])
+
+	normal := AIRiskLLMApplySignal(&AIRiskLLMVerdict{
+		Suspicious: false, Confidence: 70, Verdict: "正常放量",
+	})
+	require.NotNil(t, normal)
+	assert.Equal(t, 0, normal.Score, "判定正常不加分")
+	assert.Contains(t, normal.Title, "疑似正常")
+
+	// 置信度很低时可疑也至少给 5 分，避免完全被四舍五入抹掉
+	weak := AIRiskLLMApplySignal(&AIRiskLLMVerdict{Suspicious: true, Confidence: 5})
+	require.NotNil(t, weak)
+	assert.Equal(t, 5, weak.Score)
+}
+
+// 送审证据必须是「事实」而不是对话原文，且要带回账号与规则初筛结论。
+func TestAIRiskBuildEvidence(t *testing.T) {
+	signals := []model.AIRiskSignal{
+		{
+			Type: setting.AIRiskSignalTokenLeak, Score: 30,
+			Title: "密钥在多个 IP 上使用", Detail: "t-abc 命中 6 个 IP",
+			Data: map[string]any{"distinct_ips": 6, "risky_tokens": 2, "outside_allowlist": 1},
+		},
+	}
+	out := aiRiskBuildEvidence(42, "alice", 3, signals, setting.AIRiskLevelMedium, 62, 7)
+	assert.Contains(t, out, "alice")
+	assert.Contains(t, out, "42")
+	assert.Contains(t, out, "medium")
+	assert.Contains(t, out, "62")
+	assert.Contains(t, out, "7")
+	assert.Contains(t, out, "密钥在多个 IP 上使用")
+	assert.Contains(t, out, "distinct_ips")
+	assert.Contains(t, out, "6")
+}
+
+// 模型池只认 chat 协议；systemone 是内容审核私有协议，不能拿来研判。
+func TestAIRiskLLMPoolSkipsNonChat(t *testing.T) {
+	orig := setting.AIRiskLLMModel
+	origVGuard := setting.VGuardLLMModels
+	t.Cleanup(func() {
+		setting.AIRiskLLMModel = orig
+		setting.VGuardLLMModels = origVGuard
+	})
+	setting.VGuardLLMModels = ""
+
+	setting.AIRiskLLMModel = "gpt-4o-mini,chat\nsystemone,systemone\nqwen-plus,chat"
+	pool := aiRiskLLMPool()
+	require.Len(t, pool, 2)
+	assert.Equal(t, "gpt-4o-mini", pool[0].Model)
+	assert.Equal(t, "qwen-plus", pool[1].Model)
+
+	// 一个 chat 都没解析出来时，兜底把第一行当 chat 用，别让功能静默失效
+	setting.AIRiskLLMModel = "only-model"
+	pool = aiRiskLLMPool()
+	require.Len(t, pool, 1)
+	assert.Equal(t, "only-model", pool[0].Model)
+}
+
+// 门槛：规则分不到线就不送模型，省调用。
+func TestAIRiskLLMShouldReviewThreshold(t *testing.T) {
+	origMin, origMax, origOn := setting.AIRiskLLMRecheckMinScore, setting.AIRiskLLMRecheckMaxPerRun, setting.AIRiskLLMRecheck
+	origBase, origModel := setting.AIRiskLLMBaseURL, setting.AIRiskLLMModel
+	t.Cleanup(func() {
+		setting.AIRiskLLMRecheckMinScore = origMin
+		setting.AIRiskLLMRecheckMaxPerRun = origMax
+		setting.AIRiskLLMRecheck = origOn
+		setting.AIRiskLLMBaseURL = origBase
+		setting.AIRiskLLMModel = origModel
+	})
+	// 门槛判断里含 AIRiskLLMReady()，所以要先给一套能「就绪」的配置。
+	setting.AIRiskLLMRecheck = true
+	setting.AIRiskLLMBaseURL = "http://127.0.0.1:1"
+	setting.AIRiskLLMModel = "mock-model,chat"
+	setting.AIRiskLLMRecheckMinScore = 40
+	setting.AIRiskLLMRecheckMaxPerRun = 3
+
+	assert.False(t, aiRiskLLMShouldReview(39, 0))
+	assert.True(t, aiRiskLLMShouldReview(40, 0))
+	assert.True(t, aiRiskLLMShouldReview(90, 2))
+	assert.False(t, aiRiskLLMShouldReview(90, 3), "每轮上限用满就不再送")
+	setting.AIRiskLLMRecheck = false
+	assert.False(t, aiRiskLLMShouldReview(90, 0), "总开关关掉一律不送")
+}
+
+// ============================================================
+// 模型研判真实链路：起一个 OpenAI 兼容的 httptest 桩，
+// 让 aiRiskLLMReview 真的走一遍 HTTP 请求 → 解析 → 健康度记录。
+// 这组测试的价值在于：它不依赖任何外部 API key，也不需要网络，
+// 但确实覆盖了「拼 prompt、发请求、读 choices、解析 JSON」全链路。
+// ============================================================
+
+// aiRiskLLMTestSetup 统一收口这组测试需要的配置与还原动作。
+func aiRiskLLMTestSetup(t *testing.T, base string, models string) {
+	t.Helper()
+	origOn, origBase, origKey := setting.AIRiskLLMRecheck, setting.AIRiskLLMBaseURL, setting.AIRiskLLMKey
+	origModel, origTimeout := setting.AIRiskLLMModel, setting.AIRiskLLMTimeoutSec
+	origVGuardBase, origVGuardKey, origVGuardModel := setting.VGuardLLMBaseURL, setting.VGuardLLMKey, setting.VGuardLLMModels
+	t.Cleanup(func() {
+		setting.AIRiskLLMRecheck = origOn
+		setting.AIRiskLLMBaseURL = origBase
+		setting.AIRiskLLMKey = origKey
+		setting.AIRiskLLMModel = origModel
+		setting.AIRiskLLMTimeoutSec = origTimeout
+		setting.VGuardLLMBaseURL = origVGuardBase
+		setting.VGuardLLMKey = origVGuardKey
+		setting.VGuardLLMModels = origVGuardModel
+		aiRiskResetHealthForTest()
+	})
+	setting.AIRiskLLMRecheck = true
+	setting.AIRiskLLMBaseURL = base
+	setting.AIRiskLLMKey = "test-key"
+	setting.AIRiskLLMModel = models
+	setting.AIRiskLLMTimeoutSec = 5
+	// 断掉 VGuard 继承，避免本机恰好配了真上游时测试偷偷打到外网。
+	setting.VGuardLLMBaseURL = ""
+	setting.VGuardLLMKey = ""
+	setting.VGuardLLMModels = ""
+	aiRiskResetHealthForTest()
+}
+
+// 模型正常返回时，研判结论要原样落到 verdict 上，并记一次成功健康度。
+func TestAIRiskLLMReviewEndToEnd(t *testing.T) {
+	var gotAuth string
+	var gotModel string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "/v1/chat/completions", r.URL.Path)
+		gotAuth = r.Header.Get("Authorization")
+		var req struct {
+			Model    string `json:"model"`
+			Messages []struct {
+				Role    string `json:"role"`
+				Content string `json:"content"`
+			} `json:"messages"`
+		}
+		require.NoError(t, json.NewDecoder(r.Body).Decode(&req))
+		gotModel = req.Model
+		// 提示词里必须带账号与结构化事实，但不该出现任何对话原文占位符。
+		full := req.Messages[len(req.Messages)-1].Content
+		assert.Contains(t, full, "alice")
+		assert.Contains(t, full, "distinct_ips")
+		assert.NotContains(t, full, "conversation")
+
+		content := `{"suspicious": true, "confidence": 82, "verdict": "疑似密钥泄露后集中试用", "advice": "冻结密钥并通知用户改密"}`
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"choices": []map[string]any{{"message": map[string]string{"role": "assistant", "content": content}}},
+		})
+	}))
+	defer srv.Close()
+	aiRiskLLMTestSetup(t, srv.URL, "stub-chat,chat")
+
+	signals := []model.AIRiskSignal{{
+		Type:   setting.AIRiskSignalTokenLeak,
+		Score:  24,
+		Title:  "密钥疑似泄露",
+		Detail: "窗口内 6 个独立 IP，1 个出现在白名单外",
+		Data:   map[string]any{"distinct_ips": 6, "outside_allowlist": 1},
+	}}
+	verdict, err := aiRiskLLMReview(context.Background(), 42, "alice", 1, signals, setting.AIRiskLevelHigh, 70, 7)
+	require.NoError(t, err)
+	require.NotNil(t, verdict)
+	assert.True(t, verdict.Suspicious)
+	assert.Equal(t, 82, verdict.Confidence)
+	assert.Equal(t, "疑似密钥泄露后集中试用", verdict.Verdict)
+	assert.Equal(t, "stub-chat", verdict.Model)
+	assert.GreaterOrEqual(t, verdict.LatencyMs, int64(0))
+	assert.Equal(t, "Bearer test-key", gotAuth)
+	assert.Equal(t, "stub-chat", gotModel)
+
+	snap := AIRiskLLMHealthSnapshot()
+	require.Len(t, snap, 1)
+	assert.Equal(t, int64(1), snap[0]["ok_count"])
+	assert.Equal(t, int64(0), snap[0]["fail_count"])
+	assert.Equal(t, int(0), snap[0]["consec_fail"], "consec_fail 是 int 字段")
+}
+
+// 第一个模型 500、第二个正常：必须自动故障转移，并把失败记到第一个头上。
+func TestAIRiskLLMReviewFailover(t *testing.T) {
+	var hits int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Model string `json:"model"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		atomic.AddInt32(&hits, 1)
+		if req.Model == "bad-model" {
+			w.WriteHeader(http.StatusInternalServerError)
+			_, _ = w.Write([]byte(`{"error":"upstream boom"}`))
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"choices": []map[string]any{{"message": map[string]string{"content": `{"suspicious":false,"confidence":20,"verdict":"证据不足","advice":"继续观察"}`}}},
+		})
+	}))
+	defer srv.Close()
+	aiRiskLLMTestSetup(t, srv.URL, "bad-model,chat\ngood-model,chat")
+
+	verdict, err := aiRiskLLMReview(context.Background(), 7, "bob", 2, nil, setting.AIRiskLevelMedium, 55, 7)
+	require.NoError(t, err)
+	assert.Equal(t, "good-model", verdict.Model, "要落到没报错的那个模型上")
+	assert.False(t, verdict.Suspicious)
+	assert.Equal(t, 2, int(atomic.LoadInt32(&hits)), "两个模型各打一次")
+
+	byModel := map[string]int{}
+	for _, h := range AIRiskLLMHealthSnapshot() {
+		name, _ := h["model"].(string)
+		fails, _ := h["fail_count"].(int64)
+		if fails > 0 {
+			byModel[name] = int(fails)
+		}
+	}
+	assert.Equal(t, 1, byModel["bad-model"])
+	assert.NotContains(t, byModel, "good-model")
+}
+
+// 全部模型都挂：应返回错误，且每个模型都记一次失败。
+func TestAIRiskLLMReviewAllFailed(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusBadGateway)
+	}))
+	defer srv.Close()
+	aiRiskLLMTestSetup(t, srv.URL, "m1,chat\nm2,chat")
+
+	verdict, err := aiRiskLLMReview(context.Background(), 9, "carol", 1, nil, setting.AIRiskLevelHigh, 80, 7)
+	assert.Error(t, err)
+	assert.Nil(t, verdict)
+	assert.Contains(t, err.Error(), "502")
+
+	snap := AIRiskLLMHealthSnapshot()
+	require.Len(t, snap, 2)
+	for _, h := range snap {
+		assert.Equal(t, int64(1), h["fail_count"], h["model"])
+		// 冷却要连续两次失败才启动，一次失败只是记账。
+		assert.Equal(t, int64(0), h["cooldown_sec"], h["model"])
+		assert.NotEmpty(t, h["last_error"], h["model"])
+	}
+}
+
+// 模型回一段读不出结论的胡话：要报错而不是静默当成「不可疑」——
+// 静默降级会让人误以为模型看过了并且放行。
+func TestAIRiskLLMReviewGarbageResponse(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"choices": []map[string]any{{"message": map[string]string{"content": "今天天气不错"}}},
+		})
+	}))
+	defer srv.Close()
+	aiRiskLLMTestSetup(t, srv.URL, "m1,chat")
+
+	verdict, err := aiRiskLLMReview(context.Background(), 9, "dave", 1, nil, setting.AIRiskLevelHigh, 80, 7)
+	assert.Error(t, err)
+	assert.Nil(t, verdict)
+	assert.Contains(t, err.Error(), "结论")
+}
+
+// 没开开关时不允许发请求：即使上游可用也不该被打。
+func TestAIRiskLLMReviewRespectsSwitch(t *testing.T) {
+	var hits int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		atomic.AddInt32(&hits, 1)
+	}))
+	defer srv.Close()
+	aiRiskLLMTestSetup(t, srv.URL, "m1,chat")
+	setting.AIRiskLLMRecheck = false
+
+	verdict, err := aiRiskLLMReview(context.Background(), 9, "eve", 1, nil, setting.AIRiskLevelHigh, 80, 7)
+	assert.Error(t, err)
+	assert.Nil(t, verdict)
+	assert.Equal(t, int32(0), atomic.LoadInt32(&hits), "开关关着就不该发出任何请求")
 }

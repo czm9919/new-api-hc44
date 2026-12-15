@@ -119,7 +119,59 @@ export interface AIRiskConfig {
   notify_user: boolean
   auto_disable_token: boolean
   snapshot_retention_days: number
+  /** 模型研判总开关：开启后规则初筛过门槛的用户才送大模型。 */
   llm_recheck: boolean
+  /** 模型层是否真的可用（开关开 + 地址与模型都解析得到）。 */
+  llm_ready: boolean
+  /** 实际使用的模型地址（可能是继承来的内容审核地址）。 */
+  llm_base_url: string
+  /** 解析后的模型池，每项一个模型名。 */
+  llm_models: string[]
+  /** true 表示没填自己的地址/模型，走的是内容审核那套配置。 */
+  llm_inherit_vguard: boolean
+  /** 低于这个规则分就不送模型，省调用。 */
+  llm_min_score: number
+  /** 每轮巡检最多送几个用户给模型。 */
+  llm_max_per_run: number
+  llm_timeout_sec: number
+  /** 每个模型的健康度：ok/fail 次数、冷却剩余秒数。 */
+  llm_health: AIRiskModelHealth[]
+  /** 完全不参与风控的账号白名单，逗号或换行分隔。 */
+  user_whitelist: string
+  /** 每轮最多给多少个管理员发汇总通知。 */
+  notify_max_per_run: number
+}
+
+/** 模型池里单个模型的健康度（后端 aiRiskModelHealths 的快照）。 */
+export interface AIRiskModelHealth {
+  model: string
+  protocol: string
+  ok_count: number
+  fail_count: number
+  consec_fail: number
+  /** > 0 表示还在冷却中，不会被选中。 */
+  cooldown_sec: number
+  last_error: string
+  last_latency: number
+}
+
+/** 模型研判的结论（POST /api/ai-risk/llm-test 的返回）。 */
+export interface AIRiskLLMVerdict {
+  suspicious: boolean
+  /** 0-100，模型对自己结论的把握。 */
+  confidence: number
+  verdict: string
+  advice: string
+  /** 实际应答的模型名（故障转移后可能与请求的不同）。 */
+  model: string
+  latency_ms: number
+}
+
+/** 总开关与阈值的一次写入结果。 */
+export interface AIRiskConfigUpdateResult {
+  applied: number
+  keys: string[]
+  enabled: boolean
 }
 
 /** 一轮巡检的结果。 */
@@ -133,6 +185,12 @@ export interface AIRiskScanResult {
   notify_admin: number
   notify_user: number
   duration_ms: number
+  /** 本轮模型层是否启用。 */
+  llm_enabled: boolean
+  /** 送模型复核的人数。 */
+  llm_reviews: number
+  llm_ok: number
+  llm_failed: number
   top_risks: AIRiskEvaluation[]
 }
 
@@ -197,7 +255,10 @@ export const AI_RISK_PAGE_SIZE = 20
 function toQuery(params: AIRiskListParams): Record<string, string | number> {
   const query: Record<string, string | number> = {
     p: params.page && params.page > 0 ? params.page : 1,
-    page_size: params.pageSize && params.pageSize > 0 ? params.pageSize : AI_RISK_PAGE_SIZE,
+    page_size:
+      params.pageSize && params.pageSize > 0
+        ? params.pageSize
+        : AI_RISK_PAGE_SIZE,
   }
   if (params.keyword) query.keyword = params.keyword
   if (params.level && params.level !== 'all') query.level = params.level
@@ -281,6 +342,59 @@ export async function postAIRiskDisableToken(
   }
   if (payload.reason) body.reason = payload.reason
   const res = await api.post(`/api/ai-risk/user/${userId}/disable-token`, body)
+  return requireServerSuccess(res.data)?.data
+}
+
+/**
+ * 写入风控配置（总开关也走这里）。
+ *
+ * 只传要改的键，后端按「传了才改」处理；每次成功都会写审计
+ * `ai_risk.config_update`（密钥类字段落库时脱敏成 ***）。
+ */
+export async function putAIRiskConfig(payload: {
+  enabled?: boolean
+  scan_interval_minutes?: number
+  window_days?: number
+  max_users_per_run?: number
+  signal_token_enabled?: boolean
+  signal_vguard_enabled?: boolean
+  signal_login_enabled?: boolean
+  signal_quota_enabled?: boolean
+  token_multi_ip_threshold?: number
+  token_high_ip_threshold?: number
+  quota_multiplier?: number
+  login_failure_threshold?: number
+  level_medium_threshold?: number
+  level_high_threshold?: number
+  level_critical_threshold?: number
+  notify_admins?: boolean
+  notify_user?: boolean
+  notify_max_per_run?: number
+  user_whitelist?: string
+  snapshot_retention_days?: number
+  llm_recheck?: boolean
+  llm_recheck_min_score?: number
+  llm_recheck_max_per_run?: number
+  llm_base_url?: string
+  llm_key?: string
+  llm_model?: string
+  llm_timeout_sec?: number
+  llm_max_concurrent?: number
+}): Promise<AIRiskConfigUpdateResult> {
+  const res = await api.put('/api/ai-risk/config', payload)
+  return requireServerSuccess(res.data)?.data
+}
+
+/**
+ * 拿一份固定的样例证据去打一次模型，看地址/密钥/模型通不通、回包格式对不对。
+ * 不依赖当前有没有风险用户，配完就能立刻验。
+ */
+export async function postAIRiskLLMTest(): Promise<{
+  verdict: AIRiskLLMVerdict
+  models: string[]
+  health: AIRiskModelHealth[]
+}> {
+  const res = await api.post('/api/ai-risk/llm-test', {})
   return requireServerSuccess(res.data)?.data
 }
 

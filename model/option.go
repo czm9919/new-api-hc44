@@ -338,6 +338,11 @@ func InitOptionMap() {
 	common.OptionMap["AIRiskLLMRecheckMinScore"] = strconv.Itoa(setting.AIRiskLLMRecheckMinScore)
 	common.OptionMap["AIRiskLLMRecheckMaxPerRun"] = strconv.Itoa(setting.AIRiskLLMRecheckMaxPerRun)
 	common.OptionMap["AIRiskSnapshotRetentionDays"] = strconv.Itoa(setting.AIRiskSnapshotRetentionDays)
+	common.OptionMap["AIRiskLLMBaseURL"] = setting.AIRiskLLMBaseURL
+	common.OptionMap["AIRiskLLMKey"] = setting.AIRiskLLMKey
+	common.OptionMap["AIRiskLLMModel"] = setting.AIRiskLLMModel
+	common.OptionMap["AIRiskLLMTimeoutSec"] = strconv.Itoa(setting.AIRiskLLMTimeoutSec)
+	common.OptionMap["AIRiskLLMMaxConcurrent"] = strconv.Itoa(setting.AIRiskLLMMaxConcurrent)
 
 	// 自动添加所有注册的模型配置
 	modelConfigs := config.GlobalConfig.ExportAllConfigs()
@@ -467,7 +472,7 @@ func validateOptionValue(key string, value string) error {
 // 避免 "abc" 落库后在巡检时被静默当成 0。
 func validateAIRiskOptionValue(key string, value string) error {
 	switch key {
-	case "AIRiskUserWhitelist":
+	case "AIRiskUserWhitelist", "AIRiskLLMBaseURL", "AIRiskLLMKey", "AIRiskLLMModel":
 		return nil
 	case "AIRiskEnabled", "AIRiskSignalTokenEnabled", "AIRiskSignalVGuardEnabled",
 		"AIRiskSignalLoginEnabled", "AIRiskSignalQuotaEnabled",
@@ -1336,6 +1341,18 @@ func updateOptionMap(key string, value string) (err error) {
 	case "AIRiskSnapshotRetentionDays":
 		n, _ := strconv.Atoi(value)
 		setting.AIRiskSnapshotRetentionDays = clampInt(n, 1, 365)
+	case "AIRiskLLMBaseURL":
+		setting.AIRiskLLMBaseURL = strings.TrimSpace(value)
+	case "AIRiskLLMKey":
+		setting.AIRiskLLMKey = strings.TrimSpace(value)
+	case "AIRiskLLMModel":
+		setting.AIRiskLLMModel = value
+	case "AIRiskLLMTimeoutSec":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskLLMTimeoutSec = clampInt(n, 5, 120)
+	case "AIRiskLLMMaxConcurrent":
+		n, _ := strconv.Atoi(value)
+		setting.AIRiskLLMMaxConcurrent = clampInt(n, 1, 8)
 	}
 	return err
 }

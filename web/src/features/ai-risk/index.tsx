@@ -29,8 +29,11 @@ For commercial licensing, please contact support@quantumnous.com
  *  - 每一次处置都会写审计（category=security，action=ai_risk.*），
  *    所以详情面板里会把处置历史原样摊开。
  *
- * 四个区块：状态卡（概览数字）→ 生效配置（回显扫描节奏与开关）→
- * 风险用户列表（分数降序 + 四个筛选）→ 侧滑详情（信号明细 + 处置历史）。
+ * 五个区块：总开关与配置面板（规则层阈值 + 模型层）→ 状态卡（概览数字）
+ * → 风险用户列表（分数降序 + 四个筛选）→ 侧滑详情（信号明细 + 处置历史）。
+ *
+ * 页面上有总开关之后，配置不再是「只读回显」：AI_RiskEnabled 直接控制后台
+ * 巡检跑不跑，开关一点就落库（PUT /api/ai-risk/config），不用重启。
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -47,7 +50,13 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -108,6 +117,7 @@ import {
   type AIRiskSignal,
   type AIRiskSnapshotView,
 } from './api'
+import { AIRiskConfigPanel } from './config-panel'
 
 type BadgeVariant =
   | 'default'
@@ -345,9 +355,7 @@ function SignalItem(props: { signal: AIRiskSignal }) {
         </div>
         <Badge variant='outline'>{`+${signal.score}`}</Badge>
       </div>
-      {signal.title ? (
-        <p className='mt-1.5 text-sm'>{signal.title}</p>
-      ) : null}
+      {signal.title ? <p className='mt-1.5 text-sm'>{signal.title}</p> : null}
       {signal.detail ? (
         <p className='text-muted-foreground mt-1 text-xs leading-relaxed'>
           {signal.detail}
@@ -624,19 +632,26 @@ export function AIRiskPage() {
     staleTime: 10 * 1000,
   })
 
-  const invalidateAll = () => {
+  const invalidateAll = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: ['ai-risk'] })
-  }
+  }, [queryClient])
 
   const scanMutation = useMutation({
     mutationFn: postAIRiskScan,
     onSuccess: (result) => {
-      toast.success(
-        t('Scan finished - {{n}} of {{total}} users need attention', {
-          n: result.risky,
-          total: result.evaluated,
-        })
+      // 模型层的成绩单单独说一句，否则管理员会以为「开了 AI」没什么反应。
+      let message = t(
+        'Scan finished - {{n}} of {{total}} users need attention',
+        { n: result.risky, total: result.evaluated }
       )
+      if (result.llm_reviews > 0) {
+        const reviewed = t('model reviewed {{n}}', { n: result.llm_reviews })
+        message = `${message} · ${reviewed}`
+        if (result.llm_failed > 0) {
+          message += t(' ({{n}} failed)', { n: result.llm_failed })
+        }
+      }
+      toast.success(message)
       invalidateAll()
     },
     onError: (error: unknown) => {
@@ -761,16 +776,8 @@ export function AIRiskPage() {
     }
     return (
       <div className='space-y-5'>
-        {config && !config.enabled ? (
-          <Alert variant='destructive'>
-            <AlertTriangle />
-            <AlertTitle>{t('AI risk scanning is disabled')}</AlertTitle>
-            <AlertDescription>
-              {t(
-                'The background scanner does not run while it is disabled. Manual scans and the actions below still work.'
-              )}
-            </AlertDescription>
-          </Alert>
+        {config ? (
+          <AIRiskConfigPanel config={config} onSaved={invalidateAll} />
         ) : null}
 
         <Alert>
@@ -782,32 +789,6 @@ export function AIRiskPage() {
             )}
           </AlertDescription>
         </Alert>
-
-        {config ? (
-          <div className='flex flex-wrap items-center gap-2'>
-            <Badge variant='outline'>
-              {t('Scan interval')}: {config.scan_interval_minutes} min
-            </Badge>
-            <Badge variant='outline'>
-              {t('Window')}: {config.window_days}d
-            </Badge>
-            <Badge variant='outline'>
-              {t('Snapshot retention')}: {config.snapshot_retention_days}d
-            </Badge>
-            <Badge variant='outline'>
-              {t('Auto disable token')}:{' '}
-              {config.auto_disable_token ? t('Enabled') : t('Disabled')}
-            </Badge>
-            <Badge variant='outline'>
-              {t('Notify admins')}:{' '}
-              {config.notify_admins ? t('Enabled') : t('Disabled')}
-            </Badge>
-            <Badge variant='outline'>
-              {t('Notify user')}:{' '}
-              {config.notify_user ? t('Enabled') : t('Disabled')}
-            </Badge>
-          </div>
-        ) : null}
 
         <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
           <StatTile
@@ -843,7 +824,7 @@ export function AIRiskPage() {
             <CardTitle className='text-base'>{t('Risk users')}</CardTitle>
             <CardDescription>
               {t(
-                'Scored by rule signals and sorted by risk score. Open a user to see the signals and the action history.'
+                'Scored by rule signals, then re-read by the model when enabled. Open a user to see the evidence behind the score.'
               )}
             </CardDescription>
           </CardHeader>
@@ -906,6 +887,7 @@ export function AIRiskPage() {
     )
   }, [
     config,
+    invalidateAll,
     items,
     list,
     listQuery.error,

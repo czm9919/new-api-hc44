@@ -12,6 +12,7 @@ package service
 // =============================================================================
 
 import (
+	"context"
 	"fmt"
 	"sort"
 	"strings"
@@ -37,16 +38,21 @@ type AIRiskEvaluation struct {
 
 // AIRiskScanResult 一轮巡检的汇总。
 type AIRiskScanResult struct {
-	ScannedAt   int64              `json:"scanned_at"`
-	WindowDays  int                `json:"window_days"`
-	Candidates  int                `json:"candidates"`
-	Evaluated   int                `json:"evaluated"`
-	Risky       int                `json:"risky"`
-	Persisted   int                `json:"persisted"`
-	NotifyAdmin int                `json:"notify_admin"`
-	NotifyUser  int                `json:"notify_user"`
-	DurationMs  int64              `json:"duration_ms"`
-	TopRisks    []AIRiskEvaluation `json:"top_risks"`
+	ScannedAt   int64 `json:"scanned_at"`
+	WindowDays  int   `json:"window_days"`
+	Candidates  int   `json:"candidates"`
+	Evaluated   int   `json:"evaluated"`
+	Risky       int   `json:"risky"`
+	Persisted   int   `json:"persisted"`
+	NotifyAdmin int   `json:"notify_admin"`
+	NotifyUser  int   `json:"notify_user"`
+	DurationMs  int64 `json:"duration_ms"`
+	// 模型研判统计：本轮实际送模型复核的人数 / 成功数 / 失败数。
+	LLMEnabled bool               `json:"llm_enabled"`
+	LLMReviews int                `json:"llm_reviews"`
+	LLMOK      int                `json:"llm_ok"`
+	LLMFailed  int                `json:"llm_failed"`
+	TopRisks   []AIRiskEvaluation `json:"top_risks"`
 }
 
 // aiRiskScorer 一次巡检内复用的信号缓存，避免每个用户都重复扫全表。
@@ -201,11 +207,57 @@ func (s *aiRiskScorer) evaluate(userId int, username string) *AIRiskEvaluation {
 		Score:       total,
 		Level:       level,
 		Signals:     signals,
-		Suggestion:  aiRiskSuggestion(signals, level),
+		Suggestion:  aiRiskSuggestion(signals, level, nil),
 		Summary:     aiRiskSummary(signals),
 		WindowDays:  s.windowDays,
 		EvaluatedAt: s.now,
 	}
+}
+
+// enrichWithLLM 让模型复核一个账号，并把结论并入评估结果。
+//
+// 触发条件（都要满足）：
+//   - 开关打开且配置了可用的 chat 模型；
+//   - 规则初筛分数达到 AIRiskLLMRecheckMinScore（避免把明显无关的人送模型，
+//     既省钱也省上游配额）；
+//   - 本轮送审数未超过 AIRiskLLMRecheckMaxPerRun。
+//
+// 模型失败不影响规则结论：返回 false 表示「本次没复核成功」，评估保持原样。
+func (s *aiRiskScorer) enrichWithLLM(ctx context.Context, eval *AIRiskEvaluation, used int) (bool, bool) {
+	if eval == nil {
+		return false, false
+	}
+	if !aiRiskLLMShouldReview(eval.Score, used) {
+		return false, false
+	}
+
+	verdict, err := aiRiskLLMReview(ctx, eval.UserId, eval.Username, used+1, eval.Signals,
+		eval.Level, eval.Score, eval.WindowDays)
+	if err != nil {
+		common.SysLog(common.LogText("ai risk: llm review for user %d failed: %s", eval.UserId, err.Error()))
+		return true, false
+	}
+
+	sig := AIRiskLLMApplySignal(verdict)
+	if sig == nil {
+		return true, false
+	}
+	eval.Signals = append(eval.Signals, *sig)
+	total := 0
+	for _, item := range eval.Signals {
+		total += item.Score
+	}
+	if total > 100 {
+		total = 100
+	}
+	eval.Score = total
+	eval.Level = setting.AIRiskLevelFromScore(total)
+	sort.SliceStable(eval.Signals, func(a, b int) bool {
+		return eval.Signals[a].Score > eval.Signals[b].Score
+	})
+	eval.Suggestion = aiRiskSuggestion(eval.Signals, eval.Level, verdict)
+	eval.Summary = aiRiskSummary(eval.Signals)
+	return true, true
 }
 
 // tokenSignal 密钥泄露信号：同一 token 多 IP 或出现白名单外 IP。
@@ -465,7 +517,29 @@ func (s *aiRiskScorer) quotaSignal(userId int) *model.AIRiskSignal {
 }
 
 // aiRiskSuggestion 根据信号组合给出处置建议（中文，管理端直显）。
-func aiRiskSuggestion(signals []model.AIRiskSignal, level string) string {
+// verdict 非空且模型给出了 advice 时优先用模型的原话——它看过全部事实，
+// 比模板拼接更贴合具体情境。
+// aiRiskLLMShouldReview 判断一个账号的规则初筛结果是否值得送大模型。
+//
+// 三道门槛缺一不可，任何一道没过都直接返回 false（= 不动规则结论）：
+//  1. 管理员把模型研判开关打开了，且真的解析出了可用的 chat 模型；
+//  2. 规则分达到送审门槛（太低的分纯属浪费调用）；
+//  3. 本轮送审数还没用满上限（防止一次扫描把额度烧光）。
+func aiRiskLLMShouldReview(score int, used int) bool {
+	if !setting.AIRiskLLMRecheck || !setting.AIRiskLLMReady() {
+		return false
+	}
+	if score < setting.AIRiskLLMRecheckMinScore {
+		return false
+	}
+	cap := setting.AIRiskLLMRecheckMaxPerRun
+	if cap <= 0 || used >= cap {
+		return false
+	}
+	return true
+}
+
+func aiRiskSuggestion(signals []model.AIRiskSignal, level string, verdict *AIRiskLLMVerdict) string {
 	has := func(t string) bool {
 		for _, sig := range signals {
 			if sig.Type == t {
@@ -490,6 +564,10 @@ func aiRiskSuggestion(signals []model.AIRiskSignal, level string) string {
 	}
 	if len(parts) == 0 {
 		parts = append(parts, "继续观察")
+	}
+
+	if verdict != nil && strings.TrimSpace(verdict.Advice) != "" {
+		return "模型研判建议：" + strings.TrimSpace(verdict.Advice)
 	}
 
 	prefix := "建议："
@@ -537,6 +615,8 @@ func RunAIRiskScan(maxUsers int) (*AIRiskScanResult, error) {
 	}
 
 	scorer := newAIRiskScorer(result.WindowDays)
+	result.LLMEnabled = setting.AIRiskLLMRecheck && setting.AIRiskLLMReady()
+	scanCtx := context.Background()
 	windowStart := time.Now().Add(-time.Duration(result.WindowDays) * 24 * time.Hour).Unix()
 
 	candidates, err := model.ListAIRiskCandidates(windowStart, limit)
@@ -574,6 +654,20 @@ func RunAIRiskScan(maxUsers int) (*AIRiskScanResult, error) {
 		if eval.Level == setting.AIRiskLevelLow {
 			// 低风险不落库也不提示，避免噪声淹没列表。
 			continue
+		}
+
+		// 规则初筛过了门槛的，再交给模型读一遍证据。
+		if attempted, ok := scorer.enrichWithLLM(scanCtx, eval, result.LLMReviews); attempted {
+			result.LLMReviews++
+			if ok {
+				result.LLMOK++
+			} else {
+				result.LLMFailed++
+			}
+			// 模型复核后可能改判成低风险（比如它判定为正常量放大）。
+			if eval.Level == setting.AIRiskLevelLow {
+				continue
+			}
 		}
 
 		result.Risky++
