@@ -2,7 +2,7 @@
 
 `czm9919/new-api-hc44` 是 [QuantumNous/new-api](https://github.com/QuantumNous/new-api)
 的**定制分支**，基线 `v1.0.0-rc.51`。上游的 API 网关、渠道路由、计费内核全部保留，
-在它之上加了三块与「QQ 社群运营」相关的能力，当前版本号 `v1.0.0-rc.51+hc44`。
+在它之上加了三块与「QQ 社群运营」相关的能力，当前版本号 `v1.0.0-rc.64+hc64`。
 
 如果你只是要部署一个通用的 New API，用上游仓库即可。这里的改动是为了一套具体场景：
 用 QQ 群发放免费额度，并且要能追到「谁领的」。
@@ -46,6 +46,26 @@
 `--radius` 收紧、`--shadow-*` 全族置透明、默认配色改为石墨灰阶 ink；
 深度关系由 1px 描边承担。改动集中在 `web/src/styles/theme.css` 与几个页面组件，
 语义色与图表色保留。
+
+### 5. 支付回调金额回验（hc64）
+
+epay 的异步通知里带着 `money`，而入账链路原来只认 `trade_no`：任何签名合法但
+金额被改小的通知都会被照单入账。现在在 `RechargeEpay` 的事务内比对订单金额
+（decimal 比较、1 分容差），不符直接拒绝，订单保持 `Pending`。
+
+Stripe / Creem / Waffo / WaffoPancake 按订单自身落库金额入账，不读回调金额，
+结构上免疫，未改动。详见 `docs/hc64-payment-amount-guard-and-neutral-branding.md`。
+
+### 6. 品牌中性化（hc64）
+
+界面与**网络出口**上的上游项目痕迹一并处理：默认站点名、页面标题、PWA manifest、
+错误页链接、渠道说明文案；响应头 `X-New-Api-Version` / `X-New-Api-Other-Ratios`、
+CORS 里的 `New-Api-User`、OpenRouter 中转的 `HTTP-Referer`、插件安装上报
+（改为默认关闭）、支付账单上的应用名、4 处对外 `User-Agent`。
+
+AGPL 义务与真实协议名保留：copyright 头、关于页署名与 LICENSE 链接、页脚外链、
+渠道类型 60 的显示名 `New API`。内部键名（localStorage 前缀、parserId、JWT issuer）
+未动，改了会破坏已部署实例的会话。
 
 ## 从源码构建
 
