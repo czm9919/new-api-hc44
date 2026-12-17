@@ -7847,6 +7847,7 @@
     "By creating an account, you agree to our": "Создавая аккаунт, вы соглашаетесь с нашими",
     "Too many requests. Please try again later.": "Слишком много запросов. Попробуйте позже.",
     "Daily quota": "Дневная квота",
-    "Monthly fee is charged from your balance": "Ежемесячная плата списывается с баланса."
+    "Monthly fee is charged from your balance": "Ежемесячная плата списывается с баланса.",
+    "A flexible channel lets you configure upstream addresses and authentication per endpoint, choose native forwarding or supported protocol conversions, and configure model listing and balance queries independently.": "Гибкий канал позволяет задавать адреса внешних сервисов и аутентификацию для каждого эндпоинта, выбирать прямую пересылку или поддерживаемое преобразование протоколов, а также отдельно настраивать получение списка моделей и запрос баланса"
   }
 }

@@ -1000,7 +1000,7 @@ test('a community plugin names its author and what it can reach, and says what i
   ).toBeVisible()
   expect(screen.getByText('The requests and replies it handles')).toBeVisible()
   expect(
-    screen.getByText(/random ID of this gateway to newapi\.ai/)
+    screen.getByText(/Install counting is disabled on this deployment/)
   ).toBeVisible()
   expect(
     screen.queryByText(/Plugins can access channel credentials/)

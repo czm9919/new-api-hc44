@@ -381,7 +381,7 @@ export function ApiKeysMutateDrawer({
           </SheetTitle>
           <SheetDescription>
             {isUpdate
-              ? t('Update the API key by providing necessary info.')
+              ? t('Update the API key by providing the required details.')
               : t('Add a new API key by providing necessary info.')}
           </SheetDescription>
         </SheetHeader>

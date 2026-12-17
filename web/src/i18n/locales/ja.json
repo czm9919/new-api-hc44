@@ -7847,6 +7847,7 @@
     "By creating an account, you agree to our": "アカウントを作成すると、以下に同意したことになります：",
     "Too many requests. Please try again later.": "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
     "Daily quota": "1日のクォータ",
-    "Monthly fee is charged from your balance": "月額料金は残高から差し引かれます。"
+    "Monthly fee is charged from your balance": "月額料金は残高から差し引かれます。",
+    "A flexible channel lets you configure upstream addresses and authentication per endpoint, choose native forwarding or supported protocol conversions, and configure model listing and balance queries independently.": "柔軟な接続チャネルでは、エンドポイントごとに上流アドレスと認証方式を設定し、ネイティブ転送または対応するプロトコル変換を選択できます。モデル一覧と残高照会も個別に設定できます"
   }
 }

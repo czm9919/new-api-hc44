@@ -1,6 +1,6 @@
 {
-  "name": "New API",
-  "short_name": "New API",
+  "name": "HC Gateway",
+  "short_name": "HC Gateway",
   "description": "Unified AI API gateway and admin dashboard.",
   "lang": "zh-CN",
   "start_url": "/",

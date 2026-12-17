@@ -255,7 +255,7 @@ channel.notify_scheduled_subject: "渠道“{{.Name}}” (#{{.Id}}) 插件通知
 "Payment, redemption, subscription, and invitation reward features are disabled. The administrator must confirm compliance terms before enabling them.": "支付、兑换码、订阅计划和邀请返利功能已禁用。管理员需先确认合规声明后方可启用。"
 "Plan amount is too low": "套餐金额过低"
 "Please confirm the compliance statement": "请确认合规声明"
-"Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of new-api. Try updating new-api and installing the plugin again.": "插件元数据包含未知字段“{{.field}}”。如果插件来自官方市场，可能需要更高版本的 new-api。请尝试更新 new-api 后重新安装插件。"
+"Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of this gateway. Try updating the gateway and installing the plugin again.": "插件元数据包含未知字段“{{.field}}”。如果插件来自官方市场，可能需要更高版本的网关。请尝试更新网关后重新安装插件。"
 "Price cannot be negative": "价格不能为负数"
 "Price cannot exceed 9999": "价格不能超过9999"
 "Provider created successfully": "提供商创建成功"

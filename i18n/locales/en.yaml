@@ -254,7 +254,7 @@ channel.notify_scheduled_subject: "Channel \"{{.Name}}\" (#{{.Id}}) plugin notif
 "Payment, redemption, subscription, and invitation reward features are disabled. The administrator must confirm compliance terms before enabling them.": "Payment, redemption, subscription, and invitation reward features are disabled. The administrator must confirm compliance terms before enabling them."
 "Plan amount is too low": "Plan amount is too low"
 "Please confirm the compliance statement": "Please confirm the compliance statement"
-"Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of new-api. Try updating new-api and installing the plugin again.": "Plugin metadata contains an unknown field \"{{.field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of new-api. Try updating new-api and installing the plugin again."
+"Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of this gateway. Try updating the gateway and installing the plugin again.": "Plugin metadata contains an unknown field \"{{.field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of this gateway. Try updating the gateway and installing the plugin again."
 "Price cannot be negative": "Price cannot be negative"
 "Price cannot exceed 9999": "Price cannot exceed 9999"
 "Provider created successfully": "Provider created successfully"

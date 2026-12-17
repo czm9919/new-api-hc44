@@ -7847,6 +7847,7 @@
     "By creating an account, you agree to our": "En créant un compte, vous acceptez nos",
     "Too many requests. Please try again later.": "Trop de requêtes. Veuillez réessayer plus tard.",
     "Daily quota": "Quota quotidien",
-    "Monthly fee is charged from your balance": "Les frais mensuels sont débités de votre solde."
+    "Monthly fee is charged from your balance": "Les frais mensuels sont débités de votre solde.",
+    "A flexible channel lets you configure upstream addresses and authentication per endpoint, choose native forwarding or supported protocol conversions, and configure model listing and balance queries independently.": "Le canal flexible permet de configurer les adresses amont et l’authentification par interface, de choisir le transfert natif ou une conversion de protocole prise en charge, et de configurer séparément la liste des modèles et la consultation du solde"
   }
 }

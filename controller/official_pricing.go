@@ -221,7 +221,7 @@ func fetchOfficialJSONOnce(ctx context.Context, client *http.Client, rawURL stri
 	if err != nil {
 		return officialHTTPResponse{}, err
 	}
-	req.Header.Set("User-Agent", "new-api-official-pricing/1.0")
+	req.Header.Set("User-Agent", "gateway-official-pricing/1.0")
 	req.Header.Set("Accept", "application/json")
 	// 条件请求：源没改就只回 304，省带宽也省解析。
 	if prev.ETag != "" {

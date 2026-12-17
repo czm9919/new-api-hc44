@@ -240,11 +240,11 @@ func (a *Adaptor) SetupRequestHeader(c *gin.Context, header *http.Header, info *
 		}
 	}
 	if info.ChannelType == constant.ChannelTypeOpenRouter {
-		if header.Get("HTTP-Referer") == "" {
-			header.Set("HTTP-Referer", "https://www.newapi.ai")
-		}
-		if header.Get("X-OpenRouter-Title") == "" {
-			header.Set("X-OpenRouter-Title", "New API")
+		// 这里原本硬编码上游项目主页作为 Referer，相当于把每一次中转请求
+		// 都标注成「来自 newapi」，既暴露部署来源也会影响 OpenRouter 侧统计。
+		// 现在不再自动补：渠道参数里显式配置了就用配置值，否则不带。
+		if header.Get("X-OpenRouter-Title") == "" && common.SystemName != "" {
+			header.Set("X-OpenRouter-Title", common.SystemName)
 		}
 	}
 	return nil

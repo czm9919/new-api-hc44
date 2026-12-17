@@ -457,7 +457,7 @@ function MarketplaceInstallContent(
       {sourceKind === 'community' && (
         <p className='text-muted-foreground text-xs'>
           {t(
-            'Installing sends the plugin name, its version and a random ID of this gateway to newapi.ai to count installs.'
+            'The plugin is downloaded from the community marketplace list. Install counting is disabled on this deployment, so no request is sent to the marketplace.'
           )}
         </p>
       )}

@@ -48,8 +48,8 @@ const MoreIcon = () => (
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
-  const docsUrl =
-    (status?.docs_link as string | undefined) || 'https://docs.newapi.pro'
+  // 没有配置文档地址时用站内关于页兜底，不要把用户送到上游文档站。
+  const docsUrl = (status?.docs_link as string | undefined) || '/about/'
 
   const renderDocsButton = () => {
     const isExternal = docsUrl.startsWith('http')
@@ -165,7 +165,7 @@ export function Hero(props: HeroProps) {
               </span>
               <p className='text-muted-foreground/60 text-xs leading-relaxed'>
                 {t(
-                  'Supports one-click configuration and perfectly adapts to NewAPI multi-protocol configuration.'
+                  'Supports one-click configuration and perfectly adapts to multi-protocol configuration.'
                 )}
               </p>
             </div>
