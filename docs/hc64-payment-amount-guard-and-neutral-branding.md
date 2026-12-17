@@ -173,3 +173,33 @@ level=warn msg="epay notify amount mismatch" trade_no=... order_money=10 paid_mo
 - 页面 DOM 的 `data-slot` 命名与组件结构
 
 这些要到「完全重写前端」才能彻底消失，成本远高于收益，本次不做。
+
+---
+
+## 3. hc65：真实进程冒烟后的补漏
+
+启动真实二进制（`--port 39876`）跑 `curl /api/status` 后发现默认 `docs_link` 仍指向上游
+文档站，顺藤摸瓜清掉一批 Go 侧默认值：
+
+| 位置 | 原值 | 新值 |
+| --- | --- | --- |
+| `setting/operation_setting/general_setting.go` | `DocsLink: "https://docs.newapi.pro"` | 空串（前端回退 `/about/`，错误页隐藏文档按钮） |
+| `middleware/recover.go` | panic 文案带 GitHub Issues 链接、类型 `new_api_panic` | 中性文案、`gateway_panic` |
+| `main.go` | 启动日志 `New API %s started` | `Gateway %s started` |
+| `controller/backup.go` | 备份文件 `new-api-backup-*.db` / `new-api-*.db` | `gateway-*` |
+| `controller/topup_stripe.go` | 内部 reference 前缀 `new-api-ref-`（hash 后才外发） | `gateway-ref-` |
+| `common/pyro.go` | Pyroscope 默认 app / hostname `new-api` | `gateway` |
+| `common/init.go` | `--help` 的 `Usage: newapi ...` | `Usage: gateway ...` |
+| `common/disk_cache.go` | 磁盘缓存目录 `new-api-body-cache` | `gateway-body-cache` |
+| `service/waffo_pancake.go` | 买家标识 `new-api-user-<id>` | `gateway-user-<id>`，校验兼容旧值 |
+
+Pancake 的兼容处理：新建 checkout 用新标识，webhook 校验同时接受
+`gateway-user-<id>` 与旧 `new-api-user-<id>`，升级瞬间的在途订单不会被拒。
+
+有意保留：默认 SQLite 文件名 `one-api.db`（改名会让存量部署找不到原库）、
+插件市场默认源与模型元数据同步地址（外部真实 API 路径，改了功能就坏）、
+内部加密/缓存命名空间与 JWT issuer（改了会让已部署实例掉登录或读不出旧密文）。
+
+实测记录（最终二进制）：`/api/status` 200，`X-Gateway-Version: v1.0.0-rc.65+hc65`，
+`docs_link:""`，`system_name:"HC Gateway"`，首页 `<title>HC Gateway</title>`，
+manifest 同为 `HC Gateway`，启动日志 `Gateway v1.0.0-rc.65+hc65 started`。

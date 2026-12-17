@@ -164,7 +164,22 @@ func optionalString(s string) *string {
 // for checkout. Webhook handlers compare against the value rendered here to
 // reject identity mismatches, so both call sites must use this function.
 func WaffoPancakeBuyerIdentityFromUserID(userID int) string {
+	return fmt.Sprintf("gateway-user-%d", userID)
+}
+
+// legacyWaffoPancakeBuyerIdentityFromUserID is the identity rendered by earlier
+// builds. Checkouts created before the rename still carry it on their webhook,
+// so verification accepts both forms while new checkouts use the new one.
+func legacyWaffoPancakeBuyerIdentityFromUserID(userID int) string {
 	return fmt.Sprintf("new-api-user-%d", userID)
+}
+
+// waffoPancakeBuyerIdentityMatches reports whether an identity echoed by a
+// webhook belongs to userID, accepting the legacy form for in-flight orders.
+func waffoPancakeBuyerIdentityMatches(userID int, actual string) bool {
+	actual = strings.TrimSpace(actual)
+	return actual == WaffoPancakeBuyerIdentityFromUserID(userID) ||
+		actual == legacyWaffoPancakeBuyerIdentityFromUserID(userID)
 }
 
 // VerifyConfiguredWaffoPancakeWebhook verifies the signature header. The SDK
@@ -221,7 +236,7 @@ func ResolveWaffoPancakeTradeNo(event *WaffoPancakeWebhookEvent) (string, error)
 	}
 	expectedIdentity := WaffoPancakeBuyerIdentityFromUserID(topUp.UserId)
 	actualIdentity := strings.TrimSpace(event.Data.MerchantProvidedBuyerIdentity)
-	if actualIdentity != expectedIdentity {
+	if !waffoPancakeBuyerIdentityMatches(topUp.UserId, actualIdentity) {
 		return "", fmt.Errorf(
 			"waffo pancake buyer identity mismatch for tradeNo=%s: expected=%q actual=%q",
 			tradeNo,
@@ -248,7 +263,7 @@ func ResolveWaffoPancakeSubscriptionTradeNo(event *WaffoPancakeWebhookEvent) (st
 	}
 	expectedIdentity := WaffoPancakeBuyerIdentityFromUserID(order.UserId)
 	actualIdentity := strings.TrimSpace(event.Data.MerchantProvidedBuyerIdentity)
-	if actualIdentity != expectedIdentity {
+	if !waffoPancakeBuyerIdentityMatches(order.UserId, actualIdentity) {
 		return "", fmt.Errorf(
 			"waffo pancake buyer identity mismatch for subscription tradeNo=%s: expected=%q actual=%q",
 			tradeNo,

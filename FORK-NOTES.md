@@ -2,7 +2,7 @@
 
 `czm9919/new-api-hc44` 是 [QuantumNous/new-api](https://github.com/QuantumNous/new-api)
 的**定制分支**，基线 `v1.0.0-rc.51`。上游的 API 网关、渠道路由、计费内核全部保留，
-在它之上加了三块与「QQ 社群运营」相关的能力，当前版本号 `v1.0.0-rc.64+hc64`。
+在它之上加了三块与「QQ 社群运营」相关的能力，当前版本号 `v1.0.0-rc.65+hc65`。
 
 如果你只是要部署一个通用的 New API，用上游仓库即可。这里的改动是为了一套具体场景：
 用 QQ 群发放免费额度，并且要能追到「谁领的」。
@@ -66,6 +66,20 @@ CORS 里的 `New-Api-User`、OpenRouter 中转的 `HTTP-Referer`、插件安装�
 AGPL 义务与真实协议名保留：copyright 头、关于页署名与 LICENSE 链接、页脚外链、
 渠道类型 60 的显示名 `New API`。内部键名（localStorage 前缀、parserId、JWT issuer）
 未动，改了会破坏已部署实例的会话。
+
+### 7. 冒烟复查补漏（hc65）
+
+真实进程冒烟时 `/api/status` 返回 `docs_link` 仍指向上游文档站，顺着又查出一批
+Go 侧默认值：panic 响应的 GitHub 链接与 `new_api_panic` 类型、启动日志
+`New API %s started`、备份文件名 `new-api-*.db`、Stripe 内部 reference 前缀、
+Pyroscope 默认应用名、CLI `--help` usage、Waffo Pancake 买家标识、磁盘缓存目录名。
+全部改为中性值；`DocsLink` 默认置空后前端自动回退 `/about/` 并隐藏错误页文档按钮。
+
+Pancake 买家标识改为 `gateway-user-<id>`，校验同时接受旧值 `new-api-user-<id>`，
+升级瞬间在途订单的回调不会因标识不匹配被拒。
+
+未改动（改了会坏功能或丢数据）：默认 SQLite 文件名 `one-api.db`、插件市场默认源
+地址、模型元数据同步地址（外部真实 API 路径）。
 
 ## 从源码构建
 
