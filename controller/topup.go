@@ -475,7 +475,16 @@ func EpayNotify(c *gin.Context) {
 		// 数据库行锁 + 事务内状态校验保证（多实例部署下同样安全）。
 		LockOrder(verifyInfo.ServiceTradeNo)
 		defer UnlockOrder(verifyInfo.ServiceTradeNo)
-		alreadyDone, err := model.RechargeEpay(verifyInfo.ServiceTradeNo, verifyInfo.Type, c.ClientIP())
+		// 回调自报的金额：网关没回传时用 -1 表示跳过比对。
+		// 解析失败也按 -1 处理——签名已过，金额格式异常不该让订单白丢，
+		// 但要靠下面的 mismatch 分支兜住真正的改价攻击。
+		paidMoney := -1.0
+		if raw := strings.TrimSpace(verifyInfo.Money); raw != "" {
+			if parsed, parseErr := strconv.ParseFloat(raw, 64); parseErr == nil {
+				paidMoney = parsed
+			}
+		}
+		alreadyDone, err := model.RechargeEpay(verifyInfo.ServiceTradeNo, verifyInfo.Type, paidMoney, c.ClientIP())
 		if err != nil {
 			switch {
 			case errors.Is(err, model.ErrTopUpNotFound):
@@ -484,6 +493,9 @@ func EpayNotify(c *gin.Context) {
 				logger.LogWarn(c.Request.Context(), common.LogText("Epay order payment gateway mismatch trade_no=%s callback_type=%s client_ip=%s", verifyInfo.ServiceTradeNo, verifyInfo.Type, c.ClientIP()))
 			case errors.Is(err, model.ErrTopUpStatusInvalid):
 				logger.LogWarn(c.Request.Context(), common.LogText("Epay order status invalid trade_no=%s callback_type=%s client_ip=%s", verifyInfo.ServiceTradeNo, verifyInfo.Type, c.ClientIP()))
+			case errors.Is(err, model.ErrTopUpAmountMismatch):
+				// 金额对不上是明确的攻击/异常信号，要能一眼从日志里挑出来。
+				logger.LogWarn(c.Request.Context(), common.LogText("Epay order amount mismatch trade_no=%s paid_money=%v client_ip=%s verify_info=%q", verifyInfo.ServiceTradeNo, paidMoney, c.ClientIP(), common.GetJsonString(verifyInfo)))
 			default:
 				logger.LogError(c.Request.Context(), common.LogText("Epay top-up processing failed trade_no=%s client_ip=%s error=%q", verifyInfo.ServiceTradeNo, c.ClientIP(), err.Error()))
 			}
