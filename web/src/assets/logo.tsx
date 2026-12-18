@@ -21,8 +21,8 @@ import { type SVGProps } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
- * AetherGate mark: a vermilion tile, two ink brackets forming a gate, and a
- * single paper arrow passing through. Flat by design — no gradients, no glow.
+ * AetherGate mark: a HarmonyOS-blue rounded tile holding a white gate frame
+ * and a single arrow passing through — flat, geometric, no gradients.
  */
 export function Logo({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
@@ -37,17 +37,15 @@ export function Logo({ className, ...props }: SVGProps<SVGSVGElement>) {
       {...props}
     >
       <title>AetherGate</title>
-      <rect width='64' height='64' rx='6' fill='#d63a1c' />
-      <path
-        d='M15.7 14.7h13.1v6.1h-7.4v22.4h7.4v6.1H15.7z'
-        fill='#14130f'
-      />
-      <path
-        d='M48.3 14.7H35.2v6.1h7.4v22.4h-7.4v6.1h13.1z'
-        fill='#14130f'
-      />
-      <rect x='28.8' y='29.8' width='6' height='4.4' fill='#f3efe6' />
-      <path d='M33.3 24.6 39.4 32l-6.1 7.4z' fill='#f3efe6' />
+      <rect width='64' height='64' rx='15' fill='#0a59f7' />
+      <rect x='15.4' y='14.7' width='5.8' height='34.6' rx='0.8' fill='#ffffff' />
+      <rect x='15.4' y='14.7' width='13.4' height='5.8' rx='0.8' fill='#ffffff' />
+      <rect x='15.4' y='43.5' width='13.4' height='5.8' rx='0.8' fill='#ffffff' />
+      <rect x='42.8' y='14.7' width='5.8' height='34.6' rx='0.8' fill='#ffffff' />
+      <rect x='35.2' y='14.7' width='13.4' height='5.8' rx='0.8' fill='#ffffff' />
+      <rect x='35.2' y='43.5' width='13.4' height='5.8' rx='0.8' fill='#ffffff' />
+      <rect x='28.2' y='29.8' width='6.2' height='4.4' rx='0.6' fill='#ffffff' />
+      <path d='M33 24.6 40 32l-7 7.4z' fill='#ffffff' />
     </svg>
   )
 }

@@ -163,7 +163,7 @@ export function resolveChatUrl({
 
   if (url.includes('{cherryConfig}')) {
     const payload = {
-      id: 'new-api',
+      id: 'aethergate',
       baseUrl: safeServerAddress,
       apiKey: safeApiKey,
     }
@@ -173,7 +173,7 @@ export function resolveChatUrl({
 
   if (url.includes('{aionuiConfig}')) {
     const payload = {
-      platform: 'new-api',
+      platform: 'aethergate',
       baseUrl: safeServerAddress,
       apiKey: safeApiKey,
     }
@@ -183,7 +183,7 @@ export function resolveChatUrl({
 
   if (url.includes('{deepchatConfig}')) {
     const payload = {
-      id: 'new-api',
+      id: 'aethergate',
       baseUrl: safeServerAddress,
       apiKey: safeApiKey,
     }

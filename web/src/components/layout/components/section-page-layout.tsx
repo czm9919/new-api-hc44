@@ -93,7 +93,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
                   : 'min-w-0 flex-1'
               }
             >
-              <h2 className='font-display truncate text-lg font-semibold tracking-tight sm:text-xl'>
+              <h2 className='truncate text-xl font-bold tracking-tight sm:text-[1.4rem]'>
                 {title}
               </h2>
             </div>

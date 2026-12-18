@@ -8544,6 +8544,20 @@
     "Secure console access": "安全控制台入口",
     "Self-hosted relay": "自托管中继",
     "Wallet, top-up codes and subscription plans built in.": "钱包、充值码与订阅套餐内置。",
-    "one gate.": "一个出口。"
+    "one gate.": "一个出口。",
+    "Automatic failover": "自动故障转移",
+    "Connect OpenAI, Anthropic, Gemini and more behind one compatible endpoint. Routing, keys, quotas and usage live in one place.": "把 OpenAI、Anthropic、Gemini 等模型服务接入同一个兼容端点，路由、密钥、额度与用量统计集中管理。",
+    "Everything you need in one console": "一个控制台，管好全部模型流量",
+    "From routing to billing and observability — ready out of the box.": "从路由调度到计费观测，开箱即用。",
+    "Live routing": "实时路由",
+    "One gateway,": "一个入口，",
+    "OpenAI-compatible API": "OpenAI 兼容接口",
+    "Quick start": "快速开始",
+    "Smart routing & failover": "智能路由与故障转移",
+    "Unified AI gateway": "全模型统一网关",
+    "Zero downtime": "服务不中断",
+    "every model.": "连接所有大模型。",
+    "Official source": "官方源",
+    "Backup source": "备用源"
   }
 }

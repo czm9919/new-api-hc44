@@ -597,21 +597,21 @@ export function OverviewDashboard() {
           <div id={setupGuideId} hidden={!setupGuideExpanded}>
             {setupGuideExpanded && (
               <CardStaggerContainer className='grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]'>
-                <CardStaggerItem className='bg-card border-foreground/30 h-full overflow-hidden rounded-md border'>
+                <CardStaggerItem className='bg-card border-border/70 h-full overflow-hidden rounded-[20px] border shadow-xs'>
                   <div className='relative h-full overflow-hidden p-4 sm:p-5'>
                     <SetupGuideBackdrop />
                     <div className='relative grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]'>
                       <div className='flex min-w-0 flex-col gap-5'>
                         <div className='flex flex-wrap items-start justify-between gap-3'>
                           <div className='flex max-w-2xl flex-col gap-1'>
-                            <div className='text-muted-foreground flex items-center gap-2 text-xs font-medium tracking-wider uppercase'>
+                            <div className='text-primary flex items-center gap-2 text-xs font-semibold'>
                               <ListChecks
                                 className='size-3.5'
                                 aria-hidden='true'
                               />
                               {t('Get started')}
                             </div>
-                            <h3 className='font-display text-2xl font-medium tracking-tight sm:text-[1.9rem]'>
+                            <h3 className='text-2xl font-bold tracking-tight sm:text-[1.75rem]'>
                               {t('Build on your API gateway in minutes')}
                             </h3>
                             <p className='text-muted-foreground max-w-xl text-sm leading-relaxed'>
@@ -638,7 +638,7 @@ export function OverviewDashboard() {
                           </div>
                         </div>
 
-                        <ol className='border-foreground/20 rounded-md border p-2'>
+                        <ol className='border-border/60 bg-muted/30 rounded-2xl border p-2'>
                           {startSteps.map((step, index) => (
                             <StartStepItem
                               key={step.title}
@@ -658,10 +658,10 @@ export function OverviewDashboard() {
                   </div>
                 </CardStaggerItem>
 
-                <CardStaggerItem className='bg-card border-foreground/30 h-full rounded-md border p-4 sm:p-5'>
+                <CardStaggerItem className='bg-card border-border/70 h-full rounded-[20px] border p-4 shadow-xs sm:p-5'>
                   <div className='flex h-full flex-col gap-4'>
                     <div className='flex flex-col gap-1'>
-                      <div className='text-muted-foreground text-xs font-medium tracking-wider uppercase'>
+                      <div className='text-primary text-xs font-semibold'>
                         {t('Recommended actions')}
                       </div>
                       <h3 className='text-lg font-semibold tracking-tight'>
@@ -680,7 +680,7 @@ export function OverviewDashboard() {
           </div>
           {!setupGuideExpanded && !setupComplete && (
             <CardStaggerContainer>
-              <CardStaggerItem className='bg-card border-foreground/30 overflow-hidden rounded-md border'>
+              <CardStaggerItem className='bg-card border-border/70 overflow-hidden rounded-[20px] border shadow-xs'>
                 <div className='relative overflow-hidden px-4 py-3 sm:px-5'>
                   <SetupGuideBackdrop compact />
                   <div className='relative flex flex-wrap items-center justify-between gap-3'>

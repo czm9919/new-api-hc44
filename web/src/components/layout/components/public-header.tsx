@@ -102,23 +102,23 @@ export function PublicHeader(props: PublicHeaderProps) {
       src={systemLogo}
       loading={loading}
       logoLoaded={logoLoaded}
-      className='size-full rounded-[3px] object-contain'
+      className='size-full rounded-[9px] object-cover'
     />
   )
   if (customLogo) logoContent = customLogo
-  if (loading) logoContent = <Skeleton className='size-full rounded-lg' />
+  if (loading) logoContent = <Skeleton className='size-full rounded-[9px]' />
 
   let authContent = (
     <Button
       size='sm'
-      className='bg-foreground text-background hover:bg-foreground/88 h-8 rounded-sm px-3.5 text-xs font-medium'
+      className='h-9 rounded-full px-5 text-sm font-medium shadow-[0_4px_12px_rgba(10,89,247,0.22)] hover:bg-[#0a46c4]'
       render={<Link to='/sign-in' />}
     >
       {t('Sign in')}
     </Button>
   )
   if (isAuthenticated) authContent = <ProfileDropdown />
-  if (loading) authContent = <Skeleton className='h-8 w-20 rounded-lg' />
+  if (loading) authContent = <Skeleton className='h-9 w-20 rounded-full' />
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : ''
@@ -190,20 +190,20 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   return (
     <>
-      <header className='border-border bg-background fixed inset-x-0 top-0 z-50 border-b pt-[env(safe-area-inset-top,0px)]'>
+      <header className='border-border/70 bg-card fixed inset-x-0 top-0 z-50 border-b pt-[env(safe-area-inset-top,0px)]'>
         <div className='pointer-events-auto mx-auto max-w-6xl px-5 sm:px-8'>
-          <nav className='flex h-16 items-center justify-between gap-2'>
+          <nav className='flex h-[64px] items-center justify-between gap-2'>
             {/* Logo */}
             <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-2 lg:min-w-36'>
               <Link
                 to={homeUrl}
                 className='group flex min-w-0 items-center gap-2.5'
               >
-                <div className='flex size-7 shrink-0 items-center justify-center'>
+                <div className='flex size-8 shrink-0 items-center justify-center'>
                   {logoContent}
                 </div>
                 <span
-                  className='font-display max-w-48 truncate text-[17px] font-semibold tracking-tight'
+                  className='max-w-48 truncate text-[17px] font-semibold tracking-tight'
                   title={displaySiteName}
                 >
                   {loading ? (
@@ -231,7 +231,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                       tabIndex={link.disabled ? -1 : undefined}
                       onClick={(event) => handleNavLinkClick(event, link)}
                       className={cn(
-                        'text-muted-foreground hover:text-foreground min-w-0 truncate rounded-sm px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-200',
+                        'text-muted-foreground hover:bg-muted/70 hover:text-foreground min-w-0 truncate rounded-full px-4 py-2 text-sm font-medium transition-colors',
                         link.disabled && 'pointer-events-none opacity-50'
                       )}
                     >
@@ -247,10 +247,10 @@ export function PublicHeader(props: PublicHeaderProps) {
                     disabled={link.disabled}
                     onClick={(event) => handleNavLinkClick(event, link)}
                     className={cn(
-                      'min-w-0 truncate rounded-sm px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-200',
+                      'min-w-0 truncate rounded-full px-4 py-2 text-sm font-medium transition-colors',
                       isActive
-                        ? 'text-foreground underline decoration-primary decoration-2 underline-offset-[21px]'
-                        : 'text-muted-foreground hover:text-foreground',
+                        ? 'bg-primary/10 text-primary'
+                        : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
                       link.disabled && 'pointer-events-none opacity-50'
                     )}
                   >
@@ -259,7 +259,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                 )
               })}
 
-              <div className='bg-border mx-3 h-4 w-px' />
+              <div className='bg-border mx-2 hidden h-4 w-px xl:block' />
 
               {showLanguageSwitcher && <LanguageSwitcher />}
               {showThemeSwitch && <ThemeSwitch />}
@@ -342,7 +342,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                 mobileOpen
                   ? 'translate-y-0 opacity-100'
                   : 'translate-y-4 opacity-0',
-                isActive ? 'text-foreground' : 'text-muted-foreground',
+                isActive ? 'text-primary' : 'text-foreground',
                 link.disabled && 'pointer-events-none opacity-50'
               )
               const transitionStyle = {
@@ -393,7 +393,7 @@ export function PublicHeader(props: PublicHeaderProps) {
               <Link
                 to={isAuthenticated ? '/dashboard' : '/sign-in'}
                 onClick={() => setMobileOpen(false)}
-                className='bg-foreground text-background inline-flex h-11 items-center justify-center rounded-sm text-sm font-medium transition-opacity hover:opacity-90 active:opacity-80'
+                className='bg-primary text-primary-foreground inline-flex h-12 items-center justify-center rounded-full text-[15px] font-semibold shadow-[0_8px_20px_rgba(10,89,247,0.24)] transition-opacity hover:opacity-90 active:opacity-80'
               >
                 {isAuthenticated ? t('Go to Dashboard') : t('Sign in')}
               </Link>
@@ -424,7 +424,7 @@ export function PublicHeader(props: PublicHeaderProps) {
           </>
         }
       >
-        <div className='bg-muted/40 text-muted-foreground rounded-lg px-3 py-2 text-sm'>
+        <div className='bg-muted/60 text-muted-foreground rounded-xl px-3 py-2 text-sm'>
           {t('Redirecting to sign in in {{seconds}} seconds.', {
             seconds: authPromptSecondsLeft,
           })}

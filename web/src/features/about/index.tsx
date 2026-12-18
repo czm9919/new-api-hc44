@@ -17,15 +17,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
+import { Activity, Layers, Settings2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { Logo } from '@/assets/logo'
 import { PublicLayout } from '@/components/layout'
 import { RichContent } from '@/components/rich-content'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useStatus } from '@/hooks/use-status'
 import { isHttpUrl, isLikelyHtml } from '@/lib/content-format'
-import { DEFAULT_SYSTEM_NAME } from '@/lib/constants'
+import { DEFAULT_LOGO, DEFAULT_SYSTEM_NAME } from '@/lib/constants'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
 import { getAboutContent } from './api'
@@ -38,57 +38,61 @@ function EmptyAboutState() {
 
   const pillars = [
     {
+      icon: Layers,
       title: t('Routing fabric'),
       desc: t('One endpoint, pooled upstreams and policy-aware dispatch.'),
     },
     {
+      icon: Settings2,
       title: t('Control plane'),
       desc: t('Keys, quotas, billing and audit in one console.'),
     },
     {
+      icon: Activity,
       title: t('Observability'),
       desc: t('Every request metered, logged and traceable end to end.'),
     },
   ]
 
   return (
-    <div className='border-foreground/80 -mt-6 border-b'>
-      <div className='mx-auto max-w-4xl'>
-        <div className='px-1 py-12 md:py-16'>
-          <p className='ag-label text-primary'>{t('About')} / Colophon</p>
-
-          <div className='mt-7 flex items-center gap-4'>
-            <Logo className='size-11 shrink-0' />
-            <h1 className='font-display text-[2.75rem] leading-none font-medium tracking-[-0.02em] md:text-5xl'>
-              {DEFAULT_SYSTEM_NAME}
-            </h1>
-          </div>
-
-          <p className='font-display mt-9 max-w-2xl text-2xl leading-[1.22] text-balance md:text-[1.9rem]'>
-            {t('The unified relay layer for modern AI applications.')}
-          </p>
-          <p className='text-muted-foreground mt-6 max-w-2xl text-sm leading-relaxed md:text-[15px]'>
-            {t(
-              'AetherGate routes, governs and meters model traffic across your upstream providers behind a single compatible endpoint.'
-            )}
-          </p>
-          {version && (
-            <p className='border-foreground/30 text-muted-foreground mt-7 inline-block border px-2.5 py-1 font-code text-[11px]'>
-              {version}
-            </p>
+    <div className='mx-auto max-w-4xl py-12 md:py-16'>
+      <div className='flex flex-col items-center text-center'>
+        <img
+          src={DEFAULT_LOGO}
+          alt={DEFAULT_SYSTEM_NAME}
+          className='size-16 rounded-[18px] object-cover shadow-[0_10px_24px_rgba(10,89,247,0.22)]'
+        />
+        <p className='text-primary mt-5 text-xs font-semibold tracking-wide uppercase'>
+          {t('About')}
+        </p>
+        <h1 className='mt-2 text-3xl font-bold tracking-tight sm:text-4xl'>
+          {DEFAULT_SYSTEM_NAME}
+        </h1>
+        <p className='font-display text-foreground/85 mt-4 max-w-2xl text-xl leading-snug text-balance sm:text-2xl'>
+          {t('The unified relay layer for modern AI applications.')}
+        </p>
+        <p className='text-muted-foreground mt-4 max-w-2xl text-[15px] leading-relaxed'>
+          {t(
+            'AetherGate routes, governs and meters model traffic across your upstream providers behind a single compatible endpoint.'
           )}
-        </div>
+        </p>
+        {version && (
+          <span className='border-border bg-card text-muted-foreground mt-6 inline-flex items-center rounded-full border px-3 py-1 font-code text-[11px] shadow-xs'>
+            {version}
+          </span>
+        )}
+      </div>
 
-        <div className='border-foreground/15 grid border-t sm:grid-cols-3'>
-          {pillars.map((p, index) => (
+      <div className='mt-12 grid gap-4 sm:grid-cols-3'>
+        {pillars.map((p) => {
+          const Icon = p.icon
+          return (
             <div
               key={p.title}
-              className={`border-foreground/15 py-7 sm:px-6 ${
-                index > 0 ? 'border-t sm:border-t-0 sm:border-l' : 'sm:pl-0'
-              } ${index === pillars.length - 1 ? 'sm:pr-0' : ''}`}
+              className='border-border/70 bg-card rounded-[20px] border p-6 shadow-xs'
             >
-              <span className='font-code text-[11px] text-primary'>
-                {String(index + 1).padStart(2, '0')}
+              <span className='bg-primary/10 text-primary flex size-11 items-center justify-center rounded-[14px]'>
+                <Icon className='size-5' aria-hidden='true' />
               </span>
               <h2 className='mt-4 text-base font-semibold tracking-tight'>
                 {p.title}
@@ -97,19 +101,19 @@ function EmptyAboutState() {
                 {p.desc}
               </p>
             </div>
-          ))}
-        </div>
+          )
+        })}
+      </div>
 
-        <div className='border-foreground/15 text-muted-foreground space-y-1.5 border-t py-6 font-code text-[10.5px] leading-relaxed'>
-          <p>
-            &copy; {currentYear} {DEFAULT_SYSTEM_NAME}
-          </p>
-          <p>
-            {t(
-              'Built on open-source components under the AGPL-3.0 license. Copyright and license notices are retained in the source repository.'
-            )}
-          </p>
-        </div>
+      <div className='border-border/70 text-muted-foreground mt-10 space-y-1.5 border-t pt-6 text-center text-xs leading-relaxed'>
+        <p>
+          &copy; {currentYear} {DEFAULT_SYSTEM_NAME}
+        </p>
+        <p>
+          {t(
+            'Built on open-source components under the AGPL-3.0 license. Copyright and license notices are retained in the source repository.'
+          )}
+        </p>
       </div>
     </div>
   )

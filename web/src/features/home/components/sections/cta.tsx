@@ -33,17 +33,31 @@ export function CTA(props: CTAProps) {
   if (props.isAuthenticated) return null
 
   return (
-    <section className='px-5 sm:px-8'>
-      <div className='mx-auto max-w-6xl py-16 md:py-24'>
-        <p className='ag-label text-primary'>{t('Ready')}</p>
-        <div className='border-foreground/80 mt-4 flex flex-col gap-8 border-y py-10 md:flex-row md:items-end md:justify-between'>
-          <h2 className='font-display max-w-3xl text-4xl leading-[1.02] font-medium tracking-[-0.02em] md:text-6xl'>
-            {t('Start routing today')}
-            <span className='text-primary'>.</span>
-          </h2>
-          <div className='flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3'>
+    <section className='px-5 pb-20 sm:px-8 md:pb-24'>
+      <div className='bg-primary relative mx-auto max-w-6xl overflow-hidden rounded-[28px] px-7 py-12 text-white shadow-[0_20px_50px_rgba(10,89,247,0.25)] sm:px-12 md:py-16'>
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-white/10'
+        />
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute -bottom-28 -left-10 size-64 rounded-full bg-white/[0.07]'
+        />
+
+        <div className='relative flex flex-col items-start justify-between gap-8 md:flex-row md:items-center'>
+          <div className='max-w-2xl'>
+            <h2 className='text-3xl leading-tight font-bold tracking-tight sm:text-[2.5rem]'>
+              {t('Start routing today')}
+            </h2>
+            <p className='mt-4 max-w-xl text-[15px] leading-relaxed text-white/80'>
+              {t(
+                'Deploy in your own environment, keep full control of keys, models and spend.'
+              )}
+            </p>
+          </div>
+          <div className='flex shrink-0 flex-wrap items-center gap-3'>
             <Button
-              className='bg-foreground text-background hover:bg-foreground/88 h-11 rounded-sm px-5 text-sm font-medium'
+              className='text-primary h-12 rounded-full bg-white px-7 text-[15px] font-semibold shadow-sm hover:bg-white/90'
               render={<Link to='/sign-up' />}
             >
               {t('Get Started')}
@@ -51,17 +65,12 @@ export function CTA(props: CTAProps) {
             </Button>
             <Link
               to='/pricing'
-              className='text-foreground hover:text-primary border-b border-current pb-0.5 text-sm font-medium transition-colors'
+              className='inline-flex h-12 items-center rounded-full border border-white/40 px-6 text-[15px] font-medium text-white transition-colors hover:bg-white/10'
             >
               {t('View Pricing')}
             </Link>
           </div>
         </div>
-        <p className='text-muted-foreground mt-5 max-w-xl text-sm leading-relaxed'>
-          {t(
-            'Deploy in your own environment, keep full control of keys, models and spend.'
-          )}
-        </p>
       </div>
     </section>
   )

@@ -19,14 +19,6 @@ For commercial licensing, please contact support@quantumnous.com
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/public-sans';
-/* Editorial serif (Lora) backing the `serif` font axis and the Anthropic
- * preset's default typography. See `--font-serif` in theme.css for the
- * full Latin + CJK fallback stack and `theme-presets.css` for the cascade
- * that activates it. Loaded globally so font-switching is instantaneous
- * with no FOUT once the variable is fetched. */
-@import '@fontsource-variable/lora';
-
 @import './theme.css';
 @import './theme-presets.css';
 
@@ -697,8 +689,8 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * AetherGate — "Print & Signal" editorial layer
- * Paper, ink, one vermilion signal. Hairlines over shadows, rules over cards.
+ * AetherGate — HarmonyOS-style surface layer
+ * Clean white cards on a cool mist canvas, one blue accent, soft elevation.
  * ──────────────────────────────────────────────────────────────────────── */
 ::selection {
   background: var(--primary);
@@ -713,51 +705,44 @@ samp {
 }
 
 @utility ag-label {
-  font-family: var(--font-code-stack);
-  font-size: 0.6875rem;
-  line-height: 1.2;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
-@utility ag-grid {
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in oklch, var(--foreground) 7%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in oklch, var(--foreground) 7%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 4.5rem 4.5rem;
+/* Hero wash: faint morning-blue sky fading into the canvas. */
+@utility hw-hero {
+  background:
+    radial-gradient(60rem 28rem at 78% -6rem, rgba(10, 89, 247, 0.14), transparent 65%),
+    linear-gradient(180deg, #e9f2ff 0%, #f4f8ff 42%, var(--background) 100%);
+}
+.dark .hw-hero {
+  background:
+    radial-gradient(60rem 28rem at 78% -6rem, rgba(61, 126, 255, 0.18), transparent 65%),
+    linear-gradient(180deg, #142036 0%, #10141c 46%, var(--background) 100%);
 }
 
-@utility ag-grain {
-  background-image: radial-gradient(
-    color-mix(in oklch, var(--foreground) 10%, transparent) 0.5px,
-    transparent 0.5px
-  );
-  background-size: 6px 6px;
+/* Auth page backdrop: soft sky at the top, pure canvas below. */
+@utility hw-auth {
+  background:
+    radial-gradient(48rem 24rem at 50% -8rem, rgba(10, 89, 247, 0.13), transparent 70%),
+    var(--background);
+}
+.dark .hw-auth {
+  background:
+    radial-gradient(48rem 24rem at 50% -8rem, rgba(61, 126, 255, 0.16), transparent 70%),
+    var(--background);
 }
 
-/* Console chrome: index-like sidebar labels and a signal edge on the active row. */
+/* Console chrome: keep sidebar labels human, active rows get a soft tile. */
 [data-slot='sidebar-group-label'] {
-  font-family: var(--font-code-stack);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
-[data-slot='sidebar-menu-button'][data-active],
-[data-slot='sidebar-menu-sub-button'][data-active] {
-  box-shadow: inset 3px 0 0 0 var(--primary);
-}
-[data-slot='sidebar-inner'] {
-  background-image: linear-gradient(
-    to bottom,
-    transparent calc(100% - 1px),
-    color-mix(in oklch, var(--foreground) 8%, transparent) 0
-  );
+[data-slot='sidebar-menu-button'],
+[data-slot='sidebar-menu-sub-button'] {
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
 }

@@ -8428,6 +8428,20 @@
     "Secure console access": "Secure console access",
     "Self-hosted relay": "Self-hosted relay",
     "Wallet, top-up codes and subscription plans built in.": "Wallet, top-up codes and subscription plans built in.",
-    "one gate.": "one gate."
+    "one gate.": "one gate.",
+    "Automatic failover": "Automatic failover",
+    "Connect OpenAI, Anthropic, Gemini and more behind one compatible endpoint. Routing, keys, quotas and usage live in one place.": "Connect OpenAI, Anthropic, Gemini and more behind one compatible endpoint. Routing, keys, quotas and usage live in one place.",
+    "Everything you need in one console": "Everything you need in one console",
+    "From routing to billing and observability — ready out of the box.": "From routing to billing and observability — ready out of the box.",
+    "Live routing": "Live routing",
+    "One gateway,": "One gateway,",
+    "OpenAI-compatible API": "OpenAI-compatible API",
+    "Quick start": "Quick start",
+    "Smart routing & failover": "Smart routing & failover",
+    "Unified AI gateway": "Unified AI gateway",
+    "Zero downtime": "Zero downtime",
+    "every model.": "every model.",
+    "Official source": "Official source",
+    "Backup source": "Backup source"
   }
 }
