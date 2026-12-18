@@ -214,7 +214,7 @@ export function PublicHeader(props: PublicHeaderProps) {
             className={cn(
               'flex items-center justify-between gap-2 transition-colors duration-200',
               scrolled
-                ? 'bg-background border-border h-12 rounded-lg border pr-1.5 pl-4'
+                ? 'bg-background/80 border-border/70 h-12 rounded-full border pr-2 pl-4 shadow-lg backdrop-blur-xl'
                 : 'h-16 px-2'
             )}
           >

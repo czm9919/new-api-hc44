@@ -26,7 +26,7 @@ import {
 
 const defaultSiteSettings: SiteSettings = {
   Notice: '',
-  SystemName: 'HC Gateway',
+  SystemName: 'AetherGate',
   Logo: '',
   Footer: '',
   About: '',

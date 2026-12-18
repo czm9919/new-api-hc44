@@ -17,13 +17,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { Fragment, useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
-import { cn } from '@/lib/utils'
 import { DEFAULT_SYSTEM_NAME } from '@/lib/constants'
+import { cn } from '@/lib/utils'
 
 interface FooterLink {
   text: string
@@ -43,68 +43,50 @@ interface FooterProps {
   className?: string
 }
 
-const NEW_API_FOOTER_ATTRIBUTION_KEY = [
-  'footer',
-  'new' + 'api',
-  'projectAttributionSuffix',
-].join('.')
-
-function FooterLinkItem(props: { link: FooterLink }) {
+function FooterLinkList(props: { links: FooterLink[] }) {
   const { t } = useTranslation()
-  const isExternal = props.link.href.startsWith('http')
-  const label = t(props.link.text)
-
-  if (isExternal) {
-    return (
-      <a
-        href={props.link.href}
-        target='_blank'
-        rel='noopener noreferrer'
-        className='text-muted-foreground hover:text-foreground text-sm transition-colors duration-200'
-      >
-        {label}
-      </a>
-    )
-  }
-
   return (
-    <Link
-      to={props.link.href}
-      className='text-muted-foreground hover:text-foreground text-sm transition-colors duration-200'
-    >
-      {label}
-    </Link>
+    <ul className='space-y-2.5'>
+      {props.links.map((link) => (
+        <li key={`${link.text}:${link.href}`}>
+          {link.href.startsWith('http') ? (
+            <a
+              href={link.href}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='text-muted-foreground hover:text-foreground text-sm transition-colors'
+            >
+              {t(link.text)}
+            </a>
+          ) : (
+            <Link
+              to={link.href}
+              className='text-muted-foreground hover:text-foreground text-sm transition-colors'
+            >
+              {t(link.text)}
+            </Link>
+          )}
+        </li>
+      ))}
+    </ul>
   )
 }
 
-// Renders User Agreement / Privacy Policy links inline with the parent's
-// copyright row when either is configured in System Settings → Site. Emits
-// fragmented siblings so the parent flex container's gap controls spacing.
 function LegalLinks(props: { leadingSeparator?: boolean }) {
   const { t } = useTranslation()
   const { status } = useStatus()
   const items: { key: string; label: string; href: string }[] = []
   if (status?.user_agreement_enabled) {
-    items.push({
-      key: 'user-agreement',
-      label: t('User Agreement'),
-      href: '/user-agreement',
-    })
+    items.push({ key: 'user-agreement', label: t('User Agreement'), href: '/user-agreement' })
   }
   if (status?.privacy_policy_enabled) {
-    items.push({
-      key: 'privacy-policy',
-      label: t('Privacy Policy'),
-      href: '/privacy-policy',
-    })
+    items.push({ key: 'privacy-policy', label: t('Privacy Policy'), href: '/privacy-policy' })
   }
-  if (items.length === 0) {
-    return null
-  }
+  if (items.length === 0) return null
   return (
     <>
       {items.map((item, index) => (
-        <Fragment key={item.key}>
+        <span key={item.key} className='inline-flex items-center gap-2'>
           {(props.leadingSeparator || index > 0) && (
             <span aria-hidden='true' className='text-muted-foreground/30'>
               ·
@@ -112,242 +94,116 @@ function LegalLinks(props: { leadingSeparator?: boolean }) {
           )}
           <Link
             to={item.href}
-            className='hover:text-foreground transition-colors duration-200'
+            className='text-muted-foreground hover:text-foreground transition-colors'
           >
             {item.label}
           </Link>
-        </Fragment>
+        </span>
       ))}
     </>
   )
 }
 
-// inline=true returns just the inner span for composition in a parent flex
-// row. inline=false wraps in a centered/right-aligned div (default).
-function ProjectAttribution(props: {
-  currentYear: number
-  name: string
-  inline?: boolean
-}) {
-  const { t } = useTranslation()
-  const content = (
-    <span className='text-muted-foreground/45'>
-      &copy; {props.currentYear}{' '}
-      <a
-        href='https://github.com/QuantumNous/new-api'
-        target='_blank'
-        rel='noopener noreferrer'
-        className='text-foreground/70 hover:text-foreground font-medium transition-colors'
-      >
-        {props.name}
-      </a>
-      . {t(NEW_API_FOOTER_ATTRIBUTION_KEY)}
-    </span>
-  )
-  if (props.inline) {
-    return content
-  }
-  return (
-    <div className='text-muted-foreground/45 text-center text-xs sm:text-right'>
-      {content}
-    </div>
-  )
-}
-
 export function Footer(props: FooterProps) {
   const { t } = useTranslation()
-  const {
-    systemName,
-    logo: systemLogo,
-    footerHtml,
-    demoSiteEnabled,
-  } = useSystemConfig()
+  const { systemName, logo: systemLogo, footerHtml } = useSystemConfig()
 
   const displayLogo = systemLogo || props.logo || '/logo.png'
   const displayName = systemName || props.name || DEFAULT_SYSTEM_NAME
-  const isDemoSiteMode = Boolean(demoSiteEnabled)
   const currentYear = new Date().getFullYear()
 
-  const fallbackColumns = useMemo<FooterColumnProps[]>(
-    () => [
+  const columns = useMemo<FooterColumnProps[]>(() => {
+    if (props.columns) return props.columns
+    return [
       {
-        title: t('footer.columns.about.title'),
+        title: t('Product'),
         links: [
-          {
-            text: t('footer.columns.about.links.aboutProject'),
-            href: 'https://docs.newapi.pro/wiki/project-introduction/',
-          },
-          {
-            text: t('footer.columns.about.links.contact'),
-            href: 'https://docs.newapi.pro/support/community-interaction/',
-          },
-          {
-            text: t('footer.columns.about.links.features'),
-            href: 'https://docs.newapi.pro/wiki/features-introduction/',
-          },
+          { text: t('Explore models'), href: '/pricing' },
+          { text: t('Sign in'), href: '/sign-in' },
+          { text: t('Sign up'), href: '/sign-up' },
+          { text: t('About'), href: '/about' },
         ],
       },
       {
-        title: t('footer.columns.docs.title'),
+        title: t('Workspace'),
         links: [
-          {
-            text: t('footer.columns.docs.links.quickStart'),
-            href: 'https://docs.newapi.pro/getting-started/',
-          },
-          {
-            text: t('footer.columns.docs.links.installation'),
-            href: 'https://docs.newapi.pro/installation/',
-          },
-          {
-            text: t('footer.columns.docs.links.apiDocs'),
-            href: 'https://docs.newapi.pro/api/',
-          },
+          { text: t('Open dashboard'), href: '/dashboard' },
+          { text: t('API Keys'), href: '/keys' },
+          { text: t('Usage Logs'), href: '/usage-logs/common' },
         ],
       },
       {
-        title: t('footer.columns.related.title'),
+        title: t('Account'),
         links: [
-          {
-            text: t('footer.columns.related.links.oneApi'),
-            href: 'https://github.com/songquanpeng/one-api',
-          },
-          {
-            text: t('footer.columns.related.links.midjourney'),
-            href: 'https://github.com/novicezk/midjourney-proxy',
-          },
-          {
-            text: t('footer.columns.related.links.newApiKeyTool'),
-            href: 'https://github.com/Calcium-Ion/new-api-key-tool',
-          },
+          { text: t('Profile'), href: '/profile' },
+          { text: t('Wallet'), href: '/wallet' },
+          { text: t('Security & Access'), href: '/security' },
         ],
       },
-    ],
-    [t]
+    ]
+  }, [props.columns, t])
+
+  const brandBlock = (
+    <div className='max-w-xs'>
+      <Link to='/' className='inline-flex items-center gap-2.5'>
+        <img
+          src={displayLogo}
+          alt={displayName}
+          className='size-8 rounded-xl object-cover shadow-sm'
+        />
+        <span className='text-[15px] font-bold tracking-tight'>{displayName}</span>
+      </Link>
+      <p className='text-muted-foreground mt-3 text-sm leading-relaxed'>
+        {t('The unified AI model relay fabric.')}
+      </p>
+    </div>
   )
 
-  const displayColumns = props.columns ?? fallbackColumns
+  const bottomRow = (extra?: ReactNode) => (
+    <div className='border-border/60 mt-10 flex flex-col items-center justify-between gap-3 border-t pt-6 text-xs sm:flex-row'>
+      <div className='text-muted-foreground flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:justify-start'>
+        <span>
+          &copy; {currentYear} {displayName}
+        </span>
+        {props.copyright && <span>{props.copyright}</span>}
+        <LegalLinks leadingSeparator />
+      </div>
+      {extra ?? (
+        <span className='text-muted-foreground font-mono text-[11px] tracking-wide'>
+          {t('Unified · Governed · Observable')}
+        </span>
+      )}
+    </div>
+  )
 
   if (footerHtml) {
     return (
-      <footer
-        className={cn(
-          'border-border/40 relative z-10 border-t',
-          props.className
-        )}
-      >
-        <div className='mx-auto w-full max-w-6xl px-6 py-5'>
-          <div className='bg-muted/20 border-border flex flex-col items-center justify-between gap-4 rounded-lg border px-4 py-4 sm:flex-row sm:px-5'>
-            <div
-              className='custom-footer text-muted-foreground min-w-0 text-center text-sm sm:text-left'
-              dangerouslySetInnerHTML={{ __html: footerHtml }}
-            />
-            <div className='border-border/60 text-muted-foreground/45 flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t pt-4 text-xs sm:w-auto sm:justify-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5'>
-              <LegalLinks />
-              <ProjectAttribution currentYear={currentYear} name={displayName} inline />
-            </div>
-          </div>
-        </div>
-      </footer>
-    )
-  }
-
-  // 私有部署（非演示站点）不展示上游文档站的三列链接，页脚原本会只剩品牌 +
-  // 两行几乎重复的版权，中间留一大块空白。这里收成一行紧凑页脚：
-  // 左品牌、右法务链接 + 项目署名。
-  if (!isDemoSiteMode) {
-    return (
-      <footer
-        className={cn(
-          'border-border/40 relative z-10 border-t',
-          props.className
-        )}
-      >
-        <div className='mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-center sm:flex-row sm:gap-8 sm:text-left'>
-          <div className='flex min-w-0 items-center gap-2.5'>
-            <Link to='/' className='group flex shrink-0 items-center gap-2.5'>
-              <img
-                src={displayLogo}
-                alt={displayName}
-                className='size-7 rounded-lg object-contain'
-              />
-              <span className='text-sm font-semibold tracking-tight'>
-                {displayName}
-              </span>
-            </Link>
-            <span
-              aria-hidden='true'
-              className='bg-border/60 hidden h-3.5 w-px shrink-0 sm:block'
-            />
-            <p className='text-muted-foreground/60 hidden truncate text-xs sm:block'>
-              {t('Powerful API Management Platform')}
-            </p>
-          </div>
-
-          <div className='flex flex-col items-center gap-1 sm:items-end'>
-            <div className='text-muted-foreground/45 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs sm:justify-end'>
-              {props.copyright && <span>{props.copyright}</span>}
-              <LegalLinks leadingSeparator={Boolean(props.copyright)} />
-            </div>
-            <ProjectAttribution currentYear={currentYear} name={displayName} />
-          </div>
+      <footer className={cn('border-border/60 relative z-10 border-t', props.className)}>
+        <div className='mx-auto w-full max-w-6xl px-6 py-8'>
+          <div className='custom-footer text-muted-foreground text-sm' dangerouslySetInnerHTML={{ __html: footerHtml }} />
+          {bottomRow()}
         </div>
       </footer>
     )
   }
 
   return (
-    <footer
-      className={cn('border-border/40 relative z-10 border-t', props.className)}
-    >
+    <footer className={cn('border-border/60 bg-muted/20 relative z-10 border-t', props.className)}>
       <div className='mx-auto max-w-6xl px-6 py-12 md:py-16'>
         <div className='flex flex-col justify-between gap-10 md:flex-row md:gap-16'>
-          {/* Brand column */}
-          <div className='shrink-0'>
-            <Link to='/' className='group flex items-center gap-2.5'>
-              <img
-                src={displayLogo}
-                alt={displayName}
-                className='size-7 rounded-lg object-contain'
-              />
-              <span className='text-sm font-semibold tracking-tight'>
-                {displayName}
-              </span>
-            </Link>
-            <p className='text-muted-foreground/60 mt-3 max-w-[200px] text-xs leading-relaxed'>
-              {t('Powerful API Management Platform')}
-            </p>
+          {brandBlock}
+          <div className='grid grid-cols-2 gap-8 sm:grid-cols-3 md:gap-14'>
+            {columns.map((column) => (
+              <div key={column.title}>
+                <p className='text-foreground/80 mb-3 text-xs font-semibold tracking-[0.14em] uppercase'>
+                  {t(column.title)}
+                </p>
+                <FooterLinkList links={column.links} />
+              </div>
+            ))}
           </div>
-
-          {/* Links columns */}
-          {isDemoSiteMode && (
-            <div className='grid grid-cols-3 gap-8 md:gap-16'>
-              {displayColumns.map((column, index) => (
-                <div key={index}>
-                  <p className='text-muted-foreground/50 mb-3 text-xs font-medium tracking-wider uppercase'>
-                    {t(column.title)}
-                  </p>
-                  <ul className='space-y-2.5'>
-                    {column.links.map((link, linkIndex) => (
-                      <li key={linkIndex}>
-                        <FooterLinkItem link={link} />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
-
-        {/* 站点自填的版权（若有）与法务链接在左，项目署名在右。
-            右侧署名本身已含「© 年份 站点名 版权所有」，左侧不再重复一遍。 */}
-        <div className='border-border/30 mt-12 flex flex-col items-center justify-between gap-x-3 gap-y-2 border-t pt-6 sm:flex-row'>
-          <div className='text-muted-foreground/45 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs sm:justify-start'>
-            {props.copyright && <span>{props.copyright}</span>}
-            <LegalLinks leadingSeparator={Boolean(props.copyright)} />
-          </div>
-          <ProjectAttribution currentYear={currentYear} name={displayName} />
-        </div>
+        {bottomRow()}
       </div>
     </footer>
   )

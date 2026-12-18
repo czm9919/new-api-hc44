@@ -1,7 +1,7 @@
 {
-  "name": "HC Gateway",
-  "short_name": "HC Gateway",
-  "description": "Unified AI API gateway and admin dashboard.",
+  "name": "AetherGate",
+  "short_name": "AetherGate",
+  "description": "AetherGate — unified AI model relay gateway and control plane.",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",

@@ -68,7 +68,7 @@ func main() {
 		return
 	}
 
-	common.SysLog(common.LogText("Gateway %s started", common.Version))
+	common.SysLog(common.LogText("AetherGate %s started", common.Version))
 	if os.Getenv("GIN_MODE") != "debug" {
 		gin.SetMode(gin.ReleaseMode)
 	}

@@ -23,7 +23,7 @@ var (
 )
 
 func printHelp() {
-	fmt.Println("HC Gateway " + Version + " - LLM gateway and AI asset management system.")
+	fmt.Println("AetherGate " + Version + " - unified AI relay gateway.")
 	fmt.Println("Original Project: OneAPI by JustSong - https://github.com/songquanpeng/one-api")
 	fmt.Println("Maintainer: QuantumNous - https://github.com/QuantumNous/new-api")
 	fmt.Println("Usage: gateway [--port <port>] [--log-dir <log directory>] [--version] [--help]")
