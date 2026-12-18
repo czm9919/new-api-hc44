@@ -44,39 +44,39 @@ export function HowItWorks(_props: HowItWorksProps) {
   ]
 
   return (
-    <section className='border-border/60 bg-muted/20 relative z-10 border-y px-4 py-20 sm:px-6 md:py-24'>
-      <div className='mx-auto max-w-6xl'>
-        <div className='flex flex-col justify-between gap-4 md:flex-row md:items-end'>
+    <section className='bg-foreground text-background'>
+      <div className='mx-auto max-w-6xl px-5 py-16 sm:px-8 md:py-24'>
+        <div className='flex flex-col justify-between gap-6 md:flex-row md:items-end'>
           <div>
-            <span className='text-primary font-mono text-[11px] font-semibold tracking-[0.22em] uppercase'>
-              {t('How it works')}
-            </span>
-            <h2 className='mt-3 max-w-xl text-3xl font-bold tracking-[-0.03em] md:text-4xl'>
+            <p className='text-background/55 ag-label'>{t('Procedure')}</p>
+            <h2 className='font-display mt-4 max-w-2xl text-3xl leading-[1.06] font-medium tracking-[-0.015em] md:text-[2.75rem]'>
               {t('From zero to routed traffic in minutes.')}
             </h2>
           </div>
-          <p className='text-muted-foreground max-w-sm text-sm leading-relaxed'>
-            {t('No SDK rewrite, no migration project. Point your client at one endpoint and go.')}
+          <p className='text-background/65 max-w-sm text-sm leading-relaxed'>
+            {t(
+              'No SDK rewrite, no migration project. Point your client at one endpoint and go.'
+            )}
           </p>
         </div>
 
-        <div className='mt-12 grid gap-4 md:grid-cols-3'>
-          {steps.map((step) => (
+        <div className='border-background/25 mt-12 grid border-t md:grid-cols-3'>
+          {steps.map((step, index) => (
             <div
               key={step.no}
-              className='border-border/70 bg-card relative overflow-hidden rounded-2xl border p-6 shadow-sm'
+              className={`border-background/20 border-b py-7 md:border-b-0 md:px-7 ${
+                index === 0 ? 'md:pl-0' : 'md:border-l'
+              } ${index === 2 ? 'md:pr-0' : ''}`}
             >
-              <span className='from-primary/80 to-fuchsia-500/60 absolute -top-3 right-4 bg-gradient-to-br bg-clip-text text-6xl font-black tracking-tighter text-transparent opacity-25 select-none'>
+              <span className='font-display text-background/40 block text-5xl leading-none font-medium'>
                 {step.no}
               </span>
-              <div className='text-primary font-mono text-xs font-semibold tracking-[0.2em]'>
-                STEP {step.no}
-              </div>
-              <h3 className='mt-4 text-lg font-semibold'>{step.title}</h3>
-              <p className='text-muted-foreground mt-2 text-sm leading-relaxed'>
+              <h3 className='mt-6 text-lg font-semibold tracking-tight'>
+                {step.title}
+              </h3>
+              <p className='text-background/65 mt-2 max-w-xs text-sm leading-relaxed'>
                 {step.desc}
               </p>
-              <div className='from-primary/60 via-fuchsia-400/50 to-cyan-400/40 mt-6 h-1 w-12 rounded-full bg-gradient-to-r' />
             </div>
           ))}
         </div>

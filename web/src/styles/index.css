@@ -695,3 +695,69 @@ For commercial licensing, please contact support@quantumnous.com
     display: none;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * AetherGate — "Print & Signal" editorial layer
+ * Paper, ink, one vermilion signal. Hairlines over shadows, rules over cards.
+ * ──────────────────────────────────────────────────────────────────────── */
+::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+pre,
+code,
+kbd,
+samp {
+  font-family: var(--font-code-stack);
+}
+
+@utility ag-label {
+  font-family: var(--font-code-stack);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+@utility ag-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--foreground) 7%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--foreground) 7%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 4.5rem 4.5rem;
+}
+
+@utility ag-grain {
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--foreground) 10%, transparent) 0.5px,
+    transparent 0.5px
+  );
+  background-size: 6px 6px;
+}
+
+/* Console chrome: index-like sidebar labels and a signal edge on the active row. */
+[data-slot='sidebar-group-label'] {
+  font-family: var(--font-code-stack);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+[data-slot='sidebar-menu-button'][data-active],
+[data-slot='sidebar-menu-sub-button'][data-active] {
+  box-shadow: inset 3px 0 0 0 var(--primary);
+}
+[data-slot='sidebar-inner'] {
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(100% - 1px),
+    color-mix(in oklch, var(--foreground) 8%, transparent) 0
+  );
+}

@@ -20,6 +20,10 @@ import { type SVGProps } from 'react'
 
 import { cn } from '@/lib/utils'
 
+/**
+ * AetherGate mark: a vermilion tile, two ink brackets forming a gate, and a
+ * single paper arrow passing through. Flat by design — no gradients, no glow.
+ */
 export function Logo({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
@@ -33,38 +37,17 @@ export function Logo({ className, ...props }: SVGProps<SVGSVGElement>) {
       {...props}
     >
       <title>AetherGate</title>
-      <defs>
-        <linearGradient id='ag-bg' x1='0' y1='0' x2='1' y2='1'>
-          <stop offset='0' stopColor='#120f2e' />
-          <stop offset='0.55' stopColor='#2b1a6b' />
-          <stop offset='1' stopColor='#4a2ab8' />
-        </linearGradient>
-        <linearGradient id='ag-mark' x1='0.5' y1='0' x2='0.5' y2='1'>
-          <stop offset='0' stopColor='#7df0ff' />
-          <stop offset='1' stopColor='#ffffff' />
-        </linearGradient>
-        <radialGradient id='ag-glow' cx='0.78' cy='0.22' r='0.65'>
-          <stop offset='0' stopColor='#2f96ff' stopOpacity='0.55' />
-          <stop offset='1' stopColor='#2f96ff' stopOpacity='0' />
-        </radialGradient>
-      </defs>
-      <rect width='64' height='64' rx='17' fill='url(#ag-bg)' />
-      <rect width='64' height='64' rx='17' fill='url(#ag-glow)' />
+      <rect width='64' height='64' rx='6' fill='#d63a1c' />
       <path
-        d='M20.4 43.4 32 20.6l11.6 22.8'
-        stroke='url(#ag-mark)'
-        strokeWidth='6'
-        strokeLinecap='round'
-        strokeLinejoin='round'
+        d='M15.7 14.7h13.1v6.1h-7.4v22.4h7.4v6.1H15.7z'
+        fill='#14130f'
       />
       <path
-        d='M25.6 36.4h12.8'
-        stroke='url(#ag-mark)'
-        strokeWidth='6'
-        strokeLinecap='round'
+        d='M48.3 14.7H35.2v6.1h7.4v22.4h-7.4v6.1h13.1z'
+        fill='#14130f'
       />
-      <circle cx='47' cy='21' r='4.4' fill='#7df0ff' />
-      <circle cx='47' cy='21' r='1.8' fill='#ffffff' />
+      <rect x='28.8' y='29.8' width='6' height='4.4' fill='#f3efe6' />
+      <path d='M33.3 24.6 39.4 32l-6.1 7.4z' fill='#f3efe6' />
     </svg>
   )
 }

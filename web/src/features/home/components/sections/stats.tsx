@@ -26,28 +26,47 @@ export function Stats(_props: StatsProps) {
   const { t } = useTranslation()
 
   const stats = [
-    { value: '1', label: t('Unified endpoint'), sub: '/v1' },
-    { value: '3+', label: t('Protocol families'), sub: 'OpenAI · Anthropic · Gemini' },
-    { value: '6+', label: t('Routing policies'), sub: t('Weighted · priority · failover') },
-    { value: '100%', label: t('Metered requests'), sub: t('Logs, tokens & cost') },
+    { value: '1', label: t('Unified endpoint'), sub: '/v1/chat/completions' },
+    {
+      value: '3',
+      label: t('Protocol families'),
+      sub: 'OpenAI · Anthropic · Gemini',
+    },
+    {
+      value: '6',
+      label: t('Routing policies'),
+      sub: t('Weighted · priority · failover'),
+    },
+    {
+      value: '100%',
+      label: t('Metered requests'),
+      sub: t('Logs, tokens & cost'),
+    },
   ]
 
   return (
-    <section className='relative z-10 px-4 sm:px-6'>
-      <div className='mx-auto max-w-6xl'>
-        <div className='border-border/70 bg-card grid grid-cols-2 gap-px overflow-hidden rounded-2xl border shadow-sm md:grid-cols-4'>
-          {stats.map((s) => (
-            <div key={s.label} className='bg-card px-5 py-6 text-center sm:px-6'>
-              <div className='from-primary via-fuchsia-500 to-cyan-500 bg-gradient-to-r bg-clip-text text-3xl font-bold tracking-tight text-transparent'>
+    <section className='border-border bg-card/50 border-b'>
+      <div className='mx-auto max-w-6xl px-5 sm:px-8'>
+        <dl className='grid grid-cols-2 lg:grid-cols-4'>
+          {stats.map((s, index) => (
+            <div
+              key={s.label}
+              className={`border-foreground/15 py-8 lg:py-10 ${
+                index % 2 === 1 ? 'border-l pl-5 sm:pl-6' : ''
+              } ${index >= 2 ? 'border-t lg:border-t-0' : ''} ${
+                index === 2 ? 'lg:border-l lg:pl-6' : ''
+              } ${index === 3 ? 'lg:border-l lg:pl-6' : ''}`}
+            >
+              <dd className='font-display text-4xl leading-none font-medium tracking-[-0.02em] md:text-5xl'>
                 {s.value}
-              </div>
-              <div className='mt-1 text-sm font-semibold'>{s.label}</div>
-              <div className='text-muted-foreground mt-1 font-mono text-[10px] tracking-wide uppercase'>
+              </dd>
+              <dt className='mt-4 text-sm font-semibold'>{s.label}</dt>
+              <dd className='text-muted-foreground mt-1 font-code text-[10.5px]'>
                 {s.sub}
-              </div>
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
   )

@@ -16,102 +16,83 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Activity, Layers, Puzzle, Route, ShieldCheck, Wallet, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 interface FeaturesProps {
   className?: string
 }
 
-type Feature = {
-  icon: LucideIcon
-  title: string
-  desc: string
-  wide?: boolean
-  tint: string
-}
-
 export function Features(_props: FeaturesProps) {
   const { t } = useTranslation()
 
-  const items: Feature[] = [
+  const items = [
     {
-      icon: Layers,
       title: t('Unified API surface'),
-      desc: t('Keep OpenAI, Anthropic and Gemini client code as-is. Point the base URL at AetherGate and ship.'),
-      wide: true,
-      tint: 'from-primary/25 via-fuchsia-500/15 to-transparent',
+      desc: t(
+        'Keep OpenAI, Anthropic and Gemini client code as-is. Point the base URL at AetherGate and ship.'
+      ),
     },
     {
-      icon: Route,
       title: t('Smart routing'),
-      desc: t('Weighted, priority and failover policies across upstream pools.'),
-      tint: 'from-cyan-400/25 via-sky-500/10 to-transparent',
+      desc: t(
+        'Weighted, priority and failover policies across upstream pools.'
+      ),
     },
     {
-      icon: ShieldCheck,
       title: t('Access control'),
-      desc: t('Scoped keys, quota policies and risk checks guard every credential.'),
-      tint: 'from-emerald-400/25 via-teal-500/10 to-transparent',
+      desc: t(
+        'Scoped keys, quota policies and risk checks guard every credential.'
+      ),
     },
     {
-      icon: Activity,
       title: t('Observability'),
-      desc: t('Request logs, latency metrics and cost insights in one console.'),
-      tint: 'from-amber-400/25 via-orange-500/10 to-transparent',
+      desc: t(
+        'Request logs, latency metrics and cost insights in one console.'
+      ),
     },
     {
-      icon: Wallet,
       title: t('Billing & plans'),
-      desc: t('Wallet, redemption codes and subscription plans built in.'),
-      tint: 'from-rose-400/25 via-pink-500/10 to-transparent',
+      desc: t('Wallet, top-up codes and subscription plans built in.'),
     },
     {
-      icon: Puzzle,
       title: t('Pluggable tasks'),
-      desc: t('Extend the gateway with task plugins for media and specialized workloads.'),
-      wide: true,
-      tint: 'from-violet-400/25 via-indigo-500/10 to-transparent',
+      desc: t(
+        'Extend the gateway with task plugins for media and specialized workloads.'
+      ),
     },
   ]
 
   return (
-    <section className='relative z-10 px-4 py-20 sm:px-6 md:py-28'>
-      <div className='mx-auto max-w-6xl'>
-        <div className='mx-auto max-w-2xl text-center'>
-          <span className='text-primary font-mono text-[11px] font-semibold tracking-[0.22em] uppercase'>
-            {t('Capabilities')}
-          </span>
-          <h2 className='mt-3 text-3xl font-bold tracking-[-0.03em] text-balance md:text-[2.6rem] md:leading-[1.1]'>
+    <section className='border-border border-b px-5 py-16 sm:px-8 md:py-24'>
+      <div className='mx-auto grid max-w-6xl gap-10 md:grid-cols-12 md:gap-8'>
+        <div className='md:col-span-4'>
+          <p className='ag-label text-primary'>{t('Capabilities')}</p>
+          <h2 className='font-display mt-4 max-w-[22rem] text-[1.75rem] leading-[1.14] font-medium tracking-[-0.015em] md:text-[1.95rem]'>
             {t('Everything a serious gateway needs')}
           </h2>
-          <p className='text-muted-foreground mt-4 text-base'>
+          <p className='text-muted-foreground mt-5 max-w-xs text-sm leading-relaxed'>
             {t('One control plane for traffic, keys, spend and reliability.')}
           </p>
         </div>
 
-        <div className='mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-          {items.map((item) => {
-            const Icon = item.icon
-            return (
-              <div
-                key={item.title}
-                className={`group border-border/70 bg-card relative overflow-hidden rounded-2xl border p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg ${item.wide ? 'sm:col-span-2 lg:col-span-2' : ''}`}
-              >
-                <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${item.tint} opacity-0 transition-opacity duration-300 group-hover:opacity-100`} />
-                <div className='relative'>
-                  <div className='border-border/70 bg-background inline-flex size-11 items-center justify-center rounded-xl border shadow-sm'>
-                    <Icon className='text-primary size-5' />
-                  </div>
-                  <h3 className='mt-5 text-lg font-semibold tracking-tight'>{item.title}</h3>
-                  <p className='text-muted-foreground mt-2 max-w-xl text-sm leading-relaxed'>
-                    {item.desc}
-                  </p>
-                </div>
-              </div>
-            )
-          })}
-        </div>
+        <ol className='border-foreground/80 border-t md:col-span-8'>
+          {items.map((item, index) => (
+            <li
+              key={item.title}
+              className='border-foreground/15 hover:bg-accent/40 grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-1 border-b py-5 transition-colors sm:grid-cols-[3.5rem_13rem_1fr] sm:items-baseline sm:gap-x-6'
+            >
+              <span className='text-primary font-code text-[11px] tabular-nums'>
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h3 className='text-[15px] font-semibold tracking-tight'>
+                {item.title}
+              </h3>
+              <p className='text-muted-foreground col-start-2 text-sm leading-relaxed sm:col-start-3'>
+                {item.desc}
+              </p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )

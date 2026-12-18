@@ -1,13 +1,13 @@
 {
   "name": "AetherGate",
   "short_name": "AetherGate",
-  "description": "AetherGate — unified AI model relay gateway and control plane.",
+  "description": "Every model behind one OpenAI-compatible gate: routing, keys, quotas and metering in one place.",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b0b0f",
-  "theme_color": "#0b0b0f",
+  "background_color": "#f1ede4",
+  "theme_color": "#f1ede4",
   "icons": [
     {
       "src": "/icon-192.png",

@@ -8527,6 +8527,23 @@
     "Open dashboard": "进入控制台",
     "Auth · quota · rate limit · policy": "鉴权 · 额度 · 限流 · 策略",
     "Weighted pools · failover · cost-aware": "加权池 · 故障转移 · 成本感知",
-    "Routing policies": "调度策略"
+    "Routing policies": "调度策略",
+    "AetherGate puts every model provider behind a single OpenAI-compatible endpoint. Routing, keys, quotas and metering stay in one place — your client code stays untouched.": "AetherGate 把各家模型收进同一个 OpenAI 兼容端点。路由、密钥、额度与计量都在一处管好，客户端代码一行不改。",
+    "Console access": "控制台入口",
+    "Every model,": "所有模型，",
+    "Every model.": "每一种模型。",
+    "Fig. 1 — three upstreams, one key, automatic failover.": "图 1 — 三个上游、一把密钥、自动故障转移。",
+    "Live": "实时",
+    "Model relay": "模型中继",
+    "One gate for every model.": "所有模型，一个出口。",
+    "One gate.": "一个出口。",
+    "Open console": "进入控制台",
+    "Procedure": "流程",
+    "Route sheet": "路由单",
+    "Route, govern and meter every model request from a single calm console.": "在一个克制的控制台里，路由、治理并计量每一次模型请求。",
+    "Secure console access": "安全控制台入口",
+    "Self-hosted relay": "自托管中继",
+    "Wallet, top-up codes and subscription plans built in.": "钱包、充值码与订阅套餐内置。",
+    "one gate.": "一个出口。"
   }
 }

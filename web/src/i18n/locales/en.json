@@ -8411,6 +8411,23 @@
     "Open dashboard": "Open dashboard",
     "Auth · quota · rate limit · policy": "Auth · quota · rate limit · policy",
     "Weighted pools · failover · cost-aware": "Weighted pools · failover · cost-aware",
-    "Routing policies": "Routing policies"
+    "Routing policies": "Routing policies",
+    "AetherGate puts every model provider behind a single OpenAI-compatible endpoint. Routing, keys, quotas and metering stay in one place — your client code stays untouched.": "AetherGate puts every model provider behind a single OpenAI-compatible endpoint. Routing, keys, quotas and metering stay in one place — your client code stays untouched.",
+    "Console access": "Console access",
+    "Every model,": "Every model,",
+    "Every model.": "Every model.",
+    "Fig. 1 — three upstreams, one key, automatic failover.": "Fig. 1 — three upstreams, one key, automatic failover.",
+    "Live": "Live",
+    "Model relay": "Model relay",
+    "One gate for every model.": "One gate for every model.",
+    "One gate.": "One gate.",
+    "Open console": "Open console",
+    "Procedure": "Procedure",
+    "Route sheet": "Route sheet",
+    "Route, govern and meter every model request from a single calm console.": "Route, govern and meter every model request from a single calm console.",
+    "Secure console access": "Secure console access",
+    "Self-hosted relay": "Self-hosted relay",
+    "Wallet, top-up codes and subscription plans built in.": "Wallet, top-up codes and subscription plans built in.",
+    "one gate.": "one gate."
   }
 }

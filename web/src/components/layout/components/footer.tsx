@@ -46,7 +46,7 @@ interface FooterProps {
 function FooterLinkList(props: { links: FooterLink[] }) {
   const { t } = useTranslation()
   return (
-    <ul className='space-y-2.5'>
+    <ul className='space-y-2'>
       {props.links.map((link) => (
         <li key={`${link.text}:${link.href}`}>
           {link.href.startsWith('http') ? (
@@ -54,14 +54,14 @@ function FooterLinkList(props: { links: FooterLink[] }) {
               href={link.href}
               target='_blank'
               rel='noopener noreferrer'
-              className='text-muted-foreground hover:text-foreground text-sm transition-colors'
+              className='text-foreground/80 hover:text-primary text-sm transition-colors'
             >
               {t(link.text)}
             </a>
           ) : (
             <Link
               to={link.href}
-              className='text-muted-foreground hover:text-foreground text-sm transition-colors'
+              className='text-foreground/80 hover:text-primary text-sm transition-colors'
             >
               {t(link.text)}
             </Link>
@@ -149,19 +149,21 @@ export function Footer(props: FooterProps) {
         <img
           src={displayLogo}
           alt={displayName}
-          className='size-8 rounded-xl object-cover shadow-sm'
+          className='size-8 rounded-[3px] object-cover'
         />
-        <span className='text-[15px] font-bold tracking-tight'>{displayName}</span>
+        <span className='font-display text-[19px] font-semibold tracking-tight'>
+          {displayName}
+        </span>
       </Link>
-      <p className='text-muted-foreground mt-3 text-sm leading-relaxed'>
-        {t('The unified AI model relay fabric.')}
+      <p className='text-muted-foreground mt-4 max-w-[15rem] text-sm leading-relaxed'>
+        {t('One gate for every model.')}
       </p>
     </div>
   )
 
   const bottomRow = (extra?: ReactNode) => (
-    <div className='border-border/60 mt-10 flex flex-col items-center justify-between gap-3 border-t pt-6 text-xs sm:flex-row'>
-      <div className='text-muted-foreground flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:justify-start'>
+    <div className='border-foreground/20 text-muted-foreground mt-12 flex flex-col items-center justify-between gap-3 border-t pt-5 font-code text-[11px] sm:flex-row'>
+      <div className='flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:justify-start'>
         <span>
           &copy; {currentYear} {displayName}
         </span>
@@ -169,7 +171,7 @@ export function Footer(props: FooterProps) {
         <LegalLinks leadingSeparator />
       </div>
       {extra ?? (
-        <span className='text-muted-foreground font-mono text-[11px] tracking-wide'>
+        <span className='ag-label text-muted-foreground'>
           {t('Unified · Governed · Observable')}
         </span>
       )}
@@ -178,9 +180,17 @@ export function Footer(props: FooterProps) {
 
   if (footerHtml) {
     return (
-      <footer className={cn('border-border/60 relative z-10 border-t', props.className)}>
-        <div className='mx-auto w-full max-w-6xl px-6 py-8'>
-          <div className='custom-footer text-muted-foreground text-sm' dangerouslySetInnerHTML={{ __html: footerHtml }} />
+      <footer
+        className={cn(
+          'border-foreground/80 bg-background relative z-10 border-t-2',
+          props.className
+        )}
+      >
+        <div className='mx-auto w-full max-w-6xl px-5 py-10 sm:px-8'>
+          <div
+            className='custom-footer text-muted-foreground text-sm'
+            dangerouslySetInnerHTML={{ __html: footerHtml }}
+          />
           {bottomRow()}
         </div>
       </footer>
@@ -188,14 +198,19 @@ export function Footer(props: FooterProps) {
   }
 
   return (
-    <footer className={cn('border-border/60 bg-muted/20 relative z-10 border-t', props.className)}>
-      <div className='mx-auto max-w-6xl px-6 py-12 md:py-16'>
+    <footer
+      className={cn(
+        'border-foreground/80 bg-background relative z-10 border-t-2',
+        props.className
+      )}
+    >
+      <div className='mx-auto max-w-6xl px-5 py-12 sm:px-8 md:py-16'>
         <div className='flex flex-col justify-between gap-10 md:flex-row md:gap-16'>
           {brandBlock}
           <div className='grid grid-cols-2 gap-8 sm:grid-cols-3 md:gap-14'>
             {columns.map((column) => (
               <div key={column.title}>
-                <p className='text-foreground/80 mb-3 text-xs font-semibold tracking-[0.14em] uppercase'>
+                <p className='ag-label text-muted-foreground mb-4'>
                   {t(column.title)}
                 </p>
                 <FooterLinkList links={column.links} />

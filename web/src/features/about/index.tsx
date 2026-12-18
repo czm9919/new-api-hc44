@@ -17,7 +17,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { Activity, Layers, ShieldCheck, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Logo } from '@/assets/logo'
@@ -39,78 +38,69 @@ function EmptyAboutState() {
 
   const pillars = [
     {
-      icon: Layers,
       title: t('Routing fabric'),
       desc: t('One endpoint, pooled upstreams and policy-aware dispatch.'),
     },
     {
-      icon: ShieldCheck,
       title: t('Control plane'),
       desc: t('Keys, quotas, billing and audit in one console.'),
     },
     {
-      icon: Activity,
       title: t('Observability'),
       desc: t('Every request metered, logged and traceable end to end.'),
     },
   ]
 
   return (
-    <div className='relative overflow-hidden'>
-      <div
-        aria-hidden
-        className='pointer-events-none absolute inset-0 -z-10'
-      >
-        <div className='bg-primary/15 absolute -top-40 left-1/2 h-[30rem] w-[52rem] -translate-x-1/2 rounded-full blur-3xl' />
-        <div className='absolute top-24 -right-24 h-[22rem] w-[22rem] rounded-full bg-cyan-400/15 blur-3xl' />
-      </div>
+    <div className='border-foreground/80 -mt-6 border-b'>
+      <div className='mx-auto max-w-4xl'>
+        <div className='px-1 py-12 md:py-16'>
+          <p className='ag-label text-primary'>{t('About')} / Colophon</p>
 
-      <div className='mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 md:py-24'>
-        <div className='border-border/70 bg-background/80 mx-auto inline-flex size-16 items-center justify-center rounded-2xl border shadow-lg backdrop-blur'>
-          <Logo className='size-10' />
-        </div>
-        <div className='text-primary mt-5 font-mono text-[11px] font-semibold tracking-[0.24em] uppercase'>
-          {t('About')}
-        </div>
-        <h1 className='mt-3 text-3xl font-bold tracking-[-0.03em] md:text-5xl'>
-          {DEFAULT_SYSTEM_NAME}
-        </h1>
-        <p className='text-muted-foreground mx-auto mt-4 max-w-2xl text-base leading-relaxed md:text-lg'>
-          {t('The unified relay layer for modern AI applications.')}
-        </p>
-        <p className='text-muted-foreground/80 mx-auto mt-3 max-w-2xl text-sm leading-relaxed'>
-          {t(
-            'AetherGate routes, governs and meters model traffic across your upstream providers behind a single compatible endpoint.'
-          )}
-        </p>
-        {version && (
-          <div className='mt-5 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] text-muted-foreground'>
-            <Sparkles className='text-primary size-3' />
-            {version}
+          <div className='mt-7 flex items-center gap-4'>
+            <Logo className='size-11 shrink-0' />
+            <h1 className='font-display text-[2.75rem] leading-none font-medium tracking-[-0.02em] md:text-5xl'>
+              {DEFAULT_SYSTEM_NAME}
+            </h1>
           </div>
-        )}
 
-        <div className='mt-14 grid gap-4 text-left sm:grid-cols-3'>
-          {pillars.map((p) => {
-            const Icon = p.icon
-            return (
-              <div
-                key={p.title}
-                className='border-border/70 bg-card rounded-2xl border p-5 shadow-sm'
-              >
-                <div className='bg-primary/10 text-primary inline-flex size-9 items-center justify-center rounded-xl'>
-                  <Icon className='size-4.5' />
-                </div>
-                <h2 className='mt-4 text-sm font-semibold'>{p.title}</h2>
-                <p className='text-muted-foreground mt-1.5 text-xs leading-relaxed'>
-                  {p.desc}
-                </p>
-              </div>
-            )
-          })}
+          <p className='font-display mt-9 max-w-2xl text-2xl leading-[1.22] text-balance md:text-[1.9rem]'>
+            {t('The unified relay layer for modern AI applications.')}
+          </p>
+          <p className='text-muted-foreground mt-6 max-w-2xl text-sm leading-relaxed md:text-[15px]'>
+            {t(
+              'AetherGate routes, governs and meters model traffic across your upstream providers behind a single compatible endpoint.'
+            )}
+          </p>
+          {version && (
+            <p className='border-foreground/30 text-muted-foreground mt-7 inline-block border px-2.5 py-1 font-code text-[11px]'>
+              {version}
+            </p>
+          )}
         </div>
 
-        <div className='text-muted-foreground/70 mt-14 space-y-1.5 text-xs leading-relaxed'>
+        <div className='border-foreground/15 grid border-t sm:grid-cols-3'>
+          {pillars.map((p, index) => (
+            <div
+              key={p.title}
+              className={`border-foreground/15 py-7 sm:px-6 ${
+                index > 0 ? 'border-t sm:border-t-0 sm:border-l' : 'sm:pl-0'
+              } ${index === pillars.length - 1 ? 'sm:pr-0' : ''}`}
+            >
+              <span className='font-code text-[11px] text-primary'>
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h2 className='mt-4 text-base font-semibold tracking-tight'>
+                {p.title}
+              </h2>
+              <p className='text-muted-foreground mt-2 text-sm leading-relaxed'>
+                {p.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className='border-foreground/15 text-muted-foreground space-y-1.5 border-t py-6 font-code text-[10.5px] leading-relaxed'>
           <p>
             &copy; {currentYear} {DEFAULT_SYSTEM_NAME}
           </p>
