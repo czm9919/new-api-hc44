@@ -114,13 +114,13 @@ it('uses the returned authentication method for personal access records', async 
 })
 
 it.each([
-  ['token.create', '创建 API 令牌「1」（ID: 11）'],
-  ['token.update', '更新 API 令牌「1」（ID: 11）'],
-  ['token.status_update', '更新 API 令牌「1」（ID: 11）'],
-  ['token.delete', '删除 API 令牌「1」（ID: 11）'],
-  ['token.delete_batch', '批量删除 API 令牌'],
-  ['token.key_view', '查看 API 令牌「1」的密钥（ID: 11）'],
-  ['token.key_view_batch', '批量查看 API 令牌密钥'],
+  ['token.create', '创建 API 密钥「1」（ID: 11）'],
+  ['token.update', '更新 API 密钥「1」（ID: 11）'],
+  ['token.status_update', '更新 API 密钥「1」（ID: 11）'],
+  ['token.delete', '删除 API 密钥「1」（ID: 11）'],
+  ['token.delete_batch', '批量删除 API 密钥'],
+  ['token.key_view', '查看 API 密钥「1」的完整值（ID: 11）'],
+  ['token.key_view_batch', '批量查看 API 密钥'],
 ])('localizes the neutral event summary for %s', async (action, summary) => {
   const i18n = createInstance()
   await i18n.init({ lng: 'zh', resources: { zh } })
@@ -637,30 +637,30 @@ it.each([
     '/api/redemption/batch',
     { count: 15 },
     true,
-    '批量删除了 15 个兑换码',
+    '批量删除了 15 个充值码',
   ],
   [
     'redemption.delete_batch',
     '/api/redemption/batch',
     { count: 0 },
     true,
-    '批量删除了 0 个兑换码',
+    '批量删除了 0 个充值码',
   ],
   [
     'redemption.delete',
     '/api/redemption/batch',
     {},
     true,
-    '批量删除兑换码（数量未记录）',
+    '批量删除充值码（数量未记录）',
   ],
   [
     'redemption.delete_batch',
     '/api/redemption/batch',
     {},
     false,
-    '批量删除兑换码失败',
+    '批量删除充值码失败',
   ],
-  ['redemption.delete', '/api/redemption/:id', {}, true, '删除了一个兑换码'],
+  ['redemption.delete', '/api/redemption/:id', {}, true, '删除了一个充值码'],
 ])(
   'renders redemption audit %s at %s with recorded result %j',
   async (action, route, params, success, summary) => {

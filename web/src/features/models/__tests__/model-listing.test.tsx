@@ -323,7 +323,7 @@ it('keeps long model names and translated channel labels truncated inside their 
   })
   expect(screen.getByText('缺元数据')).toBeVisible()
   expect(screen.getByText('已隐藏')).toBeVisible()
-  expect(screen.getAllByText('渠道 0 · 分组 0')).toHaveLength(2)
+  expect(screen.getAllByText('线路 0 · 分组 0')).toHaveLength(2)
 })
 
 it('prefills and creates metadata only when the user explicitly saves it', async () => {

@@ -90,14 +90,14 @@ function KeyPoolCard(props: {
             }
           />
           <p className='text-muted-foreground text-xs'>
-            用户贡献密钥后，每个号池 Token 每天赠送的额度；每日 00:00
+            用户贡献密钥后，每个号池密钥每天赠送的额度；每日 00:00
             （北京时间）自动重置回该值。设为 0 则不赠送。
           </p>
         </div>
 
         <div className='space-y-1.5'>
           <Label className='text-sm font-medium'>
-            用户单次贡献可生成的 Token 数上限
+            用户单次贡献可生成的密钥数上限
           </Label>
           <Input
             type='number'
@@ -111,7 +111,7 @@ function KeyPoolCard(props: {
             }
           />
           <p className='text-muted-foreground text-xs'>
-            防止用户一次自助签发大量 Token。运营侧生成号池不受此限制。
+            防止用户一次自助签发大量密钥。运营侧生成号池不受此限制。
           </p>
         </div>
 
@@ -132,8 +132,8 @@ function KeyPoolCard(props: {
           <div className='space-y-0.5'>
             <Label className='text-sm font-medium'>自动绑定上游模型列表</Label>
             <p className='text-muted-foreground text-xs'>
-              开启时自动拉取上游 /v1/models 作为渠道可用模型；同时控制巡检前是否
-              自动刷新号池渠道的上游全量模型。关闭后模型列表需手填。
+              开启时自动拉取上游 /v1/models 作为线路可用模型；同时控制巡检前是否
+              自动刷新号池线路的上游全量模型。关闭后模型列表需手填。
             </p>
           </div>
           <Switch
@@ -157,13 +157,13 @@ function InspectionCard(props: {
           <ScanSearch className='h-4 w-4' /> 巡检设置
         </CardTitle>
         <CardDescription>
-          渠道健康巡检的增强模式。定时周期与并发在
+          线路健康巡检的增强模式。定时周期与并发在
           <Link
             to='/system-settings/request-policies/$section'
             params={{ section: 'health' }}
             className='mx-1 underline underline-offset-2'
           >
-            系统设置 → 请求策略 → 渠道健康
+            系统设置 → 请求策略 → 线路健康
           </Link>
           中配置。
         </CardDescription>
@@ -175,9 +175,9 @@ function InspectionCard(props: {
               单模型自动检查与自动下架
             </Label>
             <p className='text-muted-foreground text-xs'>
-              开启后巡检逐个模型探测（号池渠道会先拉取上游全量模型列表再逐个检测）：
-              上游明确告知「模型不存在/未授权」时自动下架该模型（不影响渠道和其他模型），
-              恢复后自动重新上架。需同时开启渠道健康页的「自动测试渠道」定时任务。
+              开启后巡检逐个模型探测（号池线路会先拉取上游全量模型列表再逐个检测）：
+              上游明确告知「模型不存在/未授权」时自动下架该模型（不影响线路和其他模型），
+              恢复后自动重新上架。需同时开启线路健康页的「自动测试线路」定时任务。
               注意：请求数等于模型数，NVIDIA 号池 85 个模型时每轮巡检约 85
               个请求。
             </p>

@@ -302,8 +302,8 @@ it.each([
     'Updated channel status (ID: 42)',
     'Batch updated channel status (1/2 changed)',
   ],
-  ['zh', zh, '更新渠道状态（ID: 42）', '批量更新渠道状态（1/2 个已变更）'],
-  ['zh-TW', zhTW, '更新渠道狀態（ID: 42）', '批次更新渠道狀態（1/2 個已變更）'],
+  ['zh', zh, '更新线路状态（ID: 42）', '批量更新线路状态（1/2 个已变更）'],
+  ['zh-TW', zhTW, '更新線路狀態（ID: 42）', '批次更新線路狀態（1/2 個已變更）'],
   [
     'fr',
     fr,

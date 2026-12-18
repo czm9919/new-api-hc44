@@ -152,8 +152,8 @@ export function AccelLineCard() {
           <Zap className='h-4 w-4' /> 加速专线
         </CardTitle>
           <CardDescription>
-          加速链接是套了 CDN 的门牌：同一个站、同一套渠道、同一计费，只有入口域名不同。
-          这里配置加速域名与滥用兜底，调度和渠道完全不受影响。
+          加速链接是套了 CDN 的门牌：同一个站、同一套线路、同一计费，只有入口域名不同。
+          这里配置加速域名与滥用兜底，调度和线路完全不受影响。
         </CardDescription>
       </CardHeader>
       <CardContent className='space-y-4'>
