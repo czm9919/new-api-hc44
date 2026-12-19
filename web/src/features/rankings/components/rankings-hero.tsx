@@ -41,7 +41,7 @@ export function RankingsHero(props: RankingsHeroProps) {
   const { t } = useTranslation()
 
   return (
-    <section className='relative overflow-hidden rounded-[24px] bg-[linear-gradient(115deg,#0b2f8f_0%,#0a59f7_52%,#2f8cff_100%)] text-white shadow-[0_18px_48px_-24px_rgba(10,89,247,0.6)]'>
+    <section className='relative overflow-hidden rounded-[24px] bg-[linear-gradient(115deg,#312e81_0%,#4f46e5_52%,#818cf8_100%)] text-white shadow-[0_18px_48px_-24px_rgba(79,70,229,0.6)]'>
       <div
         aria-hidden
         className='pointer-events-none absolute -top-20 right-16 size-64 rounded-full bg-white/10 blur-3xl'
@@ -82,7 +82,7 @@ export function RankingsHero(props: RankingsHeroProps) {
                 className={cn(
                   'focus-visible:ring-white/60 rounded-full px-4 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none',
                   isActive
-                    ? 'bg-white text-[#0a46c4] shadow-sm'
+                    ? 'bg-white text-[#4338ca] shadow-sm'
                     : 'text-white/80 hover:bg-white/10 hover:text-white'
                 )}
               >

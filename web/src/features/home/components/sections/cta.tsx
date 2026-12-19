@@ -34,7 +34,7 @@ export function CTA(props: CTAProps) {
 
   return (
     <section className='px-5 pb-20 sm:px-8 md:pb-24'>
-      <div className='bg-primary relative mx-auto max-w-6xl overflow-hidden rounded-[28px] px-7 py-12 text-white shadow-[0_20px_50px_rgba(10,89,247,0.25)] sm:px-12 md:py-16'>
+      <div className='bg-primary relative mx-auto max-w-6xl overflow-hidden rounded-[28px] px-7 py-12 text-white shadow-[0_20px_50px_rgba(79,70,229,0.25)] sm:px-12 md:py-16'>
         <div
           aria-hidden='true'
           className='pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-white/10'

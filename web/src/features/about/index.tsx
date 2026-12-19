@@ -76,7 +76,7 @@ function EmptyAboutState() {
   return (
     <div className='relative'>
       {/* Brand hero ---------------------------------------------------- */}
-      <div className='relative overflow-hidden bg-[linear-gradient(118deg,#0b2f8f_0%,#0a59f7_50%,#2f8cff_100%)] text-white'>
+      <div className='relative overflow-hidden bg-[linear-gradient(118deg,#312e81_0%,#4f46e5_50%,#818cf8_100%)] text-white'>
         <div
           aria-hidden
           className='pointer-events-none absolute -top-28 right-8 size-80 rounded-full bg-white/10 blur-3xl'
@@ -144,7 +144,7 @@ function EmptyAboutState() {
                 className={cn(
                   'font-code flex size-9 shrink-0 items-center justify-center rounded-xl text-xs font-semibold',
                   index === 1
-                    ? 'bg-primary text-white shadow-[0_6px_16px_-6px_rgba(10,89,247,0.7)]'
+                    ? 'bg-primary text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.7)]'
                     : 'bg-primary/10 text-primary'
                 )}
               >

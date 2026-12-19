@@ -161,7 +161,7 @@ export function Pricing() {
   return (
     <PublicLayout showMainContainer={false}>
       <div className='relative'>
-        <div className='relative overflow-hidden bg-[linear-gradient(118deg,#0b3aa8_0%,#0a59f7_48%,#2b7bff_100%)] text-white'>
+        <div className='relative overflow-hidden bg-[linear-gradient(118deg,#3730a3_0%,#4f46e5_48%,#6366f1_100%)] text-white'>
           <div
             aria-hidden
             className='pointer-events-none absolute -top-24 right-10 size-72 rounded-full bg-white/10 blur-3xl'

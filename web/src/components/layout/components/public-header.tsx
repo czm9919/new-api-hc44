@@ -299,12 +299,12 @@ export function PublicHeader(props: PublicHeaderProps) {
       className={cn(
         'h-9 rounded-full px-5 text-sm font-medium',
         chrome === 'about'
-          ? 'text-primary hover:text-[#0a46c4] bg-transparent px-1 shadow-none hover:bg-transparent'
+          ? 'text-primary hover:text-[#4338ca] bg-transparent px-1 shadow-none hover:bg-transparent'
           : chrome === 'catalog'
             ? 'border-border text-foreground hover:border-primary/40 hover:text-primary bg-transparent shadow-none'
             : chrome === 'legal'
               ? 'text-muted-foreground hover:text-foreground bg-transparent px-2 shadow-none hover:bg-transparent'
-              : 'shadow-[0_4px_12px_rgba(10,89,247,0.22)] hover:bg-[#0a46c4]'
+              : 'shadow-[0_4px_12px_rgba(79,70,229,0.22)] hover:bg-[#4338ca]'
       )}
       render={<Link to='/sign-in' />}
     >
@@ -365,7 +365,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                 'mt-2 flex h-14 items-center justify-between gap-3 rounded-full border px-3 pl-4 backdrop-blur-xl transition-all duration-300 sm:px-4',
                 scrolled
                   ? 'border-border/70 bg-background/92 shadow-[0_16px_40px_-16px_rgba(15,23,42,0.28)]'
-                  : 'border-white/70 bg-white/72 shadow-[0_10px_30px_-14px_rgba(10,89,247,0.28)]'
+                  : 'border-white/70 bg-white/72 shadow-[0_10px_30px_-14px_rgba(79,70,229,0.28)]'
               )}
             >
               {brandBlock}
@@ -375,7 +375,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                   renderLink(
                     link,
                     'text-foreground/70 hover:text-foreground inline-flex items-center rounded-full px-3.5 py-2 text-sm font-medium transition-colors hover:bg-white',
-                    'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground shadow-[0_4px_12px_rgba(10,89,247,0.28)]'
+                    'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground shadow-[0_4px_12px_rgba(79,70,229,0.28)]'
                   )
                 )}
               </div>
@@ -464,7 +464,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                 renderLink(
                   link,
                   'inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white',
-                  'bg-white text-[#0a46c4] shadow-sm hover:bg-white hover:text-[#0a46c4]'
+                  'bg-white text-[#4338ca] shadow-sm hover:bg-white hover:text-[#4338ca]'
                 )
               )}
             </nav>
@@ -473,7 +473,7 @@ export function PublicHeader(props: PublicHeaderProps) {
               <div className='hidden items-center gap-1 lg:flex'>
                 {iconControls}
                 {showAuthButtons && !isAuthenticated && (
-                  <div className='ms-1 [&_button]:bg-white [&_button]:text-[#0a46c4] [&_button]:shadow-none [&_button]:hover:bg-white/90 [&_button]:hover:text-[#0a46c4]'>
+                  <div className='ms-1 [&_button]:bg-white [&_button]:text-[#4338ca] [&_button]:shadow-none [&_button]:hover:bg-white/90 [&_button]:hover:text-[#4338ca]'>
                     {authContent}
                   </div>
                 )}
@@ -682,7 +682,7 @@ export function PublicHeader(props: PublicHeaderProps) {
               <Link
                 to={isAuthenticated ? '/dashboard' : '/sign-in'}
                 onClick={() => setMobileOpen(false)}
-                className='bg-primary text-primary-foreground inline-flex h-12 items-center justify-center rounded-full text-[15px] font-semibold shadow-[0_8px_20px_rgba(10,89,247,0.24)] transition-opacity hover:opacity-90 active:opacity-80'
+                className='bg-primary text-primary-foreground inline-flex h-12 items-center justify-center rounded-full text-[15px] font-semibold shadow-[0_8px_20px_rgba(79,70,229,0.24)] transition-opacity hover:opacity-90 active:opacity-80'
               >
                 {isAuthenticated ? t('Go to Dashboard') : t('Sign in')}
               </Link>

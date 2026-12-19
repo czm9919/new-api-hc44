@@ -37,7 +37,7 @@ export function Logo({ className, ...props }: SVGProps<SVGSVGElement>) {
       {...props}
     >
       <title>AetherGate</title>
-      <rect width='64' height='64' rx='15' fill='#0a59f7' />
+      <rect width='64' height='64' rx='15' fill='#4f46e5' />
       <rect x='15.4' y='14.7' width='5.8' height='34.6' rx='0.8' fill='#ffffff' />
       <rect x='15.4' y='14.7' width='13.4' height='5.8' rx='0.8' fill='#ffffff' />
       <rect x='15.4' y='43.5' width='13.4' height='5.8' rx='0.8' fill='#ffffff' />

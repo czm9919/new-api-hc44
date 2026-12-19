@@ -714,7 +714,7 @@ samp {
 /* Hero wash: faint morning-blue sky fading into the canvas. */
 @utility hw-hero {
   background:
-    radial-gradient(60rem 28rem at 78% -6rem, rgba(10, 89, 247, 0.14), transparent 65%),
+    radial-gradient(60rem 28rem at 78% -6rem, rgba(79, 70, 229, 0.14), transparent 65%),
     linear-gradient(180deg, #e9f2ff 0%, #f4f8ff 42%, var(--background) 100%);
 }
 .dark .hw-hero {
@@ -726,7 +726,7 @@ samp {
 /* Auth page backdrop: soft sky at the top, pure canvas below. */
 @utility hw-auth {
   background:
-    radial-gradient(48rem 24rem at 50% -8rem, rgba(10, 89, 247, 0.13), transparent 70%),
+    radial-gradient(48rem 24rem at 50% -8rem, rgba(79, 70, 229, 0.13), transparent 70%),
     var(--background);
 }
 .dark .hw-auth {
@@ -735,94 +735,60 @@ samp {
     var(--background);
 }
 
-/* Console chrome: deep navy command rail with bright blue active pills. */
+/* ── Aether Studio · 浅色工作台侧栏 ────────────────────────────────────
+ * 白底 + 右侧细边框，激活态为浅紫底 + 靛蓝字 + 左指示条。
+ * 彻底移除深色渐变与场景换色，让控制台回归克制的现代 SaaS 质感。 */
 [data-sidebar='sidebar'] {
-  background-image: linear-gradient(180deg, #102a57 0%, #0a1f45 52%, #071733 100%);
+  background-image: none;
+  background-color: var(--sidebar);
   color: var(--sidebar-foreground);
+  border-inline-end: 1px solid var(--sidebar-border);
 }
 .dark [data-sidebar='sidebar'] {
-  background-image: linear-gradient(180deg, #0b2249 0%, #071a3a 55%, #05132b 100%);
+  background-image: none;
+  background-color: var(--sidebar);
 }
 [data-slot='sidebar-group-label'] {
   font-weight: 600;
-  letter-spacing: 0.08em;
-  color: color-mix(in oklab, var(--sidebar-foreground) 46%, transparent);
+  letter-spacing: 0.1em;
+  color: var(--muted-foreground);
+  opacity: 0.75;
 }
 [data-slot='sidebar-menu-button'],
 [data-slot='sidebar-menu-sub-button'] {
-  color: color-mix(in oklab, var(--sidebar-foreground) 78%, transparent);
+  color: var(--sidebar-foreground);
   transition:
     background-color 160ms ease,
     color 160ms ease;
 }
 [data-slot='sidebar-menu-button']:hover,
 [data-slot='sidebar-menu-sub-button']:hover {
-  color: var(--sidebar-foreground);
+  background-color: color-mix(in srgb, var(--primary) 6%, transparent);
+  color: var(--foreground);
 }
-[data-slot='sidebar-menu-button'][data-active]:not([data-active='false']) {
-  background-image: linear-gradient(92deg, #2f7bff 0%, #0a59f7 100%);
-  color: #ffffff;
-  box-shadow: 0 6px 16px rgba(3, 16, 44, 0.35);
-}
+
+/* 激活态：圆角浅紫底 + 靛蓝字 + 左侧 3px 指示条（而非亮蓝胶囊）。 */
+[data-slot='sidebar-menu-button'][data-active]:not([data-active='false']),
 [data-slot='sidebar-menu-button'][data-active]:not([data-active='false']):hover {
-  background-image: linear-gradient(92deg, #3d86ff 0%, #1162ff 100%);
-  color: #ffffff;
+  background-color: var(--sidebar-accent);
+  background-image: none;
+  color: var(--sidebar-accent-foreground);
+  font-weight: 600;
+  box-shadow: none;
+}
+[data-slot='sidebar-menu-button'][data-active]:not([data-active='false'])::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 999px;
+  background-color: var(--primary);
 }
 
+/* 顶栏图标按钮在有色背景上保持可读（公共站分段栏等场景仍可能用到）。 */
 
-/* hc73 · 控制台侧栏按场景变色：让总览 / 工坊 / 资金 / 洞察 / 运营 / 账户
-   六个模块拥有不同的命令栏底色与激活胶囊色，打破「所有页面一个样」。 */
-[data-console-section] {
-  --rail-bg: linear-gradient(180deg, #102a57 0%, #0a1f45 52%, #071733 100%);
-  --rail-pill: linear-gradient(92deg, #2f7bff 0%, #0a59f7 100%);
-  --rail-pill-hover: linear-gradient(92deg, #3d86ff 0%, #1162ff 100%);
-  --rail-pill-shadow: 0 6px 16px rgba(3, 16, 44, 0.35);
-}
-[data-console-section='workspace'] {
-  --rail-bg: linear-gradient(180deg, #2a1e6b 0%, #1c1549 52%, #130f33 100%);
-  --rail-pill: linear-gradient(92deg, #9b8bff 0%, #6d4df5 100%);
-  --rail-pill-hover: linear-gradient(92deg, #ab9dff 0%, #7d5dff 100%);
-  --rail-pill-shadow: 0 6px 16px rgba(30, 12, 80, 0.45);
-}
-[data-console-section='finance'] {
-  --rail-bg: linear-gradient(180deg, #0d3b39 0%, #0a2e2c 52%, #06201f 100%);
-  --rail-pill: linear-gradient(92deg, #2fd4a8 0%, #0aa781 100%);
-  --rail-pill-hover: linear-gradient(92deg, #3ee0b4 0%, #12b88f 100%);
-  --rail-pill-shadow: 0 6px 16px rgba(3, 44, 36, 0.45);
-}
-[data-console-section='insight'] {
-  --rail-bg: linear-gradient(180deg, #123c52 0%, #0d2c3c 52%, #081e2a 100%);
-  --rail-pill: linear-gradient(92deg, #38bdf8 0%, #0284c7 100%);
-  --rail-pill-hover: linear-gradient(92deg, #51c9ff 0%, #0a94d8 100%);
-  --rail-pill-shadow: 0 6px 16px rgba(3, 34, 52, 0.45);
-}
-[data-console-section='admin'] {
-  --rail-bg: linear-gradient(180deg, #0a1f3c 0%, #071833 52%, #050f22 100%);
-  --rail-pill: linear-gradient(92deg, #4f8dff 0%, #1e5ae8 100%);
-  --rail-pill-hover: linear-gradient(92deg, #619aff 0%, #2e68f5 100%);
-  --rail-pill-shadow: 0 6px 16px rgba(3, 14, 40, 0.5);
-}
-[data-console-section='default'] {
-  --rail-bg: linear-gradient(180deg, #1e2a44 0%, #162035 52%, #0f1728 100%);
-  --rail-pill: linear-gradient(92deg, #6f8fd6 0%, #3f63b5 100%);
-  --rail-pill-hover: linear-gradient(92deg, #809ee0 0%, #4c71c4 100%);
-  --rail-pill-shadow: 0 6px 16px rgba(8, 16, 36, 0.4);
-}
-[data-console-section] [data-sidebar='sidebar'] {
-  background-image: var(--rail-bg);
-}
-[data-console-section]
-  [data-slot='sidebar-menu-button'][data-active]:not([data-active='false']) {
-  background-image: var(--rail-pill);
-  box-shadow: var(--rail-pill-shadow);
-}
-[data-console-section]
-  [data-slot='sidebar-menu-button'][data-active]:not([data-active='false']):hover {
-  background-image: var(--rail-pill-hover);
-}
-
-/* hc72 · 深色顶栏（热度榜 / 工坊 / 运营后台）上的图标控件统一反白，
-   避免逐组件传 className；下拉面板渲染在 portal 中不受影响。 */
 .hc-header-dark [data-slot='button'] {
   color: rgba(255, 255, 255, 0.88);
 }

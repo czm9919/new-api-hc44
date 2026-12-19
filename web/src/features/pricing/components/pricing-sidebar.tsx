@@ -93,7 +93,7 @@ function FilterChip(props: {
       className={cn(
         'inline-flex h-7 max-w-full items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors',
         props.active
-          ? 'border-primary bg-primary text-primary-foreground shadow-[0_4px_10px_-4px_rgba(10,89,247,0.55)]'
+          ? 'border-primary bg-primary text-primary-foreground shadow-[0_4px_10px_-4px_rgba(79,70,229,0.55)]'
           : 'border-border/70 bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
       )}
     >

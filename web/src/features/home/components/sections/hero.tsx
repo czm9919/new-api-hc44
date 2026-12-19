@@ -93,7 +93,7 @@ export function Hero(props: HeroProps) {
 
             <div className='mt-8 flex flex-wrap items-center gap-3'>
               <Button
-                className='h-12 rounded-full px-7 text-[15px] font-semibold shadow-[0_8px_20px_rgba(10,89,247,0.24)] transition-all hover:-translate-y-0.5 hover:bg-[#0a46c4] hover:shadow-[0_10px_24px_rgba(10,89,247,0.3)]'
+                className='h-12 rounded-full px-7 text-[15px] font-semibold shadow-[0_8px_20px_rgba(79,70,229,0.24)] transition-all hover:-translate-y-0.5 hover:bg-[#4338ca] hover:shadow-[0_10px_24px_rgba(79,70,229,0.3)]'
                 render={
                   <Link to={props.isAuthenticated ? '/dashboard' : '/sign-up'} />
                 }

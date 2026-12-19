@@ -269,7 +269,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   }
 
   return (
-    <article className='group bg-card ring-border/70 hover:ring-primary/35 relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl ring-1 transition-all duration-200 hover:shadow-[0_16px_40px_-18px_rgba(10,89,247,0.35)]'>
+    <article className='group bg-card ring-border/70 hover:ring-primary/35 relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl ring-1 transition-all duration-200 hover:shadow-[0_16px_40px_-18px_rgba(79,70,229,0.35)]'>
       <div className='from-primary to-primary/40 absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r opacity-0 transition-opacity group-hover:opacity-100' />
 
       {/* Identity ------------------------------------------------------- */}

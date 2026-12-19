@@ -597,7 +597,7 @@ export function OverviewDashboard() {
           <div id={setupGuideId} hidden={!setupGuideExpanded}>
             {setupGuideExpanded && (
               <CardStaggerContainer className='grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]'>
-                <CardStaggerItem className='relative h-full overflow-hidden rounded-[20px] bg-[linear-gradient(115deg,#0b2f8f_0%,#0a59f7_52%,#2f8cff_100%)] shadow-[0_18px_48px_-24px_rgba(10,89,247,0.65)]'>
+                <CardStaggerItem className='relative h-full overflow-hidden rounded-[20px] bg-[linear-gradient(115deg,#312e81_0%,#4f46e5_52%,#818cf8_100%)] shadow-[0_18px_48px_-24px_rgba(79,70,229,0.65)]'>
                   <div
                     aria-hidden
                     className='pointer-events-none absolute -top-24 right-24 size-64 rounded-full bg-white/10 blur-3xl'

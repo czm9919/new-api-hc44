@@ -55,7 +55,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
   return (
     <thead
       data-slot='table-header'
-      className={cn('[&_tr]:border-border/60 [&_tr]:border-b', className)}
+      className={cn('[&_tr]:border-border/40 [&_tr]:border-b', className)}
       {...props}
     />
   )
@@ -65,7 +65,7 @@ function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
   return (
     <tbody
       data-slot='table-body'
-      className={cn('[&>tr]:h-15 [&_tr:last-child]:border-0', className)}
+      className={cn('[&>tr]:h-16 [&_tr:last-child]:border-0', className)}
       {...props}
     />
   )
@@ -89,7 +89,7 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
     <tr
       data-slot='table-row'
       className={cn(
-        'group data-[state=selected]:bg-muted/60 border-border/50 hover:bg-primary/[0.03] has-aria-expanded:bg-primary/[0.03] border-b transition-colors',
+        'group data-[state=selected]:bg-primary/[0.04] border-border/40 hover:bg-primary/[0.025] has-aria-expanded:bg-primary/[0.025] border-b transition-colors',
         className
       )}
       {...props}
@@ -102,7 +102,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       data-slot='table-head'
       className={cn(
-        'text-muted-foreground bg-muted/40 h-11 px-3 text-left align-middle text-xs font-semibold tracking-wide whitespace-nowrap [&:has([role=checkbox])]:pr-0',
+        'text-muted-foreground h-12 bg-transparent px-3 text-left align-middle text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap uppercase [&:has([role=checkbox])]:pr-0',
         className
       )}
       {...props}

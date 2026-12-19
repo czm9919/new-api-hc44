@@ -16,10 +16,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ChartNoAxesCombined, Sparkles } from "lucide-react";
-
-import { cn } from "@/lib/utils";
-
 import {
   Children,
   isValidElement,
@@ -28,8 +24,6 @@ import {
   type ReactNode,
 } from "react";
 
-import { useConsoleSection } from "../lib/header-context";
-import type { HeaderSection } from "../lib/header-context";
 import { Main } from "./main";
 import { PageFooterProvider } from "./page-footer";
 
@@ -55,15 +49,14 @@ function SectionPageLayoutBreadcrumb(_props: SlotProps) {
 }
 SectionPageLayoutBreadcrumb.displayName = "SectionPageLayout.Breadcrumb";
 
-/** 页头骨架：每种场景的结构不同，而不只是换标题文案。 */
+/** 页头骨架（hc74 · Aether Studio）：统一克制的工作台页头——
+ *  eyebrow 小标 + 大标题 + 副标题，去掉蓝竖条 / 场景图标等模板装饰。 */
 function PageHeader({
-  section,
   title,
   breadcrumb,
   actions,
   stackActionsOnMobile,
 }: {
-  section: HeaderSection;
   title: ReactNode;
   breadcrumb: ReactNode;
   actions: ReactNode;
@@ -73,102 +66,14 @@ function PageHeader({
     ? "min-w-0 flex-1 max-sm:basis-full"
     : "min-w-0 flex-1";
 
-  if (section === "overview") {
-    return (
-      <div className="shrink-0 px-4 pt-5 pb-3 sm:px-6 sm:pt-7 sm:pb-4">
-        {breadcrumb != null && <div className="mb-2">{breadcrumb}</div>}
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-          <div className={titleBox}>
-            <h1 className="text-[26px] leading-tight font-bold tracking-tight sm:text-[30px]">
-              {title}
-            </h1>
-          </div>
-          {actions}
-        </div>
-      </div>
-    );
-  }
-
-  if (section === "workspace") {
-    return (
-      <div className="shrink-0 px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4">
-        {breadcrumb != null && <div className="mb-2 sm:mb-3">{breadcrumb}</div>}
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <div className={cn("flex items-center gap-2.5", titleBox)}>
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/12 text-violet-500">
-              <Sparkles className="size-4" aria-hidden="true" />
-            </span>
-            <h2 className="truncate text-xl leading-tight font-bold tracking-tight">
-              {title}
-            </h2>
-          </div>
-          {actions}
-        </div>
-      </div>
-    );
-  }
-
-  if (section === "finance") {
-    return (
-      <div className="shrink-0 px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4">
-        {breadcrumb != null && <div className="mb-2 sm:mb-3">{breadcrumb}</div>}
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <div className={titleBox}>
-            <h2 className="truncate border-l-[3px] border-emerald-500 pl-3 text-[22px] leading-tight font-bold tracking-tight">
-              {title}
-            </h2>
-          </div>
-          {actions}
-        </div>
-      </div>
-    );
-  }
-
-  if (section === "insight") {
-    return (
-      <div className="shrink-0 px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4">
-        {breadcrumb != null && <div className="mb-2 sm:mb-3">{breadcrumb}</div>}
-        <div className="bg-primary/6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl px-3 py-2.5 sm:px-4">
-          <div className={cn("flex items-center gap-2", titleBox)}>
-            <ChartNoAxesCombined
-              className="text-primary size-4 shrink-0"
-              aria-hidden="true"
-            />
-            <h2 className="truncate text-[17px] leading-tight font-bold tracking-tight">
-              {title}
-            </h2>
-          </div>
-          {actions}
-        </div>
-      </div>
-    );
-  }
-
-  if (section === "admin") {
-    return (
-      <div className="shrink-0 px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4">
-        {breadcrumb != null && <div className="mb-2 sm:mb-3">{breadcrumb}</div>}
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:gap-x-4">
-          <div className={titleBox}>
-            <h2 className="border-primary truncate border-l-[3px] pl-3 text-[22px] leading-tight font-bold tracking-tight">
-              {title}
-            </h2>
-          </div>
-          {actions}
-        </div>
-      </div>
-    );
-  }
-
-  // default：账户中心与其他页，标题下加一道细分隔线
   return (
-    <div className="shrink-0 border-border/60 border-b px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4">
-      {breadcrumb != null && <div className="mb-2 sm:mb-3">{breadcrumb}</div>}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+    <div className="shrink-0 px-4 pt-5 pb-4 sm:px-6 sm:pt-7 sm:pb-5">
+      {breadcrumb != null && <div className="mb-2.5">{breadcrumb}</div>}
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className={titleBox}>
-          <h2 className="truncate text-[19px] leading-tight font-bold tracking-tight">
+          <h1 className="text-[24px] leading-tight font-semibold tracking-tight sm:text-[28px]">
             {title}
-          </h2>
+          </h1>
         </div>
         {actions}
       </div>
@@ -205,7 +110,6 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
     }
   });
 
-  const section = useConsoleSection();
   const actionsRow =
     actions != null ? (
       <div className="flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-4">
@@ -217,7 +121,6 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
     <PageFooterProvider container={footerContainer}>
       <Main>
         <PageHeader
-          section={section}
           title={title}
           breadcrumb={breadcrumb}
           actions={actionsRow}
