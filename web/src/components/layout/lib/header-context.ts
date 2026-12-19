@@ -16,6 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { createContext, useContext } from 'react'
+
 import { NAV_CATALOG } from '@/lib/nav-catalog'
 
 /**
@@ -170,4 +172,19 @@ export function resolvePublicChrome(pathname: string): PublicChrome {
     return 'legal'
   }
   return 'default'
+}
+
+
+/**
+ * 控制台场景上下文（hc73）。
+ *
+ * 侧栏配色与页面页头骨架需要按当前场景切换，但 SectionPageLayout / AppSidebar
+ * 被 27 个页面共用，很多页面测试并不挂载 Router。这里用一个轻量 Context 广播
+ * 当前 section，默认 `default`，保证脱离 Router 的渲染也能安全降级。
+ * 由 AuthenticatedLayout 依据 pathname 注入。
+ */
+export const ConsoleSectionContext = createContext<HeaderSection>('default')
+
+export function useConsoleSection(): HeaderSection {
+  return useContext(ConsoleSectionContext)
 }

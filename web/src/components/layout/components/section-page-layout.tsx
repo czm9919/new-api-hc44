@@ -16,100 +16,219 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { ChartNoAxesCombined, Sparkles } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
 import {
   Children,
   isValidElement,
   useState,
   type ReactElement,
   type ReactNode,
-} from 'react'
+} from "react";
 
-import { Main } from './main'
-import { PageFooterProvider } from './page-footer'
+import { useConsoleSection } from "../lib/header-context";
+import type { HeaderSection } from "../lib/header-context";
+import { Main } from "./main";
+import { PageFooterProvider } from "./page-footer";
 
-type SlotProps = { children?: ReactNode }
+type SlotProps = { children?: ReactNode };
 
 function SectionPageLayoutTitle(_props: SlotProps) {
-  return null
+  return null;
 }
-SectionPageLayoutTitle.displayName = 'SectionPageLayout.Title'
+SectionPageLayoutTitle.displayName = "SectionPageLayout.Title";
 
 function SectionPageLayoutActions(_props: SlotProps) {
-  return null
+  return null;
 }
-SectionPageLayoutActions.displayName = 'SectionPageLayout.Actions'
+SectionPageLayoutActions.displayName = "SectionPageLayout.Actions";
 
 function SectionPageLayoutContent(_props: SlotProps) {
-  return null
+  return null;
 }
-SectionPageLayoutContent.displayName = 'SectionPageLayout.Content'
+SectionPageLayoutContent.displayName = "SectionPageLayout.Content";
 
 function SectionPageLayoutBreadcrumb(_props: SlotProps) {
-  return null
+  return null;
 }
-SectionPageLayoutBreadcrumb.displayName = 'SectionPageLayout.Breadcrumb'
+SectionPageLayoutBreadcrumb.displayName = "SectionPageLayout.Breadcrumb";
+
+/** 页头骨架：每种场景的结构不同，而不只是换标题文案。 */
+function PageHeader({
+  section,
+  title,
+  breadcrumb,
+  actions,
+  stackActionsOnMobile,
+}: {
+  section: HeaderSection;
+  title: ReactNode;
+  breadcrumb: ReactNode;
+  actions: ReactNode;
+  stackActionsOnMobile?: boolean;
+}) {
+  const titleBox = stackActionsOnMobile
+    ? "min-w-0 flex-1 max-sm:basis-full"
+    : "min-w-0 flex-1";
+
+  if (section === "overview") {
+    return (
+      <div className="shrink-0 px-4 pt-5 pb-3 sm:px-6 sm:pt-7 sm:pb-4">
+        {breadcrumb != null && <div className="mb-2">{breadcrumb}</div>}
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <div className={titleBox}>
+            <h1 className="text-[26px] leading-tight font-bold tracking-tight sm:text-[30px]">
+              {title}
+            </h1>
+          </div>
+          {actions}
+        </div>
+      </div>
+    );
+  }
+
+  if (section === "workspace") {
+    return (
+      <div className="shrink-0 px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4">
+        {breadcrumb != null && <div className="mb-2 sm:mb-3">{breadcrumb}</div>}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div className={cn("flex items-center gap-2.5", titleBox)}>
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/12 text-violet-500">
+              <Sparkles className="size-4" aria-hidden="true" />
+            </span>
+            <h2 className="truncate text-xl leading-tight font-bold tracking-tight">
+              {title}
+            </h2>
+          </div>
+          {actions}
+        </div>
+      </div>
+    );
+  }
+
+  if (section === "finance") {
+    return (
+      <div className="shrink-0 px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4">
+        {breadcrumb != null && <div className="mb-2 sm:mb-3">{breadcrumb}</div>}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div className={titleBox}>
+            <h2 className="truncate border-l-[3px] border-emerald-500 pl-3 text-[22px] leading-tight font-bold tracking-tight">
+              {title}
+            </h2>
+          </div>
+          {actions}
+        </div>
+      </div>
+    );
+  }
+
+  if (section === "insight") {
+    return (
+      <div className="shrink-0 px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4">
+        {breadcrumb != null && <div className="mb-2 sm:mb-3">{breadcrumb}</div>}
+        <div className="bg-primary/6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl px-3 py-2.5 sm:px-4">
+          <div className={cn("flex items-center gap-2", titleBox)}>
+            <ChartNoAxesCombined
+              className="text-primary size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <h2 className="truncate text-[17px] leading-tight font-bold tracking-tight">
+              {title}
+            </h2>
+          </div>
+          {actions}
+        </div>
+      </div>
+    );
+  }
+
+  if (section === "admin") {
+    return (
+      <div className="shrink-0 px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4">
+        {breadcrumb != null && <div className="mb-2 sm:mb-3">{breadcrumb}</div>}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:gap-x-4">
+          <div className={titleBox}>
+            <h2 className="border-primary truncate border-l-[3px] pl-3 text-[22px] leading-tight font-bold tracking-tight">
+              {title}
+            </h2>
+          </div>
+          {actions}
+        </div>
+      </div>
+    );
+  }
+
+  // default：账户中心与其他页，标题下加一道细分隔线
+  return (
+    <div className="shrink-0 border-border/60 border-b px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4">
+      {breadcrumb != null && <div className="mb-2 sm:mb-3">{breadcrumb}</div>}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className={titleBox}>
+          <h2 className="truncate text-[19px] leading-tight font-bold tracking-tight">
+            {title}
+          </h2>
+        </div>
+        {actions}
+      </div>
+    </div>
+  );
+}
 
 export type SectionPageLayoutProps = {
-  children: ReactNode
-  fixedContent?: boolean
-  stackActionsOnMobile?: boolean
-}
+  children: ReactNode;
+  fixedContent?: boolean;
+  stackActionsOnMobile?: boolean;
+};
 
 export function SectionPageLayout(props: SectionPageLayoutProps) {
   const [footerContainer, setFooterContainer] = useState<HTMLDivElement | null>(
-    null
-  )
+    null,
+  );
 
-  let title: ReactNode = null
-  let actions: ReactNode = null
-  let content: ReactNode = null
-  let breadcrumb: ReactNode = null
+  let title: ReactNode = null;
+  let actions: ReactNode = null;
+  let content: ReactNode = null;
+  let breadcrumb: ReactNode = null;
 
   Children.forEach(props.children, (node) => {
-    if (!isValidElement(node)) return
-    const child = node as ReactElement<SlotProps>
-    if (child.type === SectionPageLayoutTitle) title = child.props.children
+    if (!isValidElement(node)) return;
+    const child = node as ReactElement<SlotProps>;
+    if (child.type === SectionPageLayoutTitle) title = child.props.children;
     else if (child.type === SectionPageLayoutActions) {
-      actions = child.props.children
+      actions = child.props.children;
     } else if (child.type === SectionPageLayoutContent) {
-      content = child.props.children
+      content = child.props.children;
     } else if (child.type === SectionPageLayoutBreadcrumb) {
-      breadcrumb = child.props.children
+      breadcrumb = child.props.children;
     }
-  })
+  });
+
+  const section = useConsoleSection();
+  const actionsRow =
+    actions != null ? (
+      <div className="flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-4">
+        {actions}
+      </div>
+    ) : null;
 
   return (
     <PageFooterProvider container={footerContainer}>
       <Main>
-        <div className='shrink-0 px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4'>
-          {breadcrumb != null && (
-            <div className='mb-2 sm:mb-3'>{breadcrumb}</div>
-          )}
-          <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:gap-x-4'>
-            <div
-              className={
-                props.stackActionsOnMobile
-                  ? 'min-w-0 flex-1 max-sm:basis-full'
-                  : 'min-w-0 flex-1'
-              }
-            >
-              <h2 className='border-primary truncate border-l-[3px] pl-3 text-[22px] leading-tight font-bold tracking-tight'>
-                {title}
-              </h2>
-            </div>
-            {actions != null && (
-              <div className='flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-4'>
-                {actions}
-              </div>
-            )}
-          </div>
-        </div>
+        <PageHeader
+          section={section}
+          title={title}
+          breadcrumb={breadcrumb}
+          actions={actionsRow}
+          stackActionsOnMobile={props.stackActionsOnMobile}
+        />
 
         <div
           className={
             props.fixedContent
-              ? 'min-h-0 flex-1 overflow-hidden px-4 pb-4 sm:px-6'
-              : 'min-h-0 flex-1 overflow-auto px-4 pb-5 sm:px-6'
+              ? "min-h-0 flex-1 overflow-hidden px-4 pb-4 sm:px-6"
+              : "min-h-0 flex-1 overflow-auto px-4 pb-5 sm:px-6"
           }
         >
           {content}
@@ -117,14 +236,14 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 
         <div
           ref={setFooterContainer}
-          className='bg-background/90 shrink-0 border-t px-4 py-2.5 empty:hidden sm:px-6 sm:py-3'
+          className="bg-background/90 shrink-0 border-t px-4 py-2.5 empty:hidden sm:px-6 sm:py-3"
         />
       </Main>
     </PageFooterProvider>
-  )
+  );
 }
 
-SectionPageLayout.Title = SectionPageLayoutTitle
-SectionPageLayout.Actions = SectionPageLayoutActions
-SectionPageLayout.Content = SectionPageLayoutContent
-SectionPageLayout.Breadcrumb = SectionPageLayoutBreadcrumb
+SectionPageLayout.Title = SectionPageLayoutTitle;
+SectionPageLayout.Actions = SectionPageLayoutActions;
+SectionPageLayout.Content = SectionPageLayoutContent;
+SectionPageLayout.Breadcrumb = SectionPageLayoutBreadcrumb;

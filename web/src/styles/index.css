@@ -770,6 +770,57 @@ samp {
 }
 
 
+/* hc73 · 控制台侧栏按场景变色：让总览 / 工坊 / 资金 / 洞察 / 运营 / 账户
+   六个模块拥有不同的命令栏底色与激活胶囊色，打破「所有页面一个样」。 */
+[data-console-section] {
+  --rail-bg: linear-gradient(180deg, #102a57 0%, #0a1f45 52%, #071733 100%);
+  --rail-pill: linear-gradient(92deg, #2f7bff 0%, #0a59f7 100%);
+  --rail-pill-hover: linear-gradient(92deg, #3d86ff 0%, #1162ff 100%);
+  --rail-pill-shadow: 0 6px 16px rgba(3, 16, 44, 0.35);
+}
+[data-console-section='workspace'] {
+  --rail-bg: linear-gradient(180deg, #2a1e6b 0%, #1c1549 52%, #130f33 100%);
+  --rail-pill: linear-gradient(92deg, #9b8bff 0%, #6d4df5 100%);
+  --rail-pill-hover: linear-gradient(92deg, #ab9dff 0%, #7d5dff 100%);
+  --rail-pill-shadow: 0 6px 16px rgba(30, 12, 80, 0.45);
+}
+[data-console-section='finance'] {
+  --rail-bg: linear-gradient(180deg, #0d3b39 0%, #0a2e2c 52%, #06201f 100%);
+  --rail-pill: linear-gradient(92deg, #2fd4a8 0%, #0aa781 100%);
+  --rail-pill-hover: linear-gradient(92deg, #3ee0b4 0%, #12b88f 100%);
+  --rail-pill-shadow: 0 6px 16px rgba(3, 44, 36, 0.45);
+}
+[data-console-section='insight'] {
+  --rail-bg: linear-gradient(180deg, #123c52 0%, #0d2c3c 52%, #081e2a 100%);
+  --rail-pill: linear-gradient(92deg, #38bdf8 0%, #0284c7 100%);
+  --rail-pill-hover: linear-gradient(92deg, #51c9ff 0%, #0a94d8 100%);
+  --rail-pill-shadow: 0 6px 16px rgba(3, 34, 52, 0.45);
+}
+[data-console-section='admin'] {
+  --rail-bg: linear-gradient(180deg, #0a1f3c 0%, #071833 52%, #050f22 100%);
+  --rail-pill: linear-gradient(92deg, #4f8dff 0%, #1e5ae8 100%);
+  --rail-pill-hover: linear-gradient(92deg, #619aff 0%, #2e68f5 100%);
+  --rail-pill-shadow: 0 6px 16px rgba(3, 14, 40, 0.5);
+}
+[data-console-section='default'] {
+  --rail-bg: linear-gradient(180deg, #1e2a44 0%, #162035 52%, #0f1728 100%);
+  --rail-pill: linear-gradient(92deg, #6f8fd6 0%, #3f63b5 100%);
+  --rail-pill-hover: linear-gradient(92deg, #809ee0 0%, #4c71c4 100%);
+  --rail-pill-shadow: 0 6px 16px rgba(8, 16, 36, 0.4);
+}
+[data-console-section] [data-sidebar='sidebar'] {
+  background-image: var(--rail-bg);
+}
+[data-console-section]
+  [data-slot='sidebar-menu-button'][data-active]:not([data-active='false']) {
+  background-image: var(--rail-pill);
+  box-shadow: var(--rail-pill-shadow);
+}
+[data-console-section]
+  [data-slot='sidebar-menu-button'][data-active]:not([data-active='false']):hover {
+  background-image: var(--rail-pill-hover);
+}
+
 /* hc72 · 深色顶栏（热度榜 / 工坊 / 运营后台）上的图标控件统一反白，
    避免逐组件传 className；下拉面板渲染在 portal 中不受影响。 */
 .hc-header-dark [data-slot='button'] {

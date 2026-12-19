@@ -219,6 +219,20 @@ GitHub / AGPL / rc.x 等字样。
 
 详细清单见 `docs/hc72-contextual-navigation.md`。
 
+### 14. 控制台侧栏与页头按场景分裂（hc73，对外版本 v3.2.3）
+
+hc72 只改了顶栏，侧栏与页头仍是 27 个页面共用一套，整体依然雷同。本轮把两处
+共用骨架也按场景分裂：
+
+- **场景广播**：`header-context.ts` 新增 `ConsoleSectionContext`，由布局层注入；
+  共用的 `SectionPageLayout` / `AppSidebar` 无需各自挂 Router，测试安全降级。
+- **侧栏换色**：6 个场景用不同的侧栏渐变底色（深蓝 / 靛紫 / 墨绿 / 青蓝 /
+  海军蓝 / 蓝灰）与激活胶囊色，整条命令栏随模块切换气质。
+- **页头骨架**：`SectionPageLayout` 按场景渲染 6 种不同页头（大标题 / 图标徽标 /
+  翠绿竖条 / 淡蓝整条 / 蓝竖条 / 简洁标题+分隔线）。
+
+详细清单见 `docs/hc73-console-scene-split.md`。
+
 ## 从源码构建
 
 ```bash
