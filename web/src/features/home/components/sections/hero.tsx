@@ -73,12 +73,12 @@ export function Hero(props: HeroProps) {
         <div className='grid gap-12 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:py-20'>
           {/* Copy column */}
           <div className='flex flex-col justify-center'>
-            <div className='text-muted-foreground flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] uppercase'>
+            <div className='type-eyebrow flex items-center gap-2'>
               <span className='bg-foreground inline-block size-1.5' />
               {t('Unified AI gateway')}
             </div>
 
-            <h1 className='mt-6 text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-[3.4rem]'>
+            <h1 className='type-display-1 mt-6 text-balance'>
               {t('One gateway,')}
               <br />
               {t('every model.')}

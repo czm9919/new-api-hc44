@@ -37,7 +37,7 @@ export function CTA(props: CTAProps) {
     <section className='border-border bg-foreground text-background border-b'>
       <div className='mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-end md:justify-between lg:px-8 lg:py-14'>
         <div>
-          <h2 className='max-w-lg text-[1.7rem] leading-[1.15] font-semibold tracking-[-0.025em] text-balance sm:text-[2rem]'>
+          <h2 className='type-display-2 max-w-lg text-balance'>
             {t('Start routing today')}
           </h2>
           <p className='mt-3 max-w-md text-[13px] leading-relaxed opacity-70'>

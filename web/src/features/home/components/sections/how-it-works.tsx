@@ -49,10 +49,10 @@ export function HowItWorks(_props: HowItWorksProps) {
         <div className='py-14 lg:py-20'>
           <div className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
             <div>
-              <div className='text-muted-foreground font-mono text-[11px] tracking-[0.14em] uppercase'>
-                03 — {t('Quick start')}
+              <div className='type-eyebrow'>
+                <span className='text-accent-line'>03</span> — {t('Quick start')}
               </div>
-              <h2 className='mt-4 max-w-xl text-[1.9rem] leading-[1.15] font-semibold tracking-[-0.025em] text-balance sm:text-[2.2rem]'>
+              <h2 className='type-display-2 mt-4 max-w-xl text-balance'>
                 {t('From zero to routed traffic in minutes.')}
               </h2>
             </div>

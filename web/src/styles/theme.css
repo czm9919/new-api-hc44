@@ -19,8 +19,12 @@ For commercial licensing, please contact support@quantumnous.com
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* hc76 Editorial Swiss：标题走衬线（Lora），界面走无衬线（Public Sans）。
+   * 这一对字体的气质落差是整套设计语言的支点——衬线给出编辑部的权威感，
+   * 无衬线保证表格与表单在高密度下的可读性。此前 `--font-sans` 与
+   * `--font-display` 都指向同一个 Inter，等于放弃了这组对比。 */
   --font-sans: var(--font-ui-sans);
-  --font-display: var(--font-ui-sans);
+  --font-display: var(--font-serif);
   --font-code: var(--font-code-stack);
   --font-public-sans: 'Public Sans Variable', 'Public Sans', sans-serif;
   --font-serif:
@@ -64,6 +68,7 @@ For commercial licensing, please contact support@quantumnous.com
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-accent-line: var(--accent-line);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -99,57 +104,72 @@ For commercial licensing, please contact support@quantumnous.com
   --app-header-height: calc(3.25rem + env(safe-area-inset-top, 0px));
   --app-safe-bottom: env(safe-area-inset-bottom, 0px);
   --app-rev: 'a68h3rm0';
-  --font-ui-sans: 'Inter', 'HarmonyOS Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-ui-sans: 'Public Sans Variable', 'Public Sans', 'HarmonyOS Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --font-body: var(--font-ui-sans);
-  --font-editorial: var(--font-ui-sans);
+  --font-editorial: var(--font-serif);
   --font-code-stack: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;
 
-  --background: #fcfcfb;
-  --foreground: #141414;
+  /* hc76 Editorial Swiss —— 配色只有四个角色：
+   *   纸（background / card / popover）= 近白冷调，不是纯白，避免刺眼；
+   *   墨（foreground / primary）= 近黑冷调，承担所有正文与实心按钮；
+   *   结构灰（border / muted / accent）= 三级灰阶，只用来分栏分区；
+   *   朱（accent-line）= 全站唯一强调色，只出现在编号、当前项标记和
+   *                     "需要被看见的那一个字"上，绝不做大面积填色。
+   * 关键约束：强调红不做按钮底色，按钮永远是墨色或描边。这样页面缩到
+   * 缩略图尺寸时结构依然读得清，不依赖颜色。 */
+  --background: #fbfbfa;
+  --foreground: #16181c;
   --card: #ffffff;
-  --card-foreground: #141414;
+  --card-foreground: #16181c;
   --popover: #ffffff;
-  --popover-foreground: #141414;
-  --primary: #141414;
+  --popover-foreground: #16181c;
+  --primary: #16181c;
   --primary-foreground: #ffffff;
-  --secondary: #f4f4f2;
-  --secondary-foreground: #141414;
-  --muted: #f4f4f2;
-  --muted-foreground: #75726c;
-  --accent: #f1f0ed;
-  --accent-foreground: #141414;
-  --destructive: #b42318;
+  --secondary: #f2f3f4;
+  --secondary-foreground: #16181c;
+  --muted: #f2f3f4;
+  --muted-foreground: #6b7078;
+  --accent: #edeeef;
+  --accent-foreground: #16181c;
+  /* 语义色收成三个状态：错、成、警。全部压到低饱和深色——编辑部式设计
+   * 里状态是"标注"，不是"高亮"，大面积彩色会把结构压垮。 */
+  --destructive: #9f2b20;
   --destructive-foreground: #ffffff;
-  --success: #167450;
+  --success: #1c6046;
   --success-foreground: #ffffff;
-  --warning: #9a6100;
+  --warning: #8a5a11;
   --warning-foreground: #ffffff;
-  --info: #1f4f8b;
+  --info: #294f7d;
   --info-foreground: #ffffff;
-  --neutral: #a3a09a;
+  --neutral: #9aa0a8;
   --neutral-foreground: #ffffff;
-  --border: #e4e2dd;
-  --input: #d8d5cf;
-  --ring: #141414;
-  --chart-1: #141414;
-  --chart-2: #4b6b5c;
-  --chart-3: #8a6a3a;
-  --chart-4: #3a5a7a;
-  --chart-5: #a3a09a;
-  --overview-accent-1: #141414;
-  --overview-accent-2: #4b6b5c;
-  --overview-accent-3: #8a6a3a;
+  --border: #dfe1e4;
+  --input: #cfd2d6;
+  --ring: #16181c;
 
-  --sidebar: #faf9f7;
-  --sidebar-foreground: #5d5a54;
-  --sidebar-primary: #141414;
+  /* 强调色：全站唯一的那抹红。只用于编号、当前导航项左侧竖线、微标。 */
+  --accent-line: #c8452c;
+
+  /* 图表五阶：墨→灰的单调梯度，保证黑白打印下仍可辨；最末一位才是那
+   * 抹红，留给"必须被挑出来的那一条"数据。 */
+  --chart-1: #16181c;
+  --chart-2: #3f4854;
+  --chart-3: #6b7480;
+  --chart-4: #9aa0a8;
+  --chart-5: #c8452c;
+  --overview-accent-1: #16181c;
+  --overview-accent-2: #59626e;
+  --overview-accent-3: #c8452c;
+  --sidebar: #f7f7f6;
+  --sidebar-foreground: #4a4f56;
+  --sidebar-primary: #16181c;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #efede9;
-  --sidebar-accent-foreground: #141414;
-  --sidebar-border: #e4e2dd;
-  --sidebar-ring: #141414;
-  --skeleton-base: #efeeea;
-  --skeleton-highlight: #f8f8f6;
+  --sidebar-accent: #eceded;
+  --sidebar-accent-foreground: #16181c;
+  --sidebar-border: #dfe1e4;
+  --sidebar-ring: #16181c;
+  --skeleton-base: #eceded;
+  --skeleton-highlight: #f7f7f6;
 
   /* 无阴影体系：全部压平为零，保留变量以免下游类名报错。 */
   --shadow-2xs: 0 0 0 0 transparent;
@@ -170,51 +190,52 @@ For commercial licensing, please contact support@quantumnous.com
 
 .dark {
   color-scheme: dark;
-  --background: #0c0c0d;
-  --foreground: #ececea;
-  --card: #131314;
-  --card-foreground: #ececea;
-  --popover: #141415;
-  --popover-foreground: #ececea;
-  --primary: #ececea;
-  --primary-foreground: #0c0c0d;
-  --secondary: #1c1c1e;
-  --secondary-foreground: #ececea;
-  --muted: #1a1a1c;
-  --muted-foreground: #9a978f;
-  --accent: #212123;
-  --accent-foreground: #ececea;
-  --destructive: #e06a62;
-  --destructive-foreground: #0c0c0d;
-  --success: #4fae86;
-  --success-foreground: #0c0c0d;
-  --warning: #c99a4b;
-  --warning-foreground: #0c0c0d;
-  --info: #6c9bd2;
-  --info-foreground: #0c0c0d;
-  --neutral: #7b7873;
-  --neutral-foreground: #0c0c0d;
-  --border: #29292b;
-  --input: #343437;
-  --ring: #ececea;
-  --chart-1: #ececea;
-  --chart-2: #7fa392;
-  --chart-3: #c2a06d;
-  --chart-4: #8aa8c6;
-  --chart-5: #7b7873;
-  --overview-accent-1: #ececea;
-  --overview-accent-2: #7fa392;
-  --overview-accent-3: #c2a06d;
-  --sidebar: #101011;
-  --sidebar-foreground: #9d9a94;
-  --sidebar-primary: #ececea;
-  --sidebar-primary-foreground: #0c0c0d;
-  --sidebar-accent: #1e1e20;
-  --sidebar-accent-foreground: #ececea;
-  --sidebar-border: #262628;
-  --sidebar-ring: #ececea;
-  --skeleton-base: #1a1a1c;
-  --skeleton-highlight: #232325;
+  --background: #0f1114;
+  --foreground: #eceded;
+  --card: #15171a;
+  --card-foreground: #eceded;
+  --popover: #17191c;
+  --popover-foreground: #eceded;
+  --primary: #eceded;
+  --primary-foreground: #0f1114;
+  --secondary: #1c1f23;
+  --secondary-foreground: #eceded;
+  --muted: #1a1d21;
+  --muted-foreground: #9aa0a8;
+  --accent: #21252a;
+  --accent-foreground: #eceded;
+  --destructive: #d9645a;
+  --destructive-foreground: #0f1114;
+  --success: #5aab86;
+  --success-foreground: #0f1114;
+  --warning: #c2944b;
+  --warning-foreground: #0f1114;
+  --info: #6f9bce;
+  --info-foreground: #0f1114;
+  --neutral: #767b83;
+  --neutral-foreground: #0f1114;
+  --border: #262a30;
+  --input: #31363d;
+  --ring: #eceded;
+  --accent-line: #e0664b;
+  --chart-1: #eceded;
+  --chart-2: #a8aeb6;
+  --chart-3: #7d848d;
+  --chart-4: #565c65;
+  --chart-5: #e0664b;
+  --overview-accent-1: #eceded;
+  --overview-accent-2: #8d949c;
+  --overview-accent-3: #e0664b;
+  --sidebar: #121417;
+  --sidebar-foreground: #9aa0a8;
+  --sidebar-primary: #eceded;
+  --sidebar-primary-foreground: #0f1114;
+  --sidebar-accent: #1e2227;
+  --sidebar-accent-foreground: #eceded;
+  --sidebar-border: #24282e;
+  --sidebar-ring: #eceded;
+  --skeleton-base: #1a1d21;
+  --skeleton-highlight: #23262b;
   --shadow-2xs: 0 0 0 0 transparent;
   --shadow-xs: 0 0 0 0 transparent;
   --shadow-sm: 0 0 0 0 transparent;

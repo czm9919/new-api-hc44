@@ -85,10 +85,10 @@ export function Features(_props: FeaturesProps) {
       <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
         <div className='grid gap-10 py-14 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16 lg:py-20'>
           <div className='lg:sticky lg:top-24 lg:self-start'>
-            <div className='text-muted-foreground font-mono text-[11px] tracking-[0.14em] uppercase'>
-              02 — {t('Capabilities')}
+            <div className='type-eyebrow'>
+                <span className='text-accent-line'>02</span> — {t('Capabilities')}
             </div>
-            <h2 className='mt-4 text-[1.9rem] leading-[1.15] font-semibold tracking-[-0.025em] text-balance sm:text-[2.2rem]'>
+            <h2 className='type-display-2 mt-4 text-balance'>
               {t('Everything you need in one console')}
             </h2>
             <p className='text-muted-foreground mt-4 max-w-sm text-[14px] leading-relaxed'>
