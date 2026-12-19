@@ -22,7 +22,6 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 import { useSystemConfigStore } from '@/stores/system-config-store'
@@ -270,68 +269,77 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   }
 
   return (
-    <Card className='hover:ring-foreground/20 h-full min-w-0 gap-3 transition-colors'>
-      <CardHeader className='flex flex-row items-start gap-3'>
+    <article className='group bg-card ring-border/70 hover:ring-primary/35 relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl ring-1 transition-all duration-200 hover:shadow-[0_16px_40px_-18px_rgba(10,89,247,0.35)]'>
+      <div className='from-primary to-primary/40 absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r opacity-0 transition-opacity group-hover:opacity-100' />
+
+      {/* Identity ------------------------------------------------------- */}
+      <div className='flex items-start gap-3 px-4 pt-4 pb-2'>
         <div
           aria-hidden
-          className='bg-muted/50 flex size-10 shrink-0 items-center justify-center rounded-lg'
+          className='bg-primary/[0.07] ring-primary/10 flex size-11 shrink-0 items-center justify-center rounded-xl ring-1'
         >
           {modelIcon || (
-            <span className='text-muted-foreground text-sm font-bold'>
-              {initial}
-            </span>
+            <span className='text-primary text-sm font-bold'>{initial}</span>
           )}
         </div>
         <div className='min-w-0 flex-1'>
-          <h3
-            className='line-clamp-2 font-mono text-[15px] leading-snug font-semibold [overflow-wrap:anywhere]'
-            title={props.model.model_name}
-          >
-            {props.model.model_name}
-          </h3>
-          {props.model.vendor_name && (
-            <p
-              className='text-muted-foreground mt-1 truncate text-xs'
-              title={props.model.vendor_name}
-            >
-              {props.model.vendor_name}
-            </p>
-          )}
-        </div>
-        <CopyButton
-          value={props.model.model_name}
-          tooltip={t('Copy model name')}
-          className='size-7'
-          iconClassName='size-3.5'
-        />
-      </CardHeader>
-      <CardContent className='flex flex-1 flex-col gap-3'>
-        <div className='flex min-w-0 flex-col gap-1.5'>
-          <p className='text-muted-foreground line-clamp-2 text-[13px] leading-5 break-words'>
-            {props.model.description || t('No description available.')}
-          </p>
-          {tags.length > 0 && (
-            <div
-              role='group'
-              aria-label={t('Tags')}
-              className='text-muted-foreground flex min-w-0 items-baseline gap-1.5 text-xs'
-            >
-              <span className='shrink-0'>{t('Tags')}</span>
-              <span className='truncate' title={tags.join(', ')}>
-                {tags.slice(0, 2).join(', ')}
-              </span>
-              {tags.length > 2 && (
-                <span className='shrink-0' title={tags.slice(2).join(', ')}>
-                  +{tags.length - 2}
-                </span>
+          <div className='flex items-start justify-between gap-1.5'>
+            <div className='min-w-0 flex-1'>
+              <h3
+                className='line-clamp-2 text-[15px] leading-snug font-semibold tracking-tight [overflow-wrap:anywhere]'
+                title={props.model.model_name}
+              >
+                {props.model.model_name}
+              </h3>
+              {props.model.vendor_name && (
+                <p
+                  className='text-muted-foreground mt-0.5 truncate text-xs'
+                  title={props.model.vendor_name}
+                >
+                  {props.model.vendor_name}
+                </p>
               )}
             </div>
-          )}
+            <CopyButton
+              value={props.model.model_name}
+              tooltip={t('Copy model name')}
+              className='size-7 shrink-0'
+              iconClassName='size-3.5'
+            />
+          </div>
         </div>
+      </div>
+
+      {/* Description + tags -------------------------------------------- */}
+      <div className='flex min-w-0 flex-1 flex-col gap-2 px-4 pb-3'>
+        <p className='text-muted-foreground line-clamp-2 text-[13px] leading-5 break-words'>
+          {props.model.description || t('No description available.')}
+        </p>
+        {tags.length > 0 && (
+          <div
+            role='group'
+            aria-label={t('Tags')}
+            className='text-muted-foreground flex min-w-0 items-baseline gap-1.5 text-xs'
+          >
+            <span className='text-primary/70 shrink-0'>#</span>
+            <span className='truncate' title={tags.join(', ')}>
+              {tags.slice(0, 2).join(', ')}
+            </span>
+            {tags.length > 2 && (
+              <span className='shrink-0' title={tags.slice(2).join(', ')}>
+                +{tags.length - 2}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Price band ---------------------------------------------------- */}
+      <div className='mx-4 mb-3 rounded-xl bg-[#f5f8ff] px-3.5 py-3 ring-1 ring-[#e3ecfb] dark:bg-white/[0.04] dark:ring-white/10'>
         <div
           role='group'
           aria-label={t('Pricing')}
-          className='mt-auto flex min-w-0 flex-col gap-1.5'
+          className='flex min-w-0 flex-col gap-1.5'
         >
           <ModelBillingModeBadge model={props.model} appearance='caption' />
           {dynamicSummary?.providerCount && (
@@ -347,71 +355,69 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
             {priceSummary}
           </div>
         </div>
-        {(groups.length > 0 || endpoints.length > 0) && (
-          <dl
-            className={cn(
-              'grid min-w-0 grid-cols-2 gap-3 text-xs',
-              (groups.length === 0 || endpoints.length === 0) && 'grid-cols-1'
-            )}
-          >
-            {groups.length > 0 && (
-              <div className='flex min-w-0 items-baseline gap-1.5'>
-                <dt className='text-muted-foreground shrink-0'>
-                  {t('Groups')}
-                </dt>
-                <dd className='flex min-w-0 items-baseline gap-1'>
-                  <span className='truncate' title={groups.join(', ')}>
-                    {groups[0]}
-                  </span>
-                  {groups.length > 1 && (
-                    <span
-                      className='text-muted-foreground shrink-0'
-                      title={groups.slice(1).join(', ')}
-                    >
-                      +{groups.length - 1}
-                    </span>
-                  )}
-                </dd>
-              </div>
-            )}
-            {endpoints.length > 0 && (
-              <div className='flex min-w-0 items-baseline gap-1.5'>
-                <dt className='text-muted-foreground shrink-0'>
-                  {t('Endpoints')}
-                </dt>
-                <dd className='flex min-w-0 items-baseline gap-1'>
-                  <span className='truncate' title={endpoints.join(', ')}>
-                    {endpoints.slice(0, 2).join(', ')}
-                  </span>
-                  {endpoints.length > 2 && (
-                    <span
-                      className='text-muted-foreground shrink-0'
-                      title={endpoints.slice(2).join(', ')}
-                    >
-                      +{endpoints.length - 2}
-                    </span>
-                  )}
-                </dd>
-              </div>
-            )}
-          </dl>
-        )}
-      </CardContent>
-      <CardFooter className='mt-auto border-0 bg-transparent pt-0'>
-        <ModelPerfBadge
-          perf={props.perf}
-          className='border-border/60 border-t pt-2'
+      </div>
+
+      {/* Groups / endpoints -------------------------------------------- */}
+      {(groups.length > 0 || endpoints.length > 0) && (
+        <dl
+          className={cn(
+            'text-muted-foreground grid min-w-0 grid-cols-2 gap-x-3 gap-y-1.5 px-4 pb-3 text-xs',
+            (groups.length === 0 || endpoints.length === 0) && 'grid-cols-1'
+          )}
         >
+          {groups.length > 0 && (
+            <div className='flex min-w-0 items-baseline gap-1.5'>
+              <dt className='shrink-0 opacity-70'>{t('Groups')}</dt>
+              <dd className='flex min-w-0 items-baseline gap-1'>
+                <span className='truncate' title={groups.join(', ')}>
+                  {groups[0]}
+                </span>
+                {groups.length > 1 && (
+                  <span
+                    className='shrink-0 opacity-70'
+                    title={groups.slice(1).join(', ')}
+                  >
+                    +{groups.length - 1}
+                  </span>
+                )}
+              </dd>
+            </div>
+          )}
+          {endpoints.length > 0 && (
+            <div className='flex min-w-0 items-baseline gap-1.5'>
+              <dt className='shrink-0 opacity-70'>{t('Endpoints')}</dt>
+              <dd className='flex min-w-0 items-baseline gap-1'>
+                <span className='truncate' title={endpoints.join(', ')}>
+                  {endpoints.slice(0, 2).join(', ')}
+                </span>
+                {endpoints.length > 2 && (
+                  <span
+                    className='shrink-0 opacity-70'
+                    title={endpoints.slice(2).join(', ')}
+                  >
+                    +{endpoints.length - 2}
+                  </span>
+                )}
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      {/* Perf + details ------------------------------------------------- */}
+      <div className='border-border/60 mt-auto border-t px-4 py-2.5'>
+        <ModelPerfBadge perf={props.perf} className=''>
           <Button
             variant='ghost'
             size='sm'
             onClick={() => props.onClick(props.model.model_name || '')}
+            className='text-primary hover:bg-primary/10 hover:text-primary -mr-1.5 shrink-0 gap-0.5 px-2.5'
           >
             {t('Details')}
             <ChevronRight aria-hidden className='size-3.5' />
           </Button>
         </ModelPerfBadge>
-      </CardFooter>
-    </Card>
+      </div>
+    </article>
   )
 })

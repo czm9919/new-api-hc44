@@ -300,11 +300,11 @@ export function UserLeaderboardSection(props: { period: RankingPeriod }) {
   const data = query.data?.data
 
   return (
-    <section className='bg-card overflow-hidden rounded-lg border'>
+    <section className='bg-card ring-border/70 overflow-hidden rounded-[20px] ring-1'>
       <header className='flex items-start justify-between gap-4 px-5 py-4'>
         <div className='min-w-0 flex-1'>
-          <h2 className='text-foreground inline-flex items-center gap-2 text-base font-semibold'>
-            <Trophy className='text-primary size-4' />
+          <h2 className='text-foreground inline-flex items-center gap-2 text-[15px] font-bold tracking-tight'>
+            <span className='bg-primary/10 text-primary flex size-7 shrink-0 items-center justify-center rounded-lg'><Trophy className='size-3.5' /></span>
             {t('User Leaderboard')}
           </h2>
           <p className='text-muted-foreground mt-1 text-sm'>

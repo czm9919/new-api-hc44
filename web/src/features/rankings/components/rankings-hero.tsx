@@ -35,58 +35,62 @@ type RankingsHeroProps = {
 }
 
 /**
- * Hero strip for the rankings page. Intentionally minimal — title +
- * subtitle + period tabs only.
+ * Hero banner for the rankings page: brand gradient, title, period pill.
  */
 export function RankingsHero(props: RankingsHeroProps) {
   const { t } = useTranslation()
 
   return (
-    <section className='space-y-5'>
-      <div className='space-y-2'>
-        <h1 className='text-[clamp(1.75rem,4vw,2.5rem)] leading-[1.15] font-bold tracking-tight'>
-          {t('Rankings')}
-        </h1>
-        <p className='text-muted-foreground/80 max-w-2xl text-sm'>
-          {t(
-            'Discover the most-used models and rising vendors on the platform, updated from live usage data.'
-          )}
-        </p>
-      </div>
-
-      {/* Underline tabs for period — clean and unobtrusive. */}
+    <section className='relative overflow-hidden rounded-[24px] bg-[linear-gradient(115deg,#0b2f8f_0%,#0a59f7_52%,#2f8cff_100%)] text-white shadow-[0_18px_48px_-24px_rgba(10,89,247,0.6)]'>
       <div
-        role='tablist'
-        aria-label={t('Period')}
-        className='border-border/60 flex items-center border-b'
-      >
-        {PERIODS.map((p) => {
-          const isActive = props.period === p.id
-          return (
-            <button
-              key={p.id}
-              role='tab'
-              type='button'
-              aria-selected={isActive}
-              onClick={() => props.onPeriodChange(p.id)}
-              className={cn(
-                'focus-visible:ring-ring/40 relative -mb-px rounded-sm px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none',
-                isActive
-                  ? 'text-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              {t(p.labelKey)}
-              <span
-                aria-hidden
+        aria-hidden
+        className='pointer-events-none absolute -top-20 right-16 size-64 rounded-full bg-white/10 blur-3xl'
+      />
+      <div
+        aria-hidden
+        className='pointer-events-none absolute -bottom-24 left-1/3 size-64 rounded-full bg-cyan-300/15 blur-3xl'
+      />
+      <div className='relative flex flex-col gap-6 px-6 py-9 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:py-10'>
+        <div className='max-w-2xl space-y-2.5'>
+          <span className='inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium tracking-wide text-white/90'>
+            {t('Live usage signals')}
+          </span>
+          <h1 className='text-[clamp(1.9rem,4vw,2.6rem)] leading-[1.15] font-bold tracking-tight'>
+            {t('Rankings')}
+          </h1>
+          <p className='max-w-xl text-sm leading-relaxed text-white/75 sm:text-[15px]'>
+            {t(
+              'Discover the most-used models and rising vendors on the platform, updated from live usage data.'
+            )}
+          </p>
+        </div>
+
+        <div
+          role='tablist'
+          aria-label={t('Period')}
+          className='inline-flex shrink-0 items-center gap-1 self-start rounded-full bg-white/12 p-1 ring-1 ring-white/20 backdrop-blur-sm sm:self-auto'
+        >
+          {PERIODS.map((p) => {
+            const isActive = props.period === p.id
+            return (
+              <button
+                key={p.id}
+                role='tab'
+                type='button'
+                aria-selected={isActive}
+                onClick={() => props.onPeriodChange(p.id)}
                 className={cn(
-                  'bg-foreground absolute inset-x-3 -bottom-px h-[2px] rounded-full transition-opacity',
-                  isActive ? 'opacity-100' : 'opacity-0'
+                  'focus-visible:ring-white/60 rounded-full px-4 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                  isActive
+                    ? 'bg-white text-[#0a46c4] shadow-sm'
+                    : 'text-white/80 hover:bg-white/10 hover:text-white'
                 )}
-              />
-            </button>
-          )
-        })}
+              >
+                {t(p.labelKey)}
+              </button>
+            )
+          })}
+        </div>
       </div>
     </section>
   )

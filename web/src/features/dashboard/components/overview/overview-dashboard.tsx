@@ -282,7 +282,7 @@ function RequestPreview(props: {
       initial={shouldReduceMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
       animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
       transition={MOTION_TRANSITION.slow}
-      className='bg-card relative overflow-hidden rounded-lg border p-3'
+      className='bg-card text-foreground relative overflow-hidden rounded-xl border p-3 shadow-xs'
     >
 
       <div className='flex items-center justify-between gap-3 border-b pb-3'>
@@ -597,24 +597,28 @@ export function OverviewDashboard() {
           <div id={setupGuideId} hidden={!setupGuideExpanded}>
             {setupGuideExpanded && (
               <CardStaggerContainer className='grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]'>
-                <CardStaggerItem className='bg-card border-border/70 h-full overflow-hidden rounded-[20px] border shadow-xs'>
+                <CardStaggerItem className='relative h-full overflow-hidden rounded-[20px] bg-[linear-gradient(115deg,#0b2f8f_0%,#0a59f7_52%,#2f8cff_100%)] shadow-[0_18px_48px_-24px_rgba(10,89,247,0.65)]'>
+                  <div
+                    aria-hidden
+                    className='pointer-events-none absolute -top-24 right-24 size-64 rounded-full bg-white/10 blur-3xl'
+                  />
                   <div className='relative h-full overflow-hidden p-4 sm:p-5'>
                     <SetupGuideBackdrop />
                     <div className='relative grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]'>
                       <div className='flex min-w-0 flex-col gap-5'>
                         <div className='flex flex-wrap items-start justify-between gap-3'>
                           <div className='flex max-w-2xl flex-col gap-1'>
-                            <div className='text-primary flex items-center gap-2 text-xs font-semibold'>
+                            <div className='flex items-center gap-2 text-xs font-semibold text-white/85'>
                               <ListChecks
                                 className='size-3.5'
                                 aria-hidden='true'
                               />
                               {t('Get started')}
                             </div>
-                            <h3 className='text-2xl font-bold tracking-tight sm:text-[1.75rem]'>
+                            <h3 className='text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]'>
                               {t('Build on your API gateway in minutes')}
                             </h3>
-                            <p className='text-muted-foreground max-w-xl text-sm leading-relaxed'>
+                            <p className='max-w-xl text-sm leading-relaxed text-white/70'>
                               {t(
                                 'A focused home for keys, balance, routing, and service health.'
                               )}
@@ -624,6 +628,7 @@ export function OverviewDashboard() {
                             <Button
                               variant='outline'
                               size='sm'
+                              className='border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white'
                               aria-expanded={setupGuideExpanded}
                               aria-controls={setupGuideId}
                               onClick={handleSetupGuideToggle}
@@ -631,14 +636,18 @@ export function OverviewDashboard() {
                               <ChevronUp data-icon='inline-start' />
                               {t('Hide setup guide')}
                             </Button>
-                            <Button size='sm' render={<Link to='/keys' />}>
+                            <Button
+                              size='sm'
+                              className='bg-white text-primary shadow-sm hover:bg-white/90'
+                              render={<Link to='/keys' />}
+                            >
                               <KeyRound data-icon='inline-start' />
                               {t('Create API Key')}
                             </Button>
                           </div>
                         </div>
 
-                        <ol className='border-border/60 bg-muted/30 rounded-2xl border p-2'>
+                        <ol className='text-foreground rounded-2xl bg-white p-2 shadow-[0_10px_28px_-16px_rgba(3,20,60,0.45)]'>
                           {startSteps.map((step, index) => (
                             <StartStepItem
                               key={step.title}

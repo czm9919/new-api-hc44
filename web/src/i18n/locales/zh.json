@@ -8566,6 +8566,13 @@
     "AetherGate model catalog": "AetherGate 模型目录",
     "Available models": "可用模型",
     "Providers": "供应商",
-    "AI Workspace": "AI 工坊"
+    "AI Workspace": "AI 工坊",
+    "Live usage signals": "实时用量信号",
+    "One OpenAI-compatible endpoint": "单一 OpenAI 兼容端点",
+    "Policy routing, quotas and metering": "策略路由、额度与计量",
+    "AI providers": "模型供应商",
+    "OpenAI · Anthropic · Gemini · more": "OpenAI · Anthropic · Gemini 等",
+    "Policy routing & failover": "策略路由与故障转移",
+    "Metering & audit": "计量与审计"
   }
 }

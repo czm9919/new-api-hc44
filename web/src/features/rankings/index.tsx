@@ -64,14 +64,14 @@ export function Rankings() {
   return (
     <PublicLayout showMainContainer={false}>
       <div className='relative'>
-        <PageTransition className='relative mx-auto w-full max-w-[1280px] space-y-8 px-3 pt-16 pb-10 sm:px-6 sm:pt-20 sm:pb-12 xl:px-8'>
+        <PageTransition className='relative mx-auto w-full max-w-6xl space-y-4 px-4 pt-8 pb-12 sm:px-6 lg:px-8'>
           <RankingsHero period={period} onPeriodChange={handlePeriodChange} />
 
-          {/* 价格榜（hc41）：只依赖本站定价，用量数据为空时也照常展示。 */}
-          <PricingLeaderboardSection />
-
-          {/* 用户消耗榜（hc47）：独立接口，公开可看榜，登录后显示「我的排名」。 */}
-          <UserLeaderboardSection period={period} />
+          {/* 价格榜与用户榜：双栏并排，不依赖用量快照。 */}
+          <div className='grid items-start gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]'>
+            <PricingLeaderboardSection />
+            <UserLeaderboardSection period={period} />
+          </div>
 
           <SnapshotSections
             isLoading={rankingsQuery.isLoading}
