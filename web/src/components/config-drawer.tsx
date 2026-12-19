@@ -269,22 +269,32 @@ function PresetConfig() {
           >
             <div
               className={cn(
-                'ring-border relative h-12 rounded-md ring-[1px] transition',
-                'group-data-checked:ring-primary group-data-checked:shadow-md',
-                'group-focus-visible:ring-2',
-                'group-hover:ring-primary/60'
+                'ring-border relative h-12 overflow-hidden rounded-sm ring-1 transition',
+                'group-data-checked:ring-foreground group-data-checked:ring-2',
+                'group-focus-visible:ring-2 group-focus-visible:ring-foreground/40',
+                'group-hover:ring-foreground/40'
               )}
             >
-              <div
-                aria-hidden='true'
-                className='absolute inset-0 rounded-md'
-                style={{
-                  background:
-                    preset.value === 'default'
-                      ? 'linear-gradient(135deg, oklch(0.28 0 0) 0%, oklch(0.55 0 0) 55%, oklch(0.95 0 0) 100%)'
-                      : `linear-gradient(135deg, ${preset.swatches[0]} 0%, ${preset.swatches[1] ?? preset.swatches[0]} 100%)`,
-                }}
-              />
+              <div aria-hidden='true' className='absolute inset-0 flex'>
+                <span
+                  className='h-full flex-1'
+                  style={{
+                    backgroundColor:
+                      preset.value === 'default'
+                        ? 'oklch(0.28 0 0)'
+                        : preset.swatches[0],
+                  }}
+                />
+                <span
+                  className='h-full flex-1'
+                  style={{
+                    backgroundColor:
+                      preset.value === 'default'
+                        ? 'oklch(0.95 0 0)'
+                        : (preset.swatches[1] ?? preset.swatches[0]),
+                  }}
+                />
+              </div>
               <CircleCheck
                 className={cn(
                   'fill-primary absolute top-0 right-0 z-10 size-5 translate-x-1/2 -translate-y-1/2 stroke-white',

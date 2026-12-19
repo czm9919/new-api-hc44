@@ -248,10 +248,6 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
-@utility faded-bottom {
-  @apply after:pointer-events-none after:absolute after:start-0 after:bottom-0 after:hidden after:h-32 after:w-full after:rounded-b-2xl after:bg-[linear-gradient(180deg,_transparent_10%,_var(--background)_70%)] md:after:block;
-}
-
 .CollapsibleContent {
   overflow: hidden;
 }
@@ -284,11 +280,6 @@ For commercial licensing, please contact support@quantumnous.com
 
 /* Launch UI Animations and Effects - Matching Template Exactly */
 @layer utilities {
-  /* Gradient utilities */
-  .bg-radial {
-    background-image: radial-gradient(var(--tw-gradient-stops));
-  }
-
   /* Flat surface tiers. The legacy `glass-*` names are kept as aliases so
    * existing markup keeps working, but every tier is now a plain card
    * surface with a hairline border — no gradients, no translucency. */
@@ -394,15 +385,10 @@ For commercial licensing, please contact support@quantumnous.com
     0% {
       opacity: 0;
       transform: translateY(1rem);
-      filter: blur(0.5rem);
-    }
-    50% {
-      filter: blur(0);
     }
     100% {
       opacity: 1;
       transform: translateY(0);
-      filter: blur(0);
     }
   }
 
@@ -630,58 +616,16 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
-/* ── Auto group flowing border ── */
-@property --auto-group-flow-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes auto-group-flow-border-travel {
-  to {
-    --auto-group-flow-angle: 360deg;
-  }
-}
-
-/* Border-only effect: the conic gradient covers the whole layer, but the
- * two-layer mask (content-box XOR full box) keeps only a `padding`-wide
- * ring visible, so the highlight hugs the rounded perimeter. Animating
- * the gradient's start angle makes the bright segment travel around all
- * four edges and corners without touching the interior. */
+/* Auto group: static 1px frame instead of an animated conic gradient. */
 .auto-group-flow-border {
-  padding: 1.5px;
+  padding: 1px;
   border-radius: inherit;
-  background: conic-gradient(
-    from var(--auto-group-flow-angle),
-    transparent 0deg,
-    transparent 240deg,
-    color-mix(in oklch, var(--primary) 45%, transparent) 300deg,
-    var(--primary) 342deg,
-    transparent 360deg
-  );
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: auto-group-flow-border-travel 3.2s linear infinite;
+  background: var(--primary);
 }
-
 .auto-group-flow-border-subtle {
   padding: 1px;
-  background: conic-gradient(
-    from var(--auto-group-flow-angle),
-    transparent 0deg 300deg,
-    color-mix(in oklch, var(--primary) 30%, transparent) 318deg,
-    var(--primary) 348deg,
-    transparent 360deg
-  );
-  animation-duration: 3s;
+  background: var(--border);
 }
-
 @media (prefers-reduced-motion: reduce) {
   .auto-group-flow-border {
     display: none;
@@ -689,8 +633,8 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * AetherGate — HarmonyOS-style surface layer
- * Clean white cards on a cool mist canvas, one blue accent, soft elevation.
+ * AetherGate — flat minimal surface layer
+ * Paper-white canvas, hairline rules, single ink accent, zero elevation.
  * ──────────────────────────────────────────────────────────────────────── */
 ::selection {
   background: var(--primary);
@@ -711,33 +655,25 @@ samp {
   letter-spacing: 0.02em;
 }
 
-/* Hero wash: faint morning-blue sky fading into the canvas. */
+/* Flat canvas: no wash, no gradient. Sections are separated by rules. */
 @utility hw-hero {
-  background:
-    radial-gradient(60rem 28rem at 78% -6rem, rgba(79, 70, 229, 0.14), transparent 65%),
-    linear-gradient(180deg, #e9f2ff 0%, #f4f8ff 42%, var(--background) 100%);
+  background: var(--background);
 }
 .dark .hw-hero {
-  background:
-    radial-gradient(60rem 28rem at 78% -6rem, rgba(61, 126, 255, 0.18), transparent 65%),
-    linear-gradient(180deg, #142036 0%, #10141c 46%, var(--background) 100%);
+  background: var(--background);
 }
 
-/* Auth page backdrop: soft sky at the top, pure canvas below. */
+/* Auth page backdrop: identical flat canvas. */
 @utility hw-auth {
-  background:
-    radial-gradient(48rem 24rem at 50% -8rem, rgba(79, 70, 229, 0.13), transparent 70%),
-    var(--background);
+  background: var(--background);
 }
 .dark .hw-auth {
-  background:
-    radial-gradient(48rem 24rem at 50% -8rem, rgba(61, 126, 255, 0.16), transparent 70%),
-    var(--background);
+  background: var(--background);
 }
 
-/* ── Aether Studio · 浅色工作台侧栏 ────────────────────────────────────
- * 白底 + 右侧细边框，激活态为浅紫底 + 靛蓝字 + 左指示条。
- * 彻底移除深色渐变与场景换色，让控制台回归克制的现代 SaaS 质感。 */
+/* ── AetherGate · 扁平极简侧栏 ──────────────────────────────────────────
+ * 纸白底 + 一道发丝线。激活项只靠一条墨色竖线 + 加粗字重表示，
+ * 不铺底色、不画圆角胶囊、不加任何阴影或渐变。 */
 [data-sidebar='sidebar'] {
   background-image: none;
   background-color: var(--sidebar);
@@ -750,29 +686,31 @@ samp {
 }
 [data-slot='sidebar-group-label'] {
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
+  font-size: 10px;
   color: var(--muted-foreground);
-  opacity: 0.75;
+  opacity: 0.9;
 }
 [data-slot='sidebar-menu-button'],
 [data-slot='sidebar-menu-sub-button'] {
   color: var(--sidebar-foreground);
+  border-radius: 3px;
   transition:
-    background-color 160ms ease,
-    color 160ms ease;
+    background-color 120ms linear,
+    color 120ms linear;
 }
 [data-slot='sidebar-menu-button']:hover,
 [data-slot='sidebar-menu-sub-button']:hover {
-  background-color: color-mix(in srgb, var(--primary) 6%, transparent);
+  background-color: var(--sidebar-accent);
   color: var(--foreground);
 }
 
-/* 激活态：圆角浅紫底 + 靛蓝字 + 左侧 3px 指示条（而非亮蓝胶囊）。 */
+/* 激活态：极淡底 + 墨色字 + 左侧 2px 实线。 */
 [data-slot='sidebar-menu-button'][data-active]:not([data-active='false']),
 [data-slot='sidebar-menu-button'][data-active]:not([data-active='false']):hover {
   background-color: var(--sidebar-accent);
   background-image: none;
-  color: var(--sidebar-accent-foreground);
+  color: var(--foreground);
   font-weight: 600;
   box-shadow: none;
 }
@@ -780,19 +718,37 @@ samp {
   content: '';
   position: absolute;
   inset-inline-start: 0;
-  top: 20%;
-  bottom: 20%;
-  width: 3px;
-  border-radius: 999px;
-  background-color: var(--primary);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 0;
+  background-color: var(--foreground);
+}
+[data-slot='sidebar-menu-button'] > svg,
+[data-slot='sidebar-menu-sub-button'] > svg {
+  opacity: 0.75;
+}
+[data-slot='sidebar-menu-button'][data-active]:not([data-active='false']) > svg {
+  opacity: 1;
 }
 
-/* 顶栏图标按钮在有色背景上保持可读（公共站分段栏等场景仍可能用到）。 */
-
-.hc-header-dark [data-slot='button'] {
-  color: rgba(255, 255, 255, 0.88);
+/* ── AetherGate · 扁平极简 toast ────────────────────────────────────────
+ * 一条发丝线 + 纸白底，不投影、不放大圆角、不着色底。 */
+[data-sonner-toast] {
+  border-radius: var(--radius) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
 }
-.hc-header-dark [data-slot='button']:hover {
-  background-color: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+[data-sonner-toast]::after,
+[data-sonner-toast]::before {
+  box-shadow: none !important;
+}
+[data-sonner-toast][data-styled='true'] [data-title] {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+[data-sonner-toast][data-styled='true'] [data-description] {
+  color: var(--muted-foreground);
 }

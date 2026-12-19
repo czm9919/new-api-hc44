@@ -60,6 +60,6 @@ export const MOBILE_DRAWER_ANIMATION = {
 export const MOBILE_DRAWER_CONFIG = {
   overlayTransitionDuration: 0.2,
   drawerClassName:
-    'fixed inset-x-0 bottom-3 z-50 mx-auto w-[95%] rounded-xl border border-border bg-background p-4 shadow-lg md:hidden',
-  overlayClassName: 'fixed inset-0 z-40 bg-black/50 backdrop-blur-sm',
+    'fixed inset-x-0 bottom-3 z-50 mx-auto w-[95%] rounded-md border border-border bg-background p-4 shadow-lg md:hidden',
+  overlayClassName: 'bg-foreground/25 fixed inset-0 z-40',
 } as const

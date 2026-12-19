@@ -19,7 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 'use client'
 
 import { motion } from 'motion/react'
-import { type CSSProperties, type ElementType, memo, useMemo } from 'react'
+import { type ElementType, memo } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -27,43 +27,35 @@ export type TextShimmerProps = {
   children: string
   as?: ElementType
   className?: string
+  /** Kept for API compatibility; flat mode uses a single opacity pulse. */
   duration?: number
+  /** Kept for API compatibility; unused in flat mode. */
   spread?: number
 }
 
 const MotionP = motion.p
 
+/**
+ * Flat streaming indicator.
+ *
+ * The upstream implementation swept a gradient across the glyphs. The flat
+ * design language forbids gradient fills, so the streaming state is expressed
+ * with a plain opacity pulse instead: same affordance, no decorative fill.
+ */
 const ShimmerComponent = ({
   children,
   className,
   duration = 2,
-  spread = 2,
 }: TextShimmerProps) => {
-  const dynamicSpread = useMemo(
-    () => (children?.length ?? 0) * spread,
-    [children, spread]
-  )
-
   return (
     <MotionP
-      animate={{ backgroundPosition: '0% center' }}
-      className={cn(
-        'relative inline-block bg-[length:250%_100%,auto] bg-clip-text text-transparent',
-        '[background-repeat:no-repeat,padding-box] [--bg:linear-gradient(90deg,#0000_calc(50%-var(--spread)),var(--color-background),#0000_calc(50%+var(--spread)))]',
-        className
-      )}
-      initial={{ backgroundPosition: '100% center' }}
-      style={
-        {
-          '--spread': `${dynamicSpread}px`,
-          backgroundImage:
-            'var(--bg), linear-gradient(var(--color-muted-foreground), var(--color-muted-foreground))',
-        } as CSSProperties
-      }
+      animate={{ opacity: [1, 0.42, 1] }}
+      className={cn('text-muted-foreground inline-block', className)}
+      initial={{ opacity: 1 }}
       transition={{
         repeat: Number.POSITIVE_INFINITY,
         duration,
-        ease: 'linear',
+        ease: 'easeInOut',
       }}
     >
       {children}

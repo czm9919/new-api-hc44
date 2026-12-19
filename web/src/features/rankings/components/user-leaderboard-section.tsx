@@ -150,7 +150,7 @@ function BoardTable(props: { rows: UserRankingEntry[] }) {
   return (
     <div className='hover-scrollbar max-h-[520px] overflow-y-auto rounded-md border'>
       <table className='w-full border-collapse text-sm'>
-        <thead className='bg-muted/40 sticky top-0 z-10 backdrop-blur'>
+        <thead className='bg-muted/40 border-border sticky top-0 z-10 border-b'>
           <tr className='text-muted-foreground text-left text-xs'>
             <th className='w-14 px-3 py-2 text-right font-medium'>
               {t('Rank')}
@@ -300,7 +300,7 @@ export function UserLeaderboardSection(props: { period: RankingPeriod }) {
   const data = query.data?.data
 
   return (
-    <section className='bg-card ring-border/70 overflow-hidden rounded-[20px] ring-1'>
+    <section className='bg-card border-border overflow-hidden rounded-md border'>
       <header className='flex items-start justify-between gap-4 px-5 py-4'>
         <div className='min-w-0 flex-1'>
           <h2 className='text-foreground inline-flex items-center gap-2 text-[15px] font-bold tracking-tight'>

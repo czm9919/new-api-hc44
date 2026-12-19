@@ -161,25 +161,18 @@ export function Pricing() {
   return (
     <PublicLayout showMainContainer={false}>
       <div className='relative'>
-        <div className='relative overflow-hidden bg-[linear-gradient(118deg,#3730a3_0%,#4f46e5_48%,#6366f1_100%)] text-white'>
-          <div
-            aria-hidden
-            className='pointer-events-none absolute -top-24 right-10 size-72 rounded-full bg-white/10 blur-3xl'
-          />
-          <div
-            aria-hidden
-            className='pointer-events-none absolute -bottom-28 left-24 size-64 rounded-full bg-cyan-300/15 blur-3xl'
-          />
-          <PageTransition className='relative mx-auto w-full max-w-6xl px-4 pt-10 pb-9 sm:px-6 sm:pt-12 lg:px-8'>
-            <div className='flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between'>
+        {/* 目录页头（flat）：一行等宽小标 + 大标题 + 计数，底部一道线。 */}
+        <div className='border-border border-b'>
+          <PageTransition className='mx-auto w-full max-w-6xl px-4 pt-10 pb-6 sm:px-6 lg:px-8'>
+            <div className='flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between'>
               <div className='min-w-0 max-w-2xl'>
-                <span className='inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium tracking-wide text-white/90'>
+                <div className='text-muted-foreground font-mono text-[11px] tracking-[0.14em] uppercase'>
                   {t('AetherGate model catalog')}
-                </span>
-                <h1 className='mt-3 text-[clamp(1.9rem,4vw,2.75rem)] leading-[1.15] font-bold tracking-tight'>
+                </div>
+                <h1 className='mt-3 text-[clamp(1.8rem,3.4vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]'>
                   {t('Model Square')}
                 </h1>
-                <p className='mt-2.5 max-w-xl text-sm leading-relaxed text-white/75 sm:text-[15px]'>
+                <p className='text-muted-foreground mt-3 max-w-xl text-[13.5px] leading-relaxed'>
                   {t(
                     'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
                   )}
@@ -191,27 +184,27 @@ export function Pricing() {
                   placeholder={t(
                     'Search model name, provider, endpoint, or tag...'
                   )}
-                  className='mt-5 max-w-2xl [&_input]:h-11 [&_input]:rounded-xl [&_input]:border-white/25 [&_input]:bg-white/95 [&_input]:shadow-[0_10px_28px_rgba(3,20,60,0.28)] [&_input]:focus:bg-white'
+                  className='mt-5 max-w-lg [&_input]:h-9 [&_input]:rounded-sm'
                 />
               </div>
-              <div className='flex shrink-0 gap-3'>
-                <div className='min-w-[112px] rounded-2xl bg-white/12 px-4 py-3 ring-1 ring-white/20 backdrop-blur-sm'>
-                  <div className='text-[11px] font-medium tracking-wide text-white/65'>
+              <dl className='border-border flex shrink-0 gap-0 divide-x border-y lg:border-y-0 lg:border-t'>
+                <div className='py-3 pr-6 lg:py-0'>
+                  <dt className='text-muted-foreground text-[10.5px] tracking-[0.08em] uppercase'>
                     {t('Available models')}
-                  </div>
-                  <div className='mt-1 text-2xl leading-none font-bold tabular-nums'>
+                  </dt>
+                  <dd className='mt-1 font-mono text-[22px] leading-none font-medium tabular-nums'>
                     {models?.length || 0}
-                  </div>
+                  </dd>
                 </div>
-                <div className='min-w-[112px] rounded-2xl bg-white/12 px-4 py-3 ring-1 ring-white/20 backdrop-blur-sm'>
-                  <div className='text-[11px] font-medium tracking-wide text-white/65'>
+                <div className='py-3 pl-6 lg:py-0'>
+                  <dt className='text-muted-foreground text-[10.5px] tracking-[0.08em] uppercase'>
                     {t('Providers')}
-                  </div>
-                  <div className='mt-1 text-2xl leading-none font-bold tabular-nums'>
+                  </dt>
+                  <dd className='mt-1 font-mono text-[22px] leading-none font-medium tabular-nums'>
                     {(vendors || []).length}
-                  </div>
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </div>
           </PageTransition>
         </div>

@@ -26,7 +26,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useStatus } from '@/hooks/use-status'
 import { isHttpUrl, isLikelyHtml } from '@/lib/content-format'
 import { DEFAULT_LOGO, DEFAULT_SYSTEM_NAME } from '@/lib/constants'
-import { cn } from '@/lib/utils'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
 import { getAboutContent } from './api'
@@ -76,85 +75,65 @@ function EmptyAboutState() {
   return (
     <div className='relative'>
       {/* Brand hero ---------------------------------------------------- */}
-      <div className='relative overflow-hidden bg-[linear-gradient(118deg,#312e81_0%,#4f46e5_50%,#818cf8_100%)] text-white'>
-        <div
-          aria-hidden
-          className='pointer-events-none absolute -top-28 right-8 size-80 rounded-full bg-white/10 blur-3xl'
-        />
-        <div
-          aria-hidden
-          className='pointer-events-none absolute -bottom-32 left-1/4 size-72 rounded-full bg-cyan-300/15 blur-3xl'
-        />
-        <div className='relative mx-auto max-w-6xl px-4 pt-14 pb-16 sm:px-6 lg:px-8'>
+      <div className='border-border border-b'>
+        <div className='mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6 lg:px-8 lg:pt-16'>
           <div className='max-w-3xl'>
-            <div className='flex items-center gap-3'>
+            <div className='text-muted-foreground flex items-center gap-3 font-mono text-[11px] tracking-[0.14em] uppercase'>
               <img
                 src={DEFAULT_LOGO}
                 alt={DEFAULT_SYSTEM_NAME}
-                className='size-12 rounded-[14px] object-cover shadow-[0_10px_24px_rgba(3,20,60,0.35)] ring-1 ring-white/30'
+                className='border-border size-8 rounded-sm border object-cover'
               />
-              <span className='inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium tracking-wide text-white/90'>
-                {t('About')}
-              </span>
+              {t('About')}
             </div>
-            <h1 className='mt-6 text-4xl font-bold tracking-tight sm:text-5xl'>
+            <h1 className='mt-5 text-[2.2rem] leading-[1.06] font-semibold tracking-[-0.035em] sm:text-[3rem]'>
               {DEFAULT_SYSTEM_NAME}
             </h1>
-            <p className='font-display mt-4 max-w-2xl text-xl leading-snug text-white/90 text-balance sm:text-[1.6rem]'>
+            <p className='font-display mt-4 max-w-2xl text-[1.15rem] leading-[1.45] tracking-[-0.01em] text-balance sm:text-[1.35rem]'>
               {t('The unified relay layer for modern AI applications.')}
             </p>
-            <p className='mt-4 max-w-2xl text-[15px] leading-relaxed text-white/75'>
+            <p className='text-muted-foreground mt-3 max-w-2xl text-[13.5px] leading-relaxed'>
               {t(
                 'AetherGate routes, governs and meters model traffic across your upstream providers behind a single compatible endpoint.'
               )}
             </p>
-            <div className='mt-6 flex flex-wrap items-center gap-2.5'>
+            <dl className='border-border mt-8 grid grid-cols-2 gap-px border-t sm:grid-cols-4'>
               {[
-                t('OpenAI-compatible API'),
-                t('Policy routing & failover'),
-                t('Metering & audit'),
+                { k: t('Compatible API'), v: 'v1' },
+                { k: t('Policy routing'), v: 'pool' },
+                { k: t('Metering & audit'), v: 'ledger' },
+                { k: t('Version'), v: version || '—' },
               ].map((item) => (
-                <span
-                  key={item}
-                  className='inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-xs font-medium text-white/90 ring-1 ring-white/15'
-                >
-                  <span className='size-1.5 rounded-full bg-cyan-300' />
-                  {item}
-                </span>
+                <div key={item.k} className='py-3.5 pr-4'>
+                  <dt className='text-muted-foreground text-[10.5px] tracking-[0.06em] uppercase'>
+                    {item.k}
+                  </dt>
+                  <dd className='mt-1 font-mono text-[12px] tracking-tight'>
+                    {item.v}
+                  </dd>
+                </div>
               ))}
-              {version && (
-                <span className='font-code rounded-full bg-black/20 px-3 py-1.5 text-[11px] text-white/80'>
-                  {version}
-                </span>
-              )}
-            </div>
+            </dl>
           </div>
         </div>
       </div>
 
       {/* Relay line ---------------------------------------------------- */}
       <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
-        <div className='border-border/70 bg-card relative -mt-8 grid gap-4 rounded-[24px] border p-4 shadow-[0_18px_40px_-24px_rgba(16,24,40,0.25)] sm:grid-cols-3 sm:p-5'>
-          {stages.map((stage, index) => (
+        <div className='border-border grid border-b sm:grid-cols-3'>
+          {stages.map((stage) => (
             <div
               key={stage.step}
-              className='bg-muted/40 relative flex items-start gap-3 rounded-2xl px-4 py-4'
+              className='border-border flex items-start gap-3 py-5 sm:pr-6 sm:[&:not(:last-child)]:border-r sm:[&:not(:first-child)]:pl-6'
             >
-              <span
-                className={cn(
-                  'font-code flex size-9 shrink-0 items-center justify-center rounded-xl text-xs font-semibold',
-                  index === 1
-                    ? 'bg-primary text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.7)]'
-                    : 'bg-primary/10 text-primary'
-                )}
-              >
+              <span className='text-muted-foreground font-mono text-[11px] tabular-nums'>
                 {stage.step}
               </span>
               <div className='min-w-0'>
-                <div className='text-foreground text-sm font-semibold'>
+                <div className='text-[13px] font-semibold tracking-tight'>
                   {stage.title}
                 </div>
-                <div className='text-muted-foreground mt-1 text-xs leading-relaxed'>
+                <div className='text-muted-foreground mt-1 text-[11.5px] leading-relaxed'>
                   {stage.desc}
                 </div>
               </div>
@@ -163,21 +142,22 @@ function EmptyAboutState() {
         </div>
 
         {/* Pillars ----------------------------------------------------- */}
-        <div className='mt-10 grid gap-4 sm:grid-cols-3'>
+        <div className='border-border grid border-b sm:grid-cols-3'>
           {pillars.map((p) => {
             const Icon = p.icon
             return (
               <div
                 key={p.title}
-                className='border-border/70 bg-card rounded-[20px] border p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04)]'
+                className='border-border py-6 sm:pr-6 sm:[&:not(:last-child)]:border-r sm:[&:not(:first-child)]:pl-6'
               >
-                <span className='bg-primary/10 text-primary flex size-11 items-center justify-center rounded-xl'>
-                  <Icon className='size-5' aria-hidden='true' />
-                </span>
-                <h2 className='mt-4 text-base font-semibold tracking-tight'>
+                <Icon
+                  className='text-muted-foreground size-4'
+                  aria-hidden='true'
+                />
+                <h2 className='mt-3 text-[13.5px] font-semibold tracking-tight'>
                   {p.title}
                 </h2>
-                <p className='text-muted-foreground mt-2 text-sm leading-relaxed'>
+                <p className='text-muted-foreground mt-1.5 text-[12.5px] leading-relaxed'>
                   {p.desc}
                 </p>
               </div>
@@ -185,7 +165,7 @@ function EmptyAboutState() {
           })}
         </div>
 
-        <div className='border-border/70 text-muted-foreground mt-10 border-t pt-6 text-center text-xs leading-relaxed'>
+        <div className='text-muted-foreground py-6 font-mono text-[10.5px] leading-relaxed tracking-[0.04em]'>
           &copy; {currentYear} {DEFAULT_SYSTEM_NAME} · {t('One gate for every model.')}
         </div>
       </div>

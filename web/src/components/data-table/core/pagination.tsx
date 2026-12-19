@@ -114,7 +114,7 @@ export function DataTablePagination<TData>({
               table.setPageSize(Number(value))
             }}
           >
-            <SelectTrigger className='text-foreground h-8 w-[68px] rounded-full text-xs font-medium tabular-nums'>
+            <SelectTrigger className='text-foreground h-8 w-[68px] rounded-sm font-mono text-[11.5px] tabular-nums'>
               <SelectValue placeholder={pageSize} />
             </SelectTrigger>
             <SelectContent side='top' alignItemWithTrigger={false}>
@@ -133,7 +133,7 @@ export function DataTablePagination<TData>({
       <div className='flex items-center gap-1.5'>
         <Button
           variant='ghost'
-          className='text-muted-foreground hover:text-foreground disabled:text-muted-foreground/40 size-8 rounded-full p-0'
+          className='text-muted-foreground hover:text-foreground disabled:text-muted-foreground/40 size-8 rounded-sm p-0'
           onClick={() => table.setPageIndex(0)}
           disabled={!table.getCanPreviousPage()}
         >
@@ -142,19 +142,19 @@ export function DataTablePagination<TData>({
         </Button>
         <Button
           variant='ghost'
-          className='text-muted-foreground hover:text-foreground disabled:text-muted-foreground/40 size-8 rounded-full p-0'
+          className='text-muted-foreground hover:text-foreground disabled:text-muted-foreground/40 size-8 rounded-sm p-0'
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
           <span className='sr-only'>{t('Go to previous page')}</span>
           <ChevronLeftIcon className='h-4 w-4' />
         </Button>
-        <span className='bg-primary/10 text-primary min-w-14 rounded-full px-3 py-1 text-center text-xs font-semibold tabular-nums'>
+        <span className='border-border bg-muted/60 text-foreground min-w-14 rounded-sm border px-3 py-1 text-center font-mono text-[11.5px] tabular-nums'>
           {currentPage} / {Math.max(1, totalPages)}
         </span>
         <Button
           variant='ghost'
-          className='text-muted-foreground hover:text-foreground disabled:text-muted-foreground/40 size-8 rounded-full p-0'
+          className='text-muted-foreground hover:text-foreground disabled:text-muted-foreground/40 size-8 rounded-sm p-0'
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
         >
@@ -163,7 +163,7 @@ export function DataTablePagination<TData>({
         </Button>
         <Button
           variant='ghost'
-          className='text-muted-foreground hover:text-foreground disabled:text-muted-foreground/40 size-8 rounded-full p-0'
+          className='text-muted-foreground hover:text-foreground disabled:text-muted-foreground/40 size-8 rounded-sm p-0'
           onClick={() => table.setPageIndex(table.getPageCount() - 1)}
           disabled={!table.getCanNextPage()}
         >

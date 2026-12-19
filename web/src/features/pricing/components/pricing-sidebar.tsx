@@ -91,9 +91,9 @@ function FilterChip(props: {
       aria-pressed={props.active}
       title={props.option.label}
       className={cn(
-        'inline-flex h-7 max-w-full items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors',
+        'inline-flex h-6 max-w-full items-center gap-1.5 rounded-sm border px-2 text-[11.5px] font-medium transition-colors',
         props.active
-          ? 'border-primary bg-primary text-primary-foreground shadow-[0_4px_10px_-4px_rgba(79,70,229,0.55)]'
+          ? 'border-primary bg-primary text-primary-foreground'
           : 'border-border/70 bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
       )}
     >
@@ -104,7 +104,7 @@ function FilterChip(props: {
       {(props.option.suffix || props.option.count != null) && (
         <span
           className={cn(
-            'rounded-full px-1.5 text-[11px] tabular-nums',
+            'rounded-[2px] px-1.5 font-mono text-[10.5px] tabular-nums',
             props.active
               ? 'bg-white/20 text-white'
               : 'bg-muted text-muted-foreground'
@@ -251,7 +251,7 @@ export const PricingSidebar = memo(function PricingSidebar(
   return (
     <section
       className={cn(
-        'border-border/70 bg-card rounded-2xl border p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]',
+        'border-border bg-card rounded-md border p-4',
         props.className
       )}
     >

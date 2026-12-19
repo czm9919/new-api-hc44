@@ -26,41 +26,26 @@ export function Stats(_props: StatsProps) {
   const { t } = useTranslation()
 
   const stats = [
-    { value: '1', label: t('Unified endpoint'), sub: '/v1/chat/completions' },
-    {
-      value: '3',
-      label: t('Protocol families'),
-      sub: 'OpenAI · Anthropic · Gemini',
-    },
-    {
-      value: '6',
-      label: t('Routing policies'),
-      sub: t('Weighted · priority · failover'),
-    },
-    {
-      value: '100%',
-      label: t('Metered requests'),
-      sub: t('Logs, tokens & cost'),
-    },
+    { value: '12k+', label: t('Requests per minute') },
+    { value: '99.98%', label: t('Gateway uptime') },
+    { value: '40+', label: t('Model providers') },
+    { value: '<50ms', label: t('Routing overhead') },
   ]
 
   return (
-    <section className='pb-4'>
-      <div className='mx-auto max-w-6xl px-5 sm:px-8'>
-        <dl className='border-border/70 bg-card grid grid-cols-2 gap-y-8 rounded-[24px] border px-4 py-8 shadow-xs sm:px-6 lg:grid-cols-4'>
-          {stats.map((s, index) => (
+    <section className='border-border bg-muted/40 border-b'>
+      <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
+        <dl className='divide-border grid grid-cols-2 divide-x md:grid-cols-4'>
+          {stats.map((stat, index) => (
             <div
-              key={s.label}
-              className={`flex flex-col items-center px-3 text-center ${
-                index > 0 ? 'lg:border-border/70 lg:border-l' : ''
-              }`}
+              key={stat.label}
+              className={`px-2 py-7 sm:px-6 ${index >= 2 ? 'border-border border-t md:border-t-0' : ''}`}
             >
-              <dd className='text-primary text-[2.4rem] leading-none font-bold tracking-tight tabular-nums sm:text-[2.75rem]'>
-                {s.value}
-              </dd>
-              <dt className='mt-3 text-sm font-semibold'>{s.label}</dt>
-              <dd className='text-muted-foreground mt-1 font-code text-[11px]'>
-                {s.sub}
+              <dt className='text-muted-foreground text-[11px] tracking-[0.06em] uppercase'>
+                {stat.label}
+              </dt>
+              <dd className='mt-2 font-mono text-[26px] leading-none font-medium tracking-[-0.02em] tabular-nums sm:text-[30px]'>
+                {stat.value}
               </dd>
             </div>
           ))}

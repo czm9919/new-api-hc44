@@ -17,7 +17,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { ArrowLeft, ArrowRight, LayoutGrid } from 'lucide-react'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -35,7 +34,6 @@ import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { defaultTopNavLinks } from '../config/top-nav.config'
-import { resolvePublicChrome, type PublicChrome } from '../lib/header-context'
 import type { TopNavLink } from '../types'
 import { HeaderLogo } from './header-logo'
 
@@ -92,7 +90,6 @@ export function PublicHeader(props: PublicHeaderProps) {
     useState<AuthPromptTarget | null>(null)
   const [authPromptSecondsLeft, setAuthPromptSecondsLeft] =
     useState(AUTH_PROMPT_SECONDS)
-  const [scrolled, setScrolled] = useState(false)
   const { auth } = useAuthStore()
   const {
     systemName,
@@ -104,7 +101,6 @@ export function PublicHeader(props: PublicHeaderProps) {
   const notifications = useNotifications()
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
-  const chrome: PublicChrome = resolvePublicChrome(pathname)
 
   const user = auth.user
   const isAuthenticated = !!user
@@ -116,11 +112,11 @@ export function PublicHeader(props: PublicHeaderProps) {
       src={systemLogo}
       loading={loading}
       logoLoaded={logoLoaded}
-      className='size-full rounded-[9px] object-cover'
+      className='size-full rounded-[2px] object-cover'
     />
   )
   if (customLogo) logoContent = customLogo
-  if (loading) logoContent = <Skeleton className='size-full rounded-[9px]' />
+  if (loading) logoContent = <Skeleton className='size-full rounded-[2px]' />
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : ''
@@ -128,17 +124,6 @@ export function PublicHeader(props: PublicHeaderProps) {
       document.body.style.overflow = ''
     }
   }, [mobileOpen])
-
-  useEffect(() => {
-    if (chrome !== 'home') {
-      setScrolled(false)
-      return
-    }
-    const onScroll = () => setScrolled(window.scrollY > 12)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [chrome])
 
   useEffect(() => {
     if (!authPromptTarget) return
@@ -259,10 +244,7 @@ export function PublicHeader(props: PublicHeaderProps) {
         {logoContent}
       </div>
       <span
-        className={cn(
-          'max-w-48 truncate text-[17px] font-semibold tracking-tight',
-          chrome === 'rankings' && 'text-white'
-        )}
+        className='max-w-48 truncate text-[15px] font-semibold tracking-[-0.01em]'
         title={displaySiteName}
       >
         {loading ? <Skeleton className='h-4 w-16' /> : displaySiteName}
@@ -292,30 +274,14 @@ export function PublicHeader(props: PublicHeaderProps) {
   const authContent = isAuthenticated ? (
     <ProfileDropdown />
   ) : loading ? (
-    <Skeleton className='h-9 w-20 rounded-full' />
+    <Skeleton className='h-8 w-16 rounded-sm' />
   ) : (
     <Button
       size='sm'
-      className={cn(
-        'h-9 rounded-full px-5 text-sm font-medium',
-        chrome === 'about'
-          ? 'text-primary hover:text-[#4338ca] bg-transparent px-1 shadow-none hover:bg-transparent'
-          : chrome === 'catalog'
-            ? 'border-border text-foreground hover:border-primary/40 hover:text-primary bg-transparent shadow-none'
-            : chrome === 'legal'
-              ? 'text-muted-foreground hover:text-foreground bg-transparent px-2 shadow-none hover:bg-transparent'
-              : 'shadow-[0_4px_12px_rgba(79,70,229,0.22)] hover:bg-[#4338ca]'
-      )}
+      className='h-8 rounded-sm px-3.5 text-[13px] font-medium'
       render={<Link to='/sign-in' />}
     >
-      {chrome === 'about' ? (
-        <span className='inline-flex items-center gap-1'>
-          {t('Sign in')}
-          <ArrowRight className='size-3.5' />
-        </span>
-      ) : (
-        t('Sign in')
-      )}
+      {t('Sign in')}
     </Button>
   )
 
@@ -324,30 +290,26 @@ export function PublicHeader(props: PublicHeaderProps) {
       type='button'
       variant='ghost'
       size='icon'
-      className={cn(
-        'size-9',
-        chrome === 'rankings' &&
-          'text-white hover:bg-white/15 hover:text-white'
-      )}
+      className='size-8 rounded-sm'
       onClick={() => setMobileOpen((v) => !v)}
       aria-label={t('Toggle navigation menu')}
     >
       <div className='relative size-4'>
         <span
           className={cn(
-            'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
+            'absolute inset-x-0 block h-[1.5px] origin-center bg-current transition-all duration-300',
             mobileOpen ? 'top-[7px] rotate-45' : 'top-[3px]'
           )}
         />
         <span
           className={cn(
-            'absolute inset-x-0 top-[7px] block h-[1.5px] rounded-full bg-current transition-all duration-300',
+            'absolute inset-x-0 top-[7px] block h-[1.5px] bg-current transition-all duration-300',
             mobileOpen ? 'scale-x-0 opacity-0' : 'opacity-100'
           )}
         />
         <span
           className={cn(
-            'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
+            'absolute inset-x-0 block h-[1.5px] origin-center bg-current transition-all duration-300',
             mobileOpen ? 'top-[7px] -rotate-45' : 'top-[11px]'
           )}
         />
@@ -357,286 +319,58 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   return (
     <>
-      {chrome === 'home' && (
-        <header className='fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top,0px)]'>
-          <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
-            <nav
-              className={cn(
-                'mt-2 flex h-14 items-center justify-between gap-3 rounded-full border px-3 pl-4 backdrop-blur-xl transition-all duration-300 sm:px-4',
-                scrolled
-                  ? 'border-border/70 bg-background/92 shadow-[0_16px_40px_-16px_rgba(15,23,42,0.28)]'
-                  : 'border-white/70 bg-white/72 shadow-[0_10px_30px_-14px_rgba(79,70,229,0.28)]'
-              )}
-            >
-              {brandBlock}
+      {/* 公共站顶栏：全站同一条扁平细线。品牌在左，导航居中偏右，工具在右。
+       * 没有悬浮胶囊、没有渐变栏、没有毛玻璃——只有一 1px 底线与字距。 */}
+      <header className='border-border bg-background sticky top-0 z-50 border-b pt-[env(safe-area-inset-top,0px)]'>
+        <div className='mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6 lg:px-8'>
+          <div className='flex min-w-0 shrink-0 items-center'>{brandBlock}</div>
 
-              <div className='hidden items-center gap-0.5 lg:flex'>
-                {links.map((link) =>
-                  renderLink(
-                    link,
-                    'text-foreground/70 hover:text-foreground inline-flex items-center rounded-full px-3.5 py-2 text-sm font-medium transition-colors hover:bg-white',
-                    'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground shadow-[0_4px_12px_rgba(79,70,229,0.28)]'
-                  )
-                )}
-              </div>
+          <nav className='hidden min-w-0 flex-1 items-center gap-0.5 lg:flex'>
+            {links.map((link) =>
+              renderLink(
+                link,
+                'text-muted-foreground hover:text-foreground rounded-sm px-2.5 py-1.5 text-[13px] font-medium transition-colors',
+                'text-foreground font-semibold'
+              )
+            )}
+          </nav>
 
-              <div className='hidden shrink-0 items-center gap-1 lg:flex'>
-                {showLanguageSwitcher && <LanguageSwitcher />}
-                {showThemeSwitch && <ThemeSwitch />}
-                {showNotifications && (
-                  <NotificationPopover
-                    open={notifications.popoverOpen}
-                    onOpenChange={notifications.setPopoverOpen}
-                    unreadCount={notifications.unreadCount}
-                    activeTab={notifications.activeTab}
-                    onTabChange={notifications.setActiveTab}
-                    notice={notifications.notice}
-                    announcements={notifications.announcements}
-                    loading={notifications.loading}
-                  />
-                )}
-                {showAuthButtons && <div className='ms-1'>{authContent}</div>}
-              </div>
-
-              <div className='flex shrink-0 items-center gap-1.5 lg:hidden'>
-                {showAuthButtons && !loading && isAuthenticated && (
-                  <ProfileDropdown />
-                )}
-                {hamburger}
-              </div>
-            </nav>
-          </div>
-        </header>
-      )}
-
-      {chrome === 'catalog' && (
-        <header className='border-border/70 bg-card fixed inset-x-0 top-0 z-50 border-b pt-[env(safe-area-inset-top,0px)]'>
-          <div className='mx-auto flex h-16 max-w-6xl items-center gap-4 px-5 sm:px-8'>
-            <div className='flex min-w-0 shrink-0 items-center gap-3'>
-              {brandBlock}
-              <span className='bg-border hidden h-5 w-px sm:block' />
-              <span className='text-foreground hidden items-center gap-1.5 text-sm font-semibold sm:inline-flex'>
-                <LayoutGrid className='text-primary size-4' aria-hidden='true' />
-                {t('Model Catalog')}
-              </span>
+          <div className='ms-auto flex shrink-0 items-center gap-0.5'>
+            <div className='hidden lg:flex lg:items-center lg:gap-0.5'>
+              {iconControls}
             </div>
-
-            <div className='ms-auto hidden items-center gap-6 lg:flex'>
-              {links.map((link) =>
-                renderLink(
-                  link,
-                  'text-muted-foreground hover:text-foreground relative inline-flex items-center py-1.5 text-sm font-medium transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-transparent after:transition-colors',
-                  'text-foreground after:bg-primary font-semibold'
-                )
-              )}
-            </div>
-
-            <div className='ms-auto flex shrink-0 items-center gap-1.5 lg:ms-0'>
-              <div className='hidden items-center gap-1 lg:flex'>
-                {iconControls}
-              </div>
-              {showAuthButtons && (
-                <div className='hidden lg:block'>{authContent}</div>
-              )}
-              {showThemeSwitch && (
-                <div className='lg:hidden'>
-                  <ThemeSwitch />
-                </div>
-              )}
+            {showAuthButtons && (
+              <div className='ms-2 hidden lg:block'>{authContent}</div>
+            )}
+            <div className='flex items-center gap-1 lg:hidden'>
+              {showThemeSwitch && <ThemeSwitch />}
               {showAuthButtons && !loading && isAuthenticated && (
-                <div className='lg:hidden'>
-                  <ProfileDropdown />
-                </div>
+                <ProfileDropdown />
               )}
-              <div className='lg:hidden'>{hamburger}</div>
+              {hamburger}
             </div>
           </div>
-        </header>
-      )}
-
-      {chrome === 'rankings' && (
-        <header className='hc-header-dark fixed inset-x-0 top-0 z-50 bg-[linear-gradient(100deg,#0a2f8f_0%,#0a52e8_55%,#1e6fff_100%)] pt-[env(safe-area-inset-top,0px)] text-white shadow-[0_10px_28px_-16px_rgba(10,60,180,0.7)]'>
-          <div className='mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 sm:px-8'>
-            <div className='flex min-w-0 items-center gap-2'>{brandBlock}</div>
-
-            <nav className='hidden items-center gap-0.5 rounded-full bg-white/10 p-1 ring-1 ring-white/15 backdrop-blur-sm lg:flex'>
-              {links.map((link) =>
-                renderLink(
-                  link,
-                  'inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white',
-                  'bg-white text-[#4338ca] shadow-sm hover:bg-white hover:text-[#4338ca]'
-                )
-              )}
-            </nav>
-
-            <div className='flex shrink-0 items-center justify-end gap-1.5'>
-              <div className='hidden items-center gap-1 lg:flex'>
-                {iconControls}
-                {showAuthButtons && !isAuthenticated && (
-                  <div className='ms-1 [&_button]:bg-white [&_button]:text-[#4338ca] [&_button]:shadow-none [&_button]:hover:bg-white/90 [&_button]:hover:text-[#4338ca]'>
-                    {authContent}
-                  </div>
-                )}
-                {showAuthButtons && isAuthenticated && (
-                  <div className='ms-1'>{authContent}</div>
-                )}
-              </div>
-              {showThemeSwitch && (
-                <div className='lg:hidden'>
-                  <ThemeSwitch />
-                </div>
-              )}
-              {showAuthButtons && !loading && isAuthenticated && (
-                <div className='lg:hidden'>
-                  <ProfileDropdown />
-                </div>
-              )}
-              <div className='lg:hidden'>{hamburger}</div>
-            </div>
-          </div>
-        </header>
-      )}
-
-      {chrome === 'about' && (
-        <header className='border-border/60 dark:bg-[#141312] fixed inset-x-0 top-0 z-50 border-b bg-[#fbfaf7] pt-[env(safe-area-inset-top,0px)]'>
-          <div className='mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 sm:px-8'>
-            <nav className='hidden items-center gap-7 lg:flex'>
-              {links.map((link) =>
-                renderLink(
-                  link,
-                  'text-muted-foreground hover:text-foreground text-[13px] font-medium underline-offset-[7px] decoration-2 transition-colors',
-                  'text-foreground decoration-primary underline'
-                )
-              )}
-            </nav>
-
-            <div className='flex min-w-0 items-center justify-center'>
-              {brandBlock}
-            </div>
-
-            <div className='flex shrink-0 items-center justify-end gap-1'>
-              <div className='hidden items-center gap-1 lg:flex'>
-                {iconControls}
-                {showAuthButtons && <div className='ms-1'>{authContent}</div>}
-              </div>
-              {showThemeSwitch && (
-                <div className='lg:hidden'>
-                  <ThemeSwitch />
-                </div>
-              )}
-              {showAuthButtons && !loading && isAuthenticated && (
-                <div className='lg:hidden'>
-                  <ProfileDropdown />
-                </div>
-              )}
-              <div className='lg:hidden'>{hamburger}</div>
-            </div>
-          </div>
-        </header>
-      )}
-
-      {chrome === 'legal' && (
-        <header className='border-border/70 bg-background/95 fixed inset-x-0 top-0 z-50 border-b pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl'>
-          <div className='mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-5 sm:px-8'>
-            <div className='flex min-w-0 items-center gap-3'>
-              <Link
-                to='/'
-                className='text-muted-foreground hover:text-foreground inline-flex shrink-0 items-center gap-1.5 text-sm font-medium transition-colors'
-              >
-                <ArrowLeft className='size-4' aria-hidden='true' />
-                {t('Back to Home')}
-              </Link>
-              <span className='bg-border hidden h-4 w-px sm:block' />
-              <Link
-                to={homeUrl}
-                className='hidden min-w-0 items-center gap-2 sm:inline-flex'
-              >
-                <span className='flex size-6 shrink-0 items-center justify-center'>
-                  {logoContent}
-                </span>
-                <span className='text-foreground max-w-40 truncate text-sm font-semibold'>
-                  {displaySiteName}
-                </span>
-              </Link>
-            </div>
-            <div className='flex shrink-0 items-center gap-1'>
-              <div className='hidden items-center gap-1 sm:flex'>
-                {iconControls}
-              </div>
-              {showAuthButtons && <div>{authContent}</div>}
-            </div>
-          </div>
-        </header>
-      )}
-
-      {chrome === 'default' && (
-        <header className='border-border/70 bg-card fixed inset-x-0 top-0 z-50 border-b pt-[env(safe-area-inset-top,0px)]'>
-          <div className='pointer-events-auto mx-auto max-w-6xl px-5 sm:px-8'>
-            <nav className='flex h-[64px] items-center justify-between gap-2'>
-              {/* Logo */}
-              <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-2 lg:min-w-36'>
-                {brandBlock}
-              </div>
-
-              {/* Desktop nav */}
-              <div className='hidden min-w-0 items-center gap-1 lg:flex'>
-                {links.map((link) =>
-                  renderLink(
-                    link,
-                    'text-muted-foreground hover:bg-muted/70 hover:text-foreground min-w-0 truncate rounded-full px-4 py-2 text-sm font-medium transition-colors',
-                    'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary'
-                  )
-                )}
-
-                <div className='bg-border mx-2 hidden h-4 w-px xl:block' />
-
-                {iconControls}
-
-                {showAuthButtons && (
-                  <>
-                    <div className='bg-border mx-1 h-4 w-px' />
-                    {authContent}
-                  </>
-                )}
-              </div>
-
-              {/* Mobile: compact actions + hamburger */}
-              <div className='flex shrink-0 items-center gap-2 lg:hidden'>
-                {showThemeSwitch && <ThemeSwitch />}
-                {showAuthButtons && !loading && isAuthenticated && (
-                  <ProfileDropdown />
-                )}
-                {hamburger}
-              </div>
-            </nav>
-          </div>
-        </header>
-      )}
+        </div>
+      </header>
 
       {/* Mobile full-screen overlay */}
       <div
         className={cn(
-          'bg-background fixed inset-0 z-40 transition-opacity duration-300 ease-out lg:pointer-events-none lg:hidden',
+          'bg-background fixed inset-0 z-40 transition-opacity duration-200 lg:pointer-events-none lg:hidden',
           mobileOpen
             ? 'pointer-events-auto opacity-100'
             : 'pointer-events-none opacity-0'
         )}
       >
-        <div className='flex h-full flex-col justify-between px-8 pt-20 pb-10'>
-          <nav className='flex flex-col gap-1'>
-            {links.map((link, i) => {
+        <div className='flex h-full flex-col justify-between px-6 pt-20 pb-10'>
+          <nav className='flex flex-col'>
+            {links.map((link) => {
               const isActive = isLinkActive(link)
               const linkClassName = cn(
-                'flex items-center gap-3 py-3 text-base font-medium tracking-tight transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
-                mobileOpen
-                  ? 'translate-y-0 opacity-100'
-                  : 'translate-y-4 opacity-0',
-                isActive ? 'text-primary' : 'text-foreground',
+                'border-border flex items-center border-b py-3.5 text-[15px] font-medium tracking-tight transition-colors',
+                isActive ? 'text-foreground' : 'text-muted-foreground',
                 link.disabled && 'pointer-events-none opacity-50'
               )
-              const transitionStyle = {
-                transitionDelay: mobileOpen ? `${100 + i * 50}ms` : '0ms',
-              }
               if (link.external) {
                 return (
                   <a
@@ -648,7 +382,6 @@ export function PublicHeader(props: PublicHeaderProps) {
                     tabIndex={link.disabled ? -1 : undefined}
                     onClick={(event) => handleNavLinkClick(event, link, true)}
                     className={linkClassName}
-                    style={transitionStyle}
                   >
                     {t(link.title)}
                   </a>
@@ -661,7 +394,6 @@ export function PublicHeader(props: PublicHeaderProps) {
                   disabled={link.disabled}
                   onClick={(event) => handleNavLinkClick(event, link, true)}
                   className={linkClassName}
-                  style={transitionStyle}
                 >
                   {t(link.title)}
                 </Link>
@@ -669,25 +401,15 @@ export function PublicHeader(props: PublicHeaderProps) {
             })}
           </nav>
 
-          <div
-            className={cn(
-              'flex flex-col gap-3 transition-all duration-500',
-              mobileOpen
-                ? 'translate-y-0 opacity-100'
-                : 'translate-y-4 opacity-0'
-            )}
-            style={{ transitionDelay: mobileOpen ? '250ms' : '0ms' }}
-          >
-            {showAuthButtons && (
-              <Link
-                to={isAuthenticated ? '/dashboard' : '/sign-in'}
-                onClick={() => setMobileOpen(false)}
-                className='bg-primary text-primary-foreground inline-flex h-12 items-center justify-center rounded-full text-[15px] font-semibold shadow-[0_8px_20px_rgba(79,70,229,0.24)] transition-opacity hover:opacity-90 active:opacity-80'
-              >
-                {isAuthenticated ? t('Go to Dashboard') : t('Sign in')}
-              </Link>
-            )}
-          </div>
+          {showAuthButtons && (
+            <Link
+              to={isAuthenticated ? '/dashboard' : '/sign-in'}
+              onClick={() => setMobileOpen(false)}
+              className='bg-primary text-primary-foreground inline-flex h-11 items-center justify-center rounded-sm text-[14px] font-medium transition-opacity hover:opacity-90'
+            >
+              {isAuthenticated ? t('Go to Dashboard') : t('Sign in')}
+            </Link>
+          )}
         </div>
       </div>
 
@@ -713,7 +435,7 @@ export function PublicHeader(props: PublicHeaderProps) {
           </>
         }
       >
-        <div className='bg-muted/60 text-muted-foreground rounded-xl px-3 py-2 text-sm'>
+        <div className='bg-muted/60 text-muted-foreground rounded-md px-3 py-2 text-sm'>
           {t('Redirecting to sign in in {{seconds}} seconds.', {
             seconds: authPromptSecondsLeft,
           })}

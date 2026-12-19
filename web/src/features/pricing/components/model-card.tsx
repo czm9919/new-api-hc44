@@ -269,14 +269,13 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   }
 
   return (
-    <article className='group bg-card ring-border/70 hover:ring-primary/35 relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl ring-1 transition-all duration-200 hover:shadow-[0_16px_40px_-18px_rgba(79,70,229,0.35)]'>
-      <div className='from-primary to-primary/40 absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r opacity-0 transition-opacity group-hover:opacity-100' />
+    <article className='group bg-card border-border hover:border-foreground/30 relative flex h-full min-w-0 flex-col overflow-hidden rounded-md border transition-colors duration-200'>
 
       {/* Identity ------------------------------------------------------- */}
       <div className='flex items-start gap-3 px-4 pt-4 pb-2'>
         <div
           aria-hidden
-          className='bg-primary/[0.07] ring-primary/10 flex size-11 shrink-0 items-center justify-center rounded-xl ring-1'
+          className='bg-muted flex size-10 shrink-0 items-center justify-center rounded-sm'
         >
           {modelIcon || (
             <span className='text-primary text-sm font-bold'>{initial}</span>
@@ -335,7 +334,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
       </div>
 
       {/* Price band ---------------------------------------------------- */}
-      <div className='mx-4 mb-3 rounded-xl bg-[#f5f8ff] px-3.5 py-3 ring-1 ring-[#e3ecfb] dark:bg-white/[0.04] dark:ring-white/10'>
+      <div className='border-border/70 bg-muted/30 mx-4 mb-3 rounded-sm border px-3 py-2.5'>
         <div
           role='group'
           aria-label={t('Pricing')}
@@ -405,13 +404,13 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
       )}
 
       {/* Perf + details ------------------------------------------------- */}
-      <div className='border-border/60 mt-auto border-t px-4 py-2.5'>
+      <div className='border-border/70 mt-auto border-t px-4 py-2.5'>
         <ModelPerfBadge perf={props.perf} className=''>
           <Button
             variant='ghost'
             size='sm'
             onClick={() => props.onClick(props.model.model_name || '')}
-            className='text-primary hover:bg-primary/10 hover:text-primary -mr-1.5 shrink-0 gap-0.5 px-2.5'
+            className='text-foreground hover:bg-muted -mr-1.5 shrink-0 gap-0.5 px-2.5'
           >
             {t('Details')}
             <ChevronRight aria-hidden className='size-3.5' />

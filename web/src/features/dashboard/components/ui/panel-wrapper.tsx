@@ -68,7 +68,7 @@ export function PanelWrapper(props: PanelWrapperProps) {
   const resolvedEmptyMessage = props.emptyMessage ?? t('No data available')
   const height = props.height ?? 'h-64'
   const frameClassName = cn(
-    'border-border/70 bg-card overflow-hidden rounded-[20px] border shadow-xs',
+    'border-border bg-card overflow-hidden rounded-md border',
     props.className
   )
 

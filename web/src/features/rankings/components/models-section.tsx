@@ -164,7 +164,7 @@ export function ModelsSection(props: ModelsSectionProps) {
   }, [chartGridColor, chartTextColor, orderedPoints, t])
 
   return (
-    <section className='bg-card ring-border/70 overflow-hidden rounded-[20px] ring-1'>
+    <section className='bg-card border-border overflow-hidden rounded-md border'>
       {/* Chart block ----------------------------------------------------- */}
       <header className='flex items-start justify-between gap-4 px-5 py-4'>
         <div className='min-w-0 flex-1'>

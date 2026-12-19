@@ -157,7 +157,7 @@ export function Footer(props: FooterProps) {
         <img
           src={displayLogo}
           alt={displayName}
-          className='size-9 rounded-[10px] object-cover'
+          className='size-9 rounded-sm object-cover'
         />
         <span className='text-[19px] font-semibold tracking-tight'>
           {displayName}

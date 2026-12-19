@@ -31,11 +31,10 @@ import { resolveHeaderContext } from '../lib/header-context'
 import { Header } from './header'
 
 /**
- * 控制台顶栏（hc74 · Aether Studio）。
+ * 控制台顶栏（hc75 · flat）。
  *
- * 统一为一条克制的浅色工作台顶栏：左侧面包屑上下文，右侧工具组。
- * 彻底移除 hc72/73 的六套场景渐变栏、OPS 徽标与场景图标——那些花哨
- * 装饰正是"一眼看出是模板改的"来源。现代 SaaS 工作台靠留白与排版取胜。
+ * 一条 1px 分隔线，没有任何毛玻璃、渐变或悬浮徽标。左侧是小号等宽字体
+ * 的路径（workspace / keys），右侧是纯图标工具组。层级只靠字重与留白。
  */
 type AppHeaderProps = {
   leftContent?: React.ReactNode
@@ -48,12 +47,12 @@ type AppHeaderProps = {
 
 /** 面包屑父级：把 section 映射到已有的 i18n 词条。 */
 const SECTION_PARENT: Record<string, string> = {
-  overview: 'AI gateway console',
-  workspace: 'AI Workspace',
+  overview: 'Console',
+  workspace: 'Workspace',
   finance: 'Billing',
   insight: 'Platform',
   admin: 'Admin',
-  default: 'AI gateway console',
+  default: 'Console',
 }
 
 export function AppHeader({
@@ -94,32 +93,25 @@ export function AppHeader({
   )
 
   return (
-    <Header className='border-border/70 bg-card/80 supports-[backdrop-filter]:bg-card/70 border-b backdrop-blur-xl'>
-      <div className='flex min-w-0 items-center gap-2'>
-        <span className='bg-primary/12 text-primary flex size-6 shrink-0 items-center justify-center rounded-md'>
-          <span className='bg-primary size-2 rounded-sm' />
-        </span>
+    <Header className='border-border bg-background border-b'>
+      <div className='flex min-w-0 items-center gap-3'>
         <nav
           aria-label='breadcrumb'
-          className='text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs'
+          className='flex min-w-0 items-center gap-2 text-[11px] tracking-[0.08em] uppercase'
         >
-          <span className='hidden truncate sm:inline'>
-            {t(SECTION_PARENT[section] ?? 'AI gateway console')}
+          <span className='text-muted-foreground/70 hidden truncate font-medium sm:inline'>
+            {t(SECTION_PARENT[section] ?? 'Console')}
           </span>
-          <span className='hidden opacity-50 sm:inline'>/</span>
-          <span className='text-foreground truncate text-[13px] font-semibold'>
+          <span className='text-border hidden sm:inline'>/</span>
+          <span className='text-foreground truncate text-[13px] font-semibold tracking-normal normal-case'>
             {t(titleKey)}
           </span>
         </nav>
         {leftContent ? (
-          <div className='ms-2 flex items-center'>{leftContent}</div>
+          <div className='flex items-center'>{leftContent}</div>
         ) : null}
       </div>
-      <div
-        className={cn(
-          'ms-auto flex shrink-0 items-center gap-1 sm:gap-1.5'
-        )}
-      >
+      <div className={cn('ms-auto flex shrink-0 items-center gap-0.5')}>
         {rightContent ?? tools}
       </div>
     </Header>

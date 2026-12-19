@@ -172,7 +172,7 @@ function StatTile(props: {
     toneClass = 'text-emerald-600 dark:text-emerald-400'
   }
   return (
-    <div className='bg-card flex items-start gap-3 rounded-xl border p-4'>
+    <div className='bg-card flex items-start gap-3 rounded-md border p-4'>
       <div className={`mt-0.5 ${toneClass}`}>{props.icon}</div>
       <div className='min-w-0'>
         <p className='text-muted-foreground text-xs'>{props.label}</p>

@@ -38,12 +38,12 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           className='mb-6 inline-flex items-center gap-2.5 transition-opacity hover:opacity-85'
         >
           {loading ? (
-            <Skeleton className='size-10 rounded-[12px]' />
+            <Skeleton className='size-10 rounded-sm' />
           ) : (
             <img
               src={logo}
               alt={t('Logo')}
-              className='size-10 rounded-[12px] object-cover shadow-sm'
+              className='size-10 rounded-sm object-cover'
             />
           )}
           <span className='text-[22px] font-semibold tracking-tight'>
@@ -51,7 +51,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           </span>
         </Link>
 
-        <div className='border-border/70 bg-card w-full rounded-[24px] border p-6 shadow-[0_16px_40px_rgba(16,24,40,0.08)] sm:p-8'>
+        <div className='border-border bg-card w-full rounded-md border p-6 sm:p-8'>
           {children}
         </div>
 

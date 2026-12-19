@@ -85,7 +85,7 @@ function PulseCard(props: {
   children: React.ReactNode
 }) {
   return (
-    <div className='bg-card ring-border/70 overflow-hidden rounded-[20px] ring-1'>
+    <div className='bg-card border-border overflow-hidden rounded-md border'>
       <header className='border-b px-4 py-3'>
         <h3 className='text-foreground inline-flex items-center gap-2 text-sm font-semibold'>
           {props.icon}

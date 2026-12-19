@@ -49,8 +49,8 @@ function SectionPageLayoutBreadcrumb(_props: SlotProps) {
 }
 SectionPageLayoutBreadcrumb.displayName = "SectionPageLayout.Breadcrumb";
 
-/** 页头骨架（hc74 · Aether Studio）：统一克制的工作台页头——
- *  eyebrow 小标 + 大标题 + 副标题，去掉蓝竖条 / 场景图标等模板装饰。 */
+/** 页头骨架（hc75 · flat）：大标题 + 一行说明 + 右侧动作，底部一道发丝线。
+ * 没有 eyebrow 小标、没有色块、没有装饰图标——只留排版层级。 */
 function PageHeader({
   title,
   breadcrumb,
@@ -67,11 +67,15 @@ function PageHeader({
     : "min-w-0 flex-1";
 
   return (
-    <div className="shrink-0 px-4 pt-5 pb-4 sm:px-6 sm:pt-7 sm:pb-5">
-      {breadcrumb != null && <div className="mb-2.5">{breadcrumb}</div>}
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+    <div className="border-border shrink-0 border-b px-4 pt-6 pb-4 sm:px-8 sm:pt-8 sm:pb-5">
+      {breadcrumb != null && (
+        <div className="text-muted-foreground mb-2 text-[11px] tracking-[0.1em] uppercase">
+          {breadcrumb}
+        </div>
+      )}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className={titleBox}>
-          <h1 className="text-[24px] leading-tight font-semibold tracking-tight sm:text-[28px]">
+          <h1 className="text-[22px] leading-none font-semibold tracking-[-0.02em] sm:text-[26px]">
             {title}
           </h1>
         </div>
@@ -130,8 +134,8 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
         <div
           className={
             props.fixedContent
-              ? "min-h-0 flex-1 overflow-hidden px-4 pb-4 sm:px-6"
-              : "min-h-0 flex-1 overflow-auto px-4 pb-5 sm:px-6"
+              ? "min-h-0 flex-1 overflow-hidden px-4 pt-4 pb-4 sm:px-8"
+              : "min-h-0 flex-1 overflow-auto px-4 pt-5 pb-8 sm:px-8"
           }
         >
           {content}

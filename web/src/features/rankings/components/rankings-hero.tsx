@@ -19,46 +19,38 @@ For commercial licensing, please contact support@quantumnous.com
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
-
 import type { RankingPeriod } from '../types'
 
-const PERIODS: { id: RankingPeriod; labelKey: string }[] = [
-  { id: 'today', labelKey: 'Today' },
-  { id: 'week', labelKey: 'Week' },
-  { id: 'month', labelKey: 'Month' },
-  { id: 'year', labelKey: 'Year' },
-]
-
-type RankingsHeroProps = {
+interface RankingsHeroProps {
   period: RankingPeriod
   onPeriodChange: (period: RankingPeriod) => void
 }
 
+const PERIODS: { id: RankingPeriod; labelKey: string }[] = [
+  { id: 'today', labelKey: 'Today' },
+  { id: 'week', labelKey: 'This week' },
+  { id: 'month', labelKey: 'This month' },
+  { id: 'year', labelKey: 'This year' },
+]
+
 /**
- * Hero banner for the rankings page: brand gradient, title, period pill.
+ * 榜单页头（hc75 · flat）：标题、说明、分段切换全部落在一张纸上，
+ * 分段器是描边方角按钮组，不是胶囊 + backdrop-blur 的玻璃条。
  */
 export function RankingsHero(props: RankingsHeroProps) {
   const { t } = useTranslation()
 
   return (
-    <section className='relative overflow-hidden rounded-[24px] bg-[linear-gradient(115deg,#312e81_0%,#4f46e5_52%,#818cf8_100%)] text-white shadow-[0_18px_48px_-24px_rgba(79,70,229,0.6)]'>
-      <div
-        aria-hidden
-        className='pointer-events-none absolute -top-20 right-16 size-64 rounded-full bg-white/10 blur-3xl'
-      />
-      <div
-        aria-hidden
-        className='pointer-events-none absolute -bottom-24 left-1/3 size-64 rounded-full bg-cyan-300/15 blur-3xl'
-      />
-      <div className='relative flex flex-col gap-6 px-6 py-9 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:py-10'>
-        <div className='max-w-2xl space-y-2.5'>
-          <span className='inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium tracking-wide text-white/90'>
+    <section className='border-border border-b'>
+      <div className='flex flex-col gap-6 py-9 sm:flex-row sm:items-end sm:justify-between sm:py-10'>
+        <div className='max-w-2xl'>
+          <div className='text-muted-foreground font-mono text-[11px] tracking-[0.14em] uppercase'>
             {t('Live usage signals')}
-          </span>
-          <h1 className='text-[clamp(1.9rem,4vw,2.6rem)] leading-[1.15] font-bold tracking-tight'>
+          </div>
+          <h1 className='mt-3 text-[clamp(1.8rem,3.4vw,2.4rem)] leading-[1.1] font-semibold tracking-[-0.03em]'>
             {t('Rankings')}
           </h1>
-          <p className='max-w-xl text-sm leading-relaxed text-white/75 sm:text-[15px]'>
+          <p className='text-muted-foreground mt-3 max-w-xl text-[13.5px] leading-relaxed'>
             {t(
               'Discover the most-used models and rising vendors on the platform, updated from live usage data.'
             )}
@@ -68,7 +60,7 @@ export function RankingsHero(props: RankingsHeroProps) {
         <div
           role='tablist'
           aria-label={t('Period')}
-          className='inline-flex shrink-0 items-center gap-1 self-start rounded-full bg-white/12 p-1 ring-1 ring-white/20 backdrop-blur-sm sm:self-auto'
+          className='border-border inline-flex shrink-0 items-center self-start rounded-sm border sm:self-auto'
         >
           {PERIODS.map((p) => {
             const isActive = props.period === p.id
@@ -80,10 +72,10 @@ export function RankingsHero(props: RankingsHeroProps) {
                 aria-selected={isActive}
                 onClick={() => props.onPeriodChange(p.id)}
                 className={cn(
-                  'focus-visible:ring-white/60 rounded-full px-4 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                  'focus-visible:ring-foreground/20 px-3 py-1.5 text-[12.5px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none [&:not(:first-child)]:border-l [&:not(:first-child)]:border-border',
                   isActive
-                    ? 'bg-white text-[#4338ca] shadow-sm'
-                    : 'text-white/80 hover:bg-white/10 hover:text-white'
+                    ? 'bg-foreground text-background'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 )}
               >
                 {t(p.labelKey)}

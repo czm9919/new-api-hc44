@@ -27,49 +27,39 @@ interface CTAProps {
   isAuthenticated?: boolean
 }
 
+/** 收尾区（hc75 · flat）：反色条带，左边一句话，右边两个按钮。无圆角、无装饰。 */
 export function CTA(props: CTAProps) {
   const { t } = useTranslation()
 
   if (props.isAuthenticated) return null
 
   return (
-    <section className='px-5 pb-20 sm:px-8 md:pb-24'>
-      <div className='bg-primary relative mx-auto max-w-6xl overflow-hidden rounded-[28px] px-7 py-12 text-white shadow-[0_20px_50px_rgba(79,70,229,0.25)] sm:px-12 md:py-16'>
-        <div
-          aria-hidden='true'
-          className='pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-white/10'
-        />
-        <div
-          aria-hidden='true'
-          className='pointer-events-none absolute -bottom-28 -left-10 size-64 rounded-full bg-white/[0.07]'
-        />
-
-        <div className='relative flex flex-col items-start justify-between gap-8 md:flex-row md:items-center'>
-          <div className='max-w-2xl'>
-            <h2 className='text-3xl leading-tight font-bold tracking-tight sm:text-[2.5rem]'>
-              {t('Start routing today')}
-            </h2>
-            <p className='mt-4 max-w-xl text-[15px] leading-relaxed text-white/80'>
-              {t(
-                'Deploy in your own environment, keep full control of keys, models and spend.'
-              )}
-            </p>
-          </div>
-          <div className='flex shrink-0 flex-wrap items-center gap-3'>
-            <Button
-              className='text-primary h-12 rounded-full bg-white px-7 text-[15px] font-semibold shadow-sm hover:bg-white/90'
-              render={<Link to='/sign-up' />}
-            >
-              {t('Get Started')}
-              <ArrowRight className='ml-2 size-4' />
-            </Button>
-            <Link
-              to='/pricing'
-              className='inline-flex h-12 items-center rounded-full border border-white/40 px-6 text-[15px] font-medium text-white transition-colors hover:bg-white/10'
-            >
-              {t('View Pricing')}
-            </Link>
-          </div>
+    <section className='border-border bg-foreground text-background border-b'>
+      <div className='mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-end md:justify-between lg:px-8 lg:py-14'>
+        <div>
+          <h2 className='max-w-lg text-[1.7rem] leading-[1.15] font-semibold tracking-[-0.025em] text-balance sm:text-[2rem]'>
+            {t('Start routing today')}
+          </h2>
+          <p className='mt-3 max-w-md text-[13px] leading-relaxed opacity-70'>
+            {t(
+              'Deploy in your own environment, keep full control of keys, models and spend.'
+            )}
+          </p>
+        </div>
+        <div className='flex shrink-0 flex-wrap items-center gap-2'>
+          <Button
+            className='bg-background text-foreground hover:bg-background/85 h-10 rounded-sm px-5 text-[13px] font-medium'
+            render={<Link to='/sign-up' />}
+          >
+            {t('Get Started')}
+            <ArrowRight className='ml-1.5 size-3.5' />
+          </Button>
+          <Link
+            to='/pricing'
+            className='border-background/35 hover:border-background inline-flex h-10 items-center rounded-sm border px-5 text-[13px] font-medium transition-colors'
+          >
+            {t('View Pricing')}
+          </Link>
         </div>
       </div>
     </section>

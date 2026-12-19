@@ -30,6 +30,10 @@ interface FeaturesProps {
   className?: string
 }
 
+/**
+ * 能力清单（hc75 · flat）：左侧标题栏 + 右侧 2×3 网格，
+ * 每个格子只有编号、图标、标题、正文，靠 1px 分隔线成网，不做卡片。
+ */
 export function Features(_props: FeaturesProps) {
   const { t } = useTranslation()
 
@@ -77,40 +81,50 @@ export function Features(_props: FeaturesProps) {
   ]
 
   return (
-    <section className='px-5 py-20 sm:px-8 md:py-24'>
-      <div className='mx-auto max-w-6xl'>
-        <div className='mx-auto max-w-2xl text-center'>
-          <span className='bg-primary/10 text-primary inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold'>
-            {t('Capabilities')}
-          </span>
-          <h2 className='mt-4 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-[2.1rem]'>
-            {t('Everything you need in one console')}
-          </h2>
-          <p className='text-muted-foreground mt-4 text-[15px] leading-relaxed'>
-            {t('From routing to billing and observability — ready out of the box.')}
-          </p>
-        </div>
+    <section className='border-border border-b'>
+      <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
+        <div className='grid gap-10 py-14 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16 lg:py-20'>
+          <div className='lg:sticky lg:top-24 lg:self-start'>
+            <div className='text-muted-foreground font-mono text-[11px] tracking-[0.14em] uppercase'>
+              02 — {t('Capabilities')}
+            </div>
+            <h2 className='mt-4 text-[1.9rem] leading-[1.15] font-semibold tracking-[-0.025em] text-balance sm:text-[2.2rem]'>
+              {t('Everything you need in one console')}
+            </h2>
+            <p className='text-muted-foreground mt-4 max-w-sm text-[14px] leading-relaxed'>
+              {t('From routing to billing and observability — ready out of the box.')}
+            </p>
+          </div>
 
-        <div className='mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-          {items.map((item) => {
-            const Icon = item.icon
-            return (
-              <div
-                key={item.title}
-                className='border-border/70 bg-card group rounded-[20px] border p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md'
-              >
-                <span className='bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground flex size-11 items-center justify-center rounded-[14px] transition-colors'>
-                  <Icon className='size-5' aria-hidden='true' />
-                </span>
-                <h3 className='mt-5 text-base font-semibold tracking-tight'>
-                  {item.title}
-                </h3>
-                <p className='text-muted-foreground mt-2 text-sm leading-relaxed'>
-                  {item.desc}
-                </p>
-              </div>
-            )
-          })}
+          <div className='border-border grid border-t sm:grid-cols-2'>
+            {items.map((item, index) => {
+              const Icon = item.icon
+              return (
+                <div
+                  key={item.title}
+                  className='border-border group flex gap-4 border-b px-1 py-6 sm:px-5 sm:even:border-l'
+                >
+                  <span className='text-muted-foreground pt-0.5 font-mono text-[10.5px] tabular-nums'>
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <div className='min-w-0'>
+                    <div className='flex items-center gap-2'>
+                      <Icon
+                        className='text-foreground size-3.5 shrink-0'
+                        aria-hidden='true'
+                      />
+                      <h3 className='text-[13.5px] font-semibold tracking-tight'>
+                        {item.title}
+                      </h3>
+                    </div>
+                    <p className='text-muted-foreground mt-1.5 text-[12.5px] leading-relaxed'>
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         </div>
       </div>
     </section>

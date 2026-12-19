@@ -253,7 +253,7 @@ export function SummaryCards() {
   })
 
   return (
-    <div className='border-border/70 bg-card overflow-hidden rounded-[20px] border shadow-xs'>
+    <div className='border-border bg-card overflow-hidden rounded-md border'>
       <div className='grid xl:grid-cols-[minmax(0,1fr)_19rem]'>
         <div className='flex flex-col gap-2.5 p-3 sm:gap-3 sm:p-5'>
           <div className='flex flex-wrap items-start justify-between gap-3'>
@@ -270,7 +270,7 @@ export function SummaryCards() {
             {items.map((it) => (
               <StaggerItem
                 key={it.key}
-                className='bg-muted/50 rounded-xl px-2 py-1.5 sm:p-3'
+                className='bg-muted/50 rounded-md px-2 py-1.5 sm:p-3'
               >
                 <StatCard
                   title={it.title}
@@ -310,7 +310,7 @@ export function SummaryCards() {
             </div>
 
             <div className='grid grid-cols-2 gap-2'>
-              <div className='bg-card rounded-xl border border-border/60 px-2.5 py-2 shadow-2xs'>
+              <div className='bg-muted/30 border-border/70 rounded-sm border px-2.5 py-2'>
                 <div className='text-muted-foreground flex items-center gap-1 text-[11px] leading-none font-medium'>
                   <Flame className='size-3 shrink-0' aria-hidden='true' />
                   <span className='truncate'>{t('Last 24h usage')}</span>
@@ -319,7 +319,7 @@ export function SummaryCards() {
                   {formatQuota(recentUsage)}
                 </div>
               </div>
-              <div className='bg-card rounded-xl border border-border/60 px-2.5 py-2 shadow-2xs'>
+              <div className='bg-muted/30 border-border/70 rounded-sm border px-2.5 py-2'>
                 <div className='text-muted-foreground flex items-center gap-1 text-[11px] leading-none font-medium'>
                   {runwayDays !== null && runwayDays < 3 ? (
                     <TrendingDown

@@ -137,7 +137,7 @@ function formatInt(value?: number) {
 
 function StatTile(props: { icon: ReactNode; label: string; value: ReactNode }) {
   return (
-    <div className='bg-card flex items-start gap-3 rounded-xl border p-4'>
+    <div className='bg-card border-border/70 flex items-start gap-3 rounded-sm border p-3.5'>
       <div className='text-primary mt-0.5'>{props.icon}</div>
       <div className='min-w-0'>
         <p className='text-muted-foreground text-xs'>{props.label}</p>
@@ -391,7 +391,7 @@ export function Lab() {
     }
     body = (
       <div className='space-y-8'>
-        <section className='from-primary/10 via-card to-card relative overflow-hidden rounded-2xl border bg-gradient-to-br p-8'>
+        <section className='border-border bg-card relative overflow-hidden rounded-md border p-6 sm:p-8'>
           <div className='flex flex-wrap items-center gap-2'>
             <Badge variant='secondary'>
               {t('A model built from scratch, no pre-trained base')}
@@ -400,7 +400,7 @@ export function Lab() {
               {t("Runs on the operator's own server")}
             </Badge>
           </div>
-          <h1 className='mt-4 text-3xl font-bold tracking-tight'>
+          <h1 className='mt-4 text-[26px] leading-tight font-semibold tracking-[-0.025em] sm:text-[30px]'>
             {config.model_name}
           </h1>
           {config.tagline ? (

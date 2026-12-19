@@ -287,7 +287,7 @@ export function NavCustomCard() {
             </div>
 
             {drafts.map((group, groupIndex) => (
-              <div key={group.id} className='rounded-xl border p-3'>
+              <div key={group.id} className='rounded-md border p-3'>
                 <div className='flex flex-wrap items-center gap-2'>
                   <Switch
                     checked={!group.hidden}

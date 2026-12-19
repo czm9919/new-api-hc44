@@ -44,47 +44,46 @@ export function HowItWorks(_props: HowItWorksProps) {
   ]
 
   return (
-    <section className='px-5 pb-20 sm:px-8 md:pb-24'>
-      <div className='mx-auto max-w-6xl'>
-        <div className='border-border/70 bg-card rounded-[28px] border px-6 py-12 shadow-xs sm:px-10 md:py-14'>
-          <div className='mx-auto max-w-2xl text-center'>
-            <span className='bg-primary/10 text-primary inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold'>
-              {t('Quick start')}
-            </span>
-            <h2 className='mt-4 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-[2.1rem]'>
-              {t('From zero to routed traffic in minutes.')}
-            </h2>
-            <p className='text-muted-foreground mt-4 text-[15px] leading-relaxed'>
+    <section className='border-border border-b'>
+      <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
+        <div className='py-14 lg:py-20'>
+          <div className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
+            <div>
+              <div className='text-muted-foreground font-mono text-[11px] tracking-[0.14em] uppercase'>
+                03 — {t('Quick start')}
+              </div>
+              <h2 className='mt-4 max-w-xl text-[1.9rem] leading-[1.15] font-semibold tracking-[-0.025em] text-balance sm:text-[2.2rem]'>
+                {t('From zero to routed traffic in minutes.')}
+              </h2>
+            </div>
+            <p className='text-muted-foreground max-w-sm text-[13px] leading-relaxed'>
               {t(
                 'No SDK rewrite, no migration project. Point your client at one endpoint and go.'
               )}
             </p>
           </div>
 
-          <div className='mt-12 grid gap-8 md:grid-cols-3 md:gap-6'>
+          <ol className='border-border mt-12 grid border-t md:grid-cols-3'>
             {steps.map((step, index) => (
-              <div
+              <li
                 key={step.no}
-                className='relative flex flex-col items-center text-center'
+                className='border-border flex flex-col border-b py-7 md:border-b-0 md:[&:not(:last-child)]:border-r md:pr-8 md:[&:not(:first-child)]:pl-8'
               >
-                <span className='bg-primary/10 text-primary flex size-14 items-center justify-center rounded-full text-lg font-bold'>
+                <span className='text-muted-foreground font-mono text-[11px] tracking-[0.1em] tabular-nums'>
                   {step.no}
                 </span>
-                {index < steps.length - 1 && (
-                  <span
-                    aria-hidden='true'
-                    className='border-border absolute top-7 left-[calc(50%+3rem)] hidden h-px w-[calc(100%-6rem)] border-t border-dashed md:block'
-                  />
-                )}
-                <h3 className='mt-5 text-lg font-semibold tracking-tight'>
+                <h3 className='mt-3 text-[15px] font-semibold tracking-tight'>
                   {step.title}
                 </h3>
-                <p className='text-muted-foreground mt-2 max-w-xs text-sm leading-relaxed'>
+                <p className='text-muted-foreground mt-1.5 text-[12.5px] leading-relaxed'>
                   {step.desc}
                 </p>
-              </div>
+                {index === steps.length - 1 && (
+                  <div className='border-border mt-6 h-px w-full border-t border-dashed md:hidden' />
+                )}
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </div>
     </section>

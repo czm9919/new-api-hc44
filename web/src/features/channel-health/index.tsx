@@ -159,7 +159,7 @@ function StatTile(props: {
   hint?: string
 }) {
   return (
-    <div className='bg-card flex items-start gap-3 rounded-xl border p-4'>
+    <div className='bg-card flex items-start gap-3 rounded-md border p-4'>
       <div className='text-primary mt-0.5'>{props.icon}</div>
       <div className='min-w-0'>
         <p className='text-muted-foreground text-xs'>{props.label}</p>

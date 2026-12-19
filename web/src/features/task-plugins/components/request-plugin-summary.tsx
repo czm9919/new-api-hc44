@@ -35,7 +35,7 @@ export function RequestPluginIconTile(props: {
     <span
       aria-hidden='true'
       className={cn(
-        'bg-muted/70 ring-foreground/5 grid shrink-0 place-items-center rounded-xl ring-1',
+        'bg-muted/70 ring-foreground/5 grid shrink-0 place-items-center rounded-md ring-1',
         large ? 'size-12' : 'size-11'
       )}
     >

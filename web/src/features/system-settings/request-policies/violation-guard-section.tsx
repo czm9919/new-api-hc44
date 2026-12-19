@@ -1335,7 +1335,7 @@ export function ViolationGuardSection({ defaultValues }: { defaultValues: Values
 
       {detail && (
         <div
-          className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'
+          className='bg-foreground/40 fixed inset-0 z-50 flex items-center justify-center p-4'
           onClick={(e) => {
             if (e.target === e.currentTarget) setDetail(null)
           }}

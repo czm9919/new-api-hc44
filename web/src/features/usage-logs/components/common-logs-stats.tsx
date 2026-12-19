@@ -38,8 +38,8 @@ function StatBadge(props: {
   accent: string
 }) {
   return (
-    <span className='border-border/60 bg-muted/25 inline-flex h-7 items-center gap-2 rounded-md border px-2.5 text-xs shadow-xs'>
-      <span className={cn('h-3.5 w-0.5 rounded-full', props.accent)} />
+    <span className='border-border/70 bg-muted/30 text-muted-foreground inline-flex h-6 items-center gap-2 rounded-sm border px-2 font-mono text-[11px]'>
+      <span className={cn('h-3 w-0.5 rounded-[1px]', props.accent)} />
       <span className='text-muted-foreground'>{props.label}</span>
       <span className='text-foreground/85 font-mono font-semibold tabular-nums'>
         {props.value}

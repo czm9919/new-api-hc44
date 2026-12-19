@@ -28,7 +28,7 @@ export function getMessageContentStyles() {
     'group-[.is-user]:w-fit',
 
     // User bubble: compact surface that stays calm in both light and dark themes.
-    'group-[.is-user]:rounded-2xl',
+    'group-[.is-user]:rounded-md',
     'group-[.is-user]:rounded-br-md',
     'group-[.is-user]:border',
     'group-[.is-user]:border-border/70',
