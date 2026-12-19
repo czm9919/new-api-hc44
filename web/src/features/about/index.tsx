@@ -105,14 +105,9 @@ function EmptyAboutState() {
         })}
       </div>
 
-      <div className='border-border/70 text-muted-foreground mt-10 space-y-1.5 border-t pt-6 text-center text-xs leading-relaxed'>
+      <div className='border-border/70 text-muted-foreground mt-10 border-t pt-6 text-center text-xs leading-relaxed'>
         <p>
-          &copy; {currentYear} {DEFAULT_SYSTEM_NAME}
-        </p>
-        <p>
-          {t(
-            'Built on open-source components under the AGPL-3.0 license. Copyright and license notices are retained in the source repository.'
-          )}
+          &copy; {currentYear} {DEFAULT_SYSTEM_NAME} · {t('One gate for every model.')}
         </p>
       </div>
     </div>

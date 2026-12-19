@@ -161,37 +161,61 @@ export function Pricing() {
   return (
     <PublicLayout showMainContainer={false}>
       <div className='relative'>
-        {/* Flat header: hairline grid that fades out, no color glow. */}
-        <div
-          aria-hidden
-          className='pointer-events-none absolute inset-x-0 top-16 h-[320px] bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-60 [mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_100%)] dark:opacity-40'
-        />
-        <PageTransition className='relative mx-auto w-full max-w-[1800px] px-3 pt-16 pb-8 sm:px-6 sm:pt-20 sm:pb-10 xl:px-8'>
-          <header className='mx-auto mb-5 max-w-3xl pt-5 text-center sm:mb-10 sm:pt-10'>
-            <h1 className='text-[clamp(2rem,5.5vw,3.5rem)] leading-[1.15] font-semibold tracking-[-0.02em]'>
-              {t('Model Square')}
-            </h1>
-            <p className='text-muted-foreground/80 mt-3 text-sm sm:mt-4 sm:text-base'>
-              {t('This site currently has {{count}} models enabled', {
-                count: models?.length || 0,
-              })}
-            </p>
-            <p className='text-muted-foreground/60 mx-auto mt-2 max-w-2xl text-xs leading-relaxed sm:text-sm'>
-              {t(
-                'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
-              )}
-            </p>
-            <SearchBar
-              value={searchInput}
-              onChange={setSearchInput}
-              onClear={clearSearch}
-              placeholder={t(
-                'Search model name, provider, endpoint, or tag...'
-              )}
-              className='mx-auto mt-4 max-w-2xl sm:mt-6'
-            />
-          </header>
-
+        <div className='relative overflow-hidden bg-[linear-gradient(118deg,#0b3aa8_0%,#0a59f7_48%,#2b7bff_100%)] text-white'>
+          <div
+            aria-hidden
+            className='pointer-events-none absolute -top-24 right-10 size-72 rounded-full bg-white/10 blur-3xl'
+          />
+          <div
+            aria-hidden
+            className='pointer-events-none absolute -bottom-28 left-24 size-64 rounded-full bg-cyan-300/15 blur-3xl'
+          />
+          <PageTransition className='relative mx-auto w-full max-w-6xl px-4 pt-10 pb-9 sm:px-6 sm:pt-12 lg:px-8'>
+            <div className='flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between'>
+              <div className='min-w-0 max-w-2xl'>
+                <span className='inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium tracking-wide text-white/90'>
+                  {t('AetherGate model catalog')}
+                </span>
+                <h1 className='mt-3 text-[clamp(1.9rem,4vw,2.75rem)] leading-[1.15] font-bold tracking-tight'>
+                  {t('Model Square')}
+                </h1>
+                <p className='mt-2.5 max-w-xl text-sm leading-relaxed text-white/75 sm:text-[15px]'>
+                  {t(
+                    'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
+                  )}
+                </p>
+                <SearchBar
+                  value={searchInput}
+                  onChange={setSearchInput}
+                  onClear={clearSearch}
+                  placeholder={t(
+                    'Search model name, provider, endpoint, or tag...'
+                  )}
+                  className='mt-5 max-w-2xl [&_input]:h-11 [&_input]:rounded-xl [&_input]:border-white/25 [&_input]:bg-white/95 [&_input]:shadow-[0_10px_28px_rgba(3,20,60,0.28)] [&_input]:focus:bg-white'
+                />
+              </div>
+              <div className='flex shrink-0 gap-3'>
+                <div className='min-w-[112px] rounded-2xl bg-white/12 px-4 py-3 ring-1 ring-white/20 backdrop-blur-sm'>
+                  <div className='text-[11px] font-medium tracking-wide text-white/65'>
+                    {t('Available models')}
+                  </div>
+                  <div className='mt-1 text-2xl leading-none font-bold tabular-nums'>
+                    {models?.length || 0}
+                  </div>
+                </div>
+                <div className='min-w-[112px] rounded-2xl bg-white/12 px-4 py-3 ring-1 ring-white/20 backdrop-blur-sm'>
+                  <div className='text-[11px] font-medium tracking-wide text-white/65'>
+                    {t('Providers')}
+                  </div>
+                  <div className='mt-1 text-2xl leading-none font-bold tabular-nums'>
+                    {(vendors || []).length}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </PageTransition>
+        </div>
+        <PageTransition className='relative mx-auto w-full max-w-6xl px-4 pt-6 pb-8 sm:px-6 sm:pb-10 lg:px-8'>
           <div className='grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)]'>
             <PricingSidebar
               quotaTypeFilter={quotaTypeFilter}

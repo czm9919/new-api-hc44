@@ -63,7 +63,9 @@ const ROUTE_ROWS = [
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
-  const docsUrl = (status?.docs_link as string | undefined) || '/about/'
+  const externalDocs = (status?.docs_link as string | undefined)?.trim() || ''
+  const docsUrl = externalDocs || '/about/'
+  const docsLabel = externalDocs ? t('Docs') : t('Learn more')
   const docsIsExternal = docsUrl.startsWith('http')
 
   return (
@@ -113,14 +115,14 @@ export function Hero(props: HeroProps) {
                   rel='noopener noreferrer'
                   className='text-muted-foreground hover:text-primary px-2 text-sm font-medium transition-colors'
                 >
-                  {t('Docs')}
+                  {docsLabel}
                 </a>
               ) : (
                 <Link
                   to={docsUrl}
                   className='text-muted-foreground hover:text-primary px-2 text-sm font-medium transition-colors'
                 >
-                  {t('Docs')}
+                  {docsLabel}
                 </Link>
               )}
             </div>

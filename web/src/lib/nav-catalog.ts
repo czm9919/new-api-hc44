@@ -94,7 +94,7 @@ export type NavCatalogGroup = {
 export const NAV_CATALOG: NavCatalogGroup[] = [
   {
     id: 'chat',
-    titleKey: 'Chat',
+    titleKey: 'AI Workspace',
     items: [
       {
         id: 'chat.playground',

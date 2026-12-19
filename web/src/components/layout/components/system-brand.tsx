@@ -53,8 +53,6 @@ export function SystemBrand(props: SystemBrandProps) {
 
   const variant = props.variant ?? 'sidebar'
   const name = status?.system_name || props.defaultName || DEFAULT_SYSTEM_NAME
-  const version =
-    status?.version || props.defaultVersion || t('Unknown version')
 
   if (variant === 'inline') {
     return (
@@ -74,6 +72,9 @@ export function SystemBrand(props: SystemBrandProps) {
           />
         </div>
         <span className='max-w-[12rem] truncate'>{name}</span>
+        <span className='bg-primary/10 text-primary rounded-full px-2 py-0.5 text-[10px] leading-none font-semibold'>
+          {t('Console')}
+        </span>
       </Link>
     )
   }
@@ -94,8 +95,12 @@ export function SystemBrand(props: SystemBrandProps) {
             />
           </div>
           <div className='grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden'>
-            <span className='truncate font-semibold'>{name}</span>
-            <span className='truncate text-xs'>{version}</span>
+            <span className='truncate font-semibold text-sidebar-foreground'>
+              {name}
+            </span>
+            <span className='text-sidebar-foreground/55 truncate text-xs'>
+              {t('AI gateway console')}
+            </span>
           </div>
         </SidebarMenuButton>
       </SidebarMenuItem>

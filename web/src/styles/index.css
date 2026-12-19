@@ -735,14 +735,36 @@ samp {
     var(--background);
 }
 
-/* Console chrome: keep sidebar labels human, active rows get a soft tile. */
+/* Console chrome: deep navy command rail with bright blue active pills. */
+[data-sidebar='sidebar'] {
+  background-image: linear-gradient(180deg, #102a57 0%, #0a1f45 52%, #071733 100%);
+  color: var(--sidebar-foreground);
+}
+.dark [data-sidebar='sidebar'] {
+  background-image: linear-gradient(180deg, #0b2249 0%, #071a3a 55%, #05132b 100%);
+}
 [data-slot='sidebar-group-label'] {
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: color-mix(in oklab, var(--sidebar-foreground) 46%, transparent);
 }
 [data-slot='sidebar-menu-button'],
 [data-slot='sidebar-menu-sub-button'] {
+  color: color-mix(in oklab, var(--sidebar-foreground) 78%, transparent);
   transition:
     background-color 160ms ease,
     color 160ms ease;
+}
+[data-slot='sidebar-menu-button']:hover,
+[data-slot='sidebar-menu-sub-button']:hover {
+  color: var(--sidebar-foreground);
+}
+[data-slot='sidebar-menu-button'][data-active]:not([data-active='false']) {
+  background-image: linear-gradient(92deg, #2f7bff 0%, #0a59f7 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(3, 16, 44, 0.35);
+}
+[data-slot='sidebar-menu-button'][data-active]:not([data-active='false']):hover {
+  background-image: linear-gradient(92deg, #3d86ff 0%, #1162ff 100%);
+  color: #ffffff;
 }
