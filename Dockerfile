@@ -21,6 +21,8 @@ COPY web/package.json web/bun.lock ./
 RUN bun install --frozen-lockfile
 
 COPY web/ ./
+# hc77 插件化：CI 环境无 @hc63-plugin/* 包，先补 stub（已有真实包则跳过）
+RUN bun scripts/ensure-plugin-stubs.mjs
 RUN bun run build
 
 
