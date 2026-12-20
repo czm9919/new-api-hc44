@@ -90,3 +90,11 @@ TZ=Asia/Shanghai \
 - 本仓库是快照式导出：两个 commit，`base`（上游 rc.51 融合点）与 `hc44`（定制后的树）。
 - 上游更新请直接 `git pull upstream` 或基于上游重建；这里不追上游历史。
 - License 跟随上游（见 `LICENSE`）。
+## hc77 插件化架构（2026-12-20）
+
+- 主仓只保留基本功能，21 个附加域拆至独立插件仓 czm9919/new-api-plugins。
+- 前端通过动态 import 加载插件域；插件缺失时渲染 PluginNotInstalled 占位页（use-plugin-module.ts + 各路由文件）。
+- 本地开发：web/node_modules/@hc63-plugin/* 用 Windows Junction 指向插件仓。
+- CI/Docker：web/scripts/ensure-plugin-stubs.mjs 在 bun install 后、build 前为缺失的插件域生成求值即抛错的 stub 包（Dockerfile 已接入）。
+- main 分支为快照式推送；本地 master 是上游残缺 shallow 历史且与 main 无关，不要推 master，一律走 release-hcNN -> main。
+- 插件仓地址：https://github.com/czm9919/new-api-plugins（首提交 780f1065，640 文件）。
