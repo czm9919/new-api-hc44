@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"reflect"
 
-	"github.com/QuantumNous/new-api/common"
+	"github.com/czm9919/delta-api/common"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
 )

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api/relaykit/dto"
-	kitutil "github.com/QuantumNous/new-api/relaykit/relayconvert/kitutil"
+	"github.com/czm9919/delta-api/relaykit/dto"
+	kitutil "github.com/czm9919/delta-api/relaykit/relayconvert/kitutil"
 )
 
 type ResponsesToChatStreamState struct {

@@ -11,12 +11,12 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/pkg/billingexpr"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	"github.com/QuantumNous/new-api/setting/billing_setting"
-	"github.com/QuantumNous/new-api/setting/operation_setting"
-	"github.com/QuantumNous/new-api/setting/ratio_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/pkg/billingexpr"
+	"github.com/czm9919/delta-api/pkg/jsplugin"
+	"github.com/czm9919/delta-api/setting/billing_setting"
+	"github.com/czm9919/delta-api/setting/operation_setting"
+	"github.com/czm9919/delta-api/setting/ratio_setting"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

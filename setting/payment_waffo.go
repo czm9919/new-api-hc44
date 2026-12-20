@@ -1,8 +1,8 @@
 package setting
 
 import (
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/constant"
 )
 
 var (

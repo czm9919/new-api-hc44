@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"strings"
 
-	kitutil "github.com/QuantumNous/new-api/relaykit/relayconvert/kitutil"
-	"github.com/QuantumNous/new-api/relaykit/types"
+	kitutil "github.com/czm9919/delta-api/relaykit/relayconvert/kitutil"
+	"github.com/czm9919/delta-api/relaykit/types"
 )
 
 type EmbeddingOptions struct {

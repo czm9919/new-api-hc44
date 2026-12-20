@@ -20,7 +20,7 @@ For commercial licensing, please contact support@quantumnous.com
 /**
  * hc77 插件化：附加功能域类型声明。
  *
- * 插件实体（React 组件、API 函数）在独立仓库 new-api-plugins 中实现；
+ * 插件实体（React 组件、API 函数）在独立仓库 delta-api-plugins 中实现；
  * 这里的声明只描述主站消费插件时的契约面。运行时插件包可能不存在
  * （主站纯净安装），动态 import 的调用方需自行 catch——因此所有声明
  * 都必须是「类型上永远存在」的，缺失校验推迟到运行时。

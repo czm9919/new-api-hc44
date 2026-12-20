@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/setting/billing_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/model"
+	"github.com/czm9919/delta-api/setting/billing_setting"
 )
 
 func withQuotaPerUnit(t *testing.T, value float64) {

@@ -5,8 +5,8 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/setting/config"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/setting/config"
 )
 
 type QuotaSetting struct {

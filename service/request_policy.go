@@ -5,12 +5,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/model"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	"github.com/QuantumNous/new-api/relaykit/types"
-	"github.com/QuantumNous/new-api/setting/operation_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/constant"
+	"github.com/czm9919/delta-api/model"
+	relaycommon "github.com/czm9919/delta-api/relay/common"
+	"github.com/czm9919/delta-api/relaykit/types"
+	"github.com/czm9919/delta-api/setting/operation_setting"
 	"github.com/gin-gonic/gin"
 )
 

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
+	"github.com/czm9919/delta-api/common"
 )
 
 // QQ 绑定（v1.1.0 M2 · 抽奖/免费模型门禁）

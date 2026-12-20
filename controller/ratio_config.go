@@ -3,9 +3,9 @@ package controller
 import (
 	"net/http"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/setting/billing_setting"
-	"github.com/QuantumNous/new-api/setting/ratio_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/setting/billing_setting"
+	"github.com/czm9919/delta-api/setting/ratio_setting"
 
 	"github.com/gin-gonic/gin"
 )

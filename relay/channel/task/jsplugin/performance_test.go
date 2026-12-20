@@ -11,10 +11,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/QuantumNous/new-api/common"
-	pluginruntime "github.com/QuantumNous/new-api/pkg/jsplugin"
-	"github.com/QuantumNous/new-api/plugins"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
+	"github.com/czm9919/delta-api/common"
+	pluginruntime "github.com/czm9919/delta-api/pkg/jsplugin"
+	"github.com/czm9919/delta-api/plugins"
+	relaycommon "github.com/czm9919/delta-api/relay/common"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 )

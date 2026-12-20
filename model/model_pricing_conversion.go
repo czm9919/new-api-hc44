@@ -7,14 +7,14 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	"github.com/QuantumNous/new-api/setting/billing_setting"
-	"github.com/QuantumNous/new-api/setting/operation_setting"
-	"github.com/QuantumNous/new-api/setting/ratio_setting"
-	hostreasoning "github.com/QuantumNous/new-api/setting/reasoning"
-	"github.com/QuantumNous/new-api/types"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/constant"
+	"github.com/czm9919/delta-api/pkg/jsplugin"
+	"github.com/czm9919/delta-api/setting/billing_setting"
+	"github.com/czm9919/delta-api/setting/operation_setting"
+	"github.com/czm9919/delta-api/setting/ratio_setting"
+	hostreasoning "github.com/czm9919/delta-api/setting/reasoning"
+	"github.com/czm9919/delta-api/types"
 	"github.com/shopspring/decimal"
 )
 

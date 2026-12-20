@@ -1,6 +1,6 @@
 package controller
 
-import "github.com/QuantumNous/new-api/model"
+import "github.com/czm9919/delta-api/model"
 
 func channelHasSensitiveChanges(channel *PatchChannel, origin *model.Channel, requestData map[string]any) bool {
 	if _, ok := requestData["type"]; ok && channel.Type != origin.Type {

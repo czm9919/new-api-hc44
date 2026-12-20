@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
+	"github.com/czm9919/delta-api/common"
 )
 
 func (token Token) cacheMAC() (string, error) {

@@ -1,10 +1,10 @@
 # 这个仓库是什么
 
-`czm9919/new-api-hc44` 是 [QuantumNous/new-api](https://github.com/QuantumNous/new-api)
+`czm9919/delta-api` 是 [QuantumNous/new-api](https://github.com/QuantumNous/new-api)
 的**定制分支**，基线 `v1.0.0-rc.51`。上游的 API 网关、渠道路由、计费内核全部保留，
 在它之上加了三块与「QQ 社群运营」相关的能力，当前版本号 `v1.0.0-rc.51+hc44`。
 
-如果你只是要部署一个通用的 New API，用上游仓库即可。这里的改动是为了一套具体场景：
+如果你只是要部署一个通用的 New API，请用上游仓库 QuantumNous/new-api（见下）。这里的改动是为了一套具体场景：
 用 QQ 群发放免费额度，并且要能追到「谁领的」。
 
 ## 定制点
@@ -54,7 +54,7 @@
 cd web && bun install && bun run build
 
 # 后端（前端产物会被 embed 进二进制）
-go build -trimpath -ldflags "-s -w" -o new-api.exe .
+go build -trimpath -ldflags "-s -w" -o delta-api.exe .
 ```
 
 `web/dist` 必须在 `go build` 之前存在，否则二进制里没有界面。
@@ -63,9 +63,9 @@ go build -trimpath -ldflags "-s -w" -o new-api.exe .
 
 ```bash
 PORT=3000 \
-SQLITE_PATH="./data/new-api.db?_pragma=busy_timeout(30000)&_pragma=journal_mode(WAL)&_txlock=immediate" \
+SQLITE_PATH="./data/delta-api.db?_pragma=busy_timeout(30000)&_pragma=journal_mode(WAL)&_txlock=immediate" \
 TZ=Asia/Shanghai \
-./new-api.exe --port 3000 --log-dir ./data/logs
+./delta-api.exe --port 3000 --log-dir ./data/logs
 ```
 
 关键 option（管理端 → 系统设置）：
@@ -92,9 +92,9 @@ TZ=Asia/Shanghai \
 - License 跟随上游（见 `LICENSE`）。
 ## hc77 插件化架构（2026-12-20）
 
-- 主仓只保留基本功能，21 个附加域拆至独立插件仓 czm9919/new-api-plugins。
+- 主仓只保留基本功能，21 个附加域拆至独立插件仓 czm9919/delta-api-plugins。
 - 前端通过动态 import 加载插件域；插件缺失时渲染 PluginNotInstalled 占位页（use-plugin-module.ts + 各路由文件）。
 - 本地开发：web/node_modules/@hc63-plugin/* 用 Windows Junction 指向插件仓。
 - CI/Docker：web/scripts/ensure-plugin-stubs.mjs 在 bun install 后、build 前为缺失的插件域生成求值即抛错的 stub 包（Dockerfile 已接入）。
 - main 分支为快照式推送；本地 master 是上游残缺 shallow 历史且与 main 无关，不要推 master，一律走 release-hcNN -> main。
-- 插件仓地址：https://github.com/czm9919/new-api-plugins（首提交 780f1065，640 文件）。
+- 插件仓地址：https://github.com/czm9919/delta-api-plugins（首提交 780f1065，640 文件）。

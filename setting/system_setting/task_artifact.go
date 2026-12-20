@@ -1,6 +1,6 @@
 package system_setting
 
-import "github.com/QuantumNous/new-api/common"
+import "github.com/czm9919/delta-api/common"
 
 const (
 	DefaultTaskArtifactInvalidRateLimitPerMinute = 60

@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	"github.com/QuantumNous/new-api/relaykit/dto"
-	hosttypes "github.com/QuantumNous/new-api/types"
+	"github.com/czm9919/delta-api/common"
+	relaycommon "github.com/czm9919/delta-api/relay/common"
+	"github.com/czm9919/delta-api/relaykit/dto"
+	hosttypes "github.com/czm9919/delta-api/types"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"

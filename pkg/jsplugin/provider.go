@@ -14,8 +14,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/MoeForge/moego/regexp"
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/constant"
 )
 
 // CredentialType marks a channel key line that holds a plugin credential.

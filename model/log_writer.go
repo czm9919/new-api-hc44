@@ -4,8 +4,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/pkg/prommetrics"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/pkg/prommetrics"
 )
 
 // 消费日志异步批量写（v1.1.0 M1 · B09）。

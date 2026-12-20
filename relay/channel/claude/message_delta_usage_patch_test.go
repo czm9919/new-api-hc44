@@ -4,9 +4,9 @@ import (
 	"testing"
 
 	"github.com/MoeForge/moego/ojson"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	"github.com/QuantumNous/new-api/relaykit/dto"
-	"github.com/QuantumNous/new-api/setting/model_setting"
+	relaycommon "github.com/czm9919/delta-api/relay/common"
+	"github.com/czm9919/delta-api/relaykit/dto"
+	"github.com/czm9919/delta-api/setting/model_setting"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

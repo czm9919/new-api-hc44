@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/i18n"
-	"github.com/QuantumNous/new-api/model"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/i18n"
+	"github.com/czm9919/delta-api/model"
 )
 
 // 异常登录提醒（v1.1.0 M1 · B05）。

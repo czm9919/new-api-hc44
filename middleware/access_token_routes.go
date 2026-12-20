@@ -6,8 +6,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/QuantumNous/new-api/service"
-	"github.com/QuantumNous/new-api/service/authz"
+	"github.com/czm9919/delta-api/service"
+	"github.com/czm9919/delta-api/service/authz"
 )
 
 type accessTokenRuleKind int

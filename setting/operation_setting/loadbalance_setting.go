@@ -1,7 +1,7 @@
 package operation_setting
 
 import (
-	"github.com/QuantumNous/new-api/setting/config"
+	"github.com/czm9919/delta-api/setting/config"
 )
 
 // LoadBalanceSetting 渠道负载均衡的可调参数（智能路由策略使用）。

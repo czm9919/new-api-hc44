@@ -6,9 +6,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/dto"
-	"github.com/QuantumNous/new-api/setting/ratio_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/dto"
+	"github.com/czm9919/delta-api/setting/ratio_setting"
 
 	"github.com/samber/lo"
 	"gorm.io/gorm"

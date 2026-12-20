@@ -1,6 +1,6 @@
 package deepseek
 
-import "github.com/QuantumNous/new-api/constant"
+import "github.com/czm9919/delta-api/constant"
 
 var ModelList = []string{
 	"deepseek-flash", "deepseek-flash-none", "deepseek-flash-low", "deepseek-flash-max",

@@ -3,7 +3,7 @@ package authz
 import (
 	"fmt"
 
-	"github.com/QuantumNous/new-api/model"
+	"github.com/czm9919/delta-api/model"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

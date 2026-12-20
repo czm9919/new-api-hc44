@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/QuantumNous/new-api/relaykit/dto"
+	"github.com/czm9919/delta-api/relaykit/dto"
 )
 
 type BaiduMessage struct {

@@ -3,11 +3,11 @@ package model
 import (
 	"testing"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/dto"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	kitdto "github.com/QuantumNous/new-api/relaykit/dto"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/constant"
+	"github.com/czm9919/delta-api/dto"
+	"github.com/czm9919/delta-api/pkg/jsplugin"
+	kitdto "github.com/czm9919/delta-api/relaykit/dto"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

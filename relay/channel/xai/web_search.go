@@ -1,7 +1,7 @@
 package xai
 
 import (
-	"github.com/QuantumNous/new-api/relaykit/dto"
+	"github.com/czm9919/delta-api/relaykit/dto"
 
 	"github.com/MoeForge/moego/ojson"
 )

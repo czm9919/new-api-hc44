@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/QuantumNous/new-api/setting/operation_setting"
+	"github.com/czm9919/delta-api/setting/operation_setting"
 
 	"github.com/gin-gonic/gin"
 )

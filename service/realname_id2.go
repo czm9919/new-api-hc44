@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api/setting"
+	"github.com/czm9919/delta-api/setting"
 )
 
 // ============================================================

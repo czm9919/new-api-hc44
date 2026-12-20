@@ -5,12 +5,12 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/model"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	"github.com/QuantumNous/new-api/relaykit/dto"
-	"github.com/QuantumNous/new-api/relaykit/types"
-	hosttypes "github.com/QuantumNous/new-api/types"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/model"
+	relaycommon "github.com/czm9919/delta-api/relay/common"
+	"github.com/czm9919/delta-api/relaykit/dto"
+	"github.com/czm9919/delta-api/relaykit/types"
+	hosttypes "github.com/czm9919/delta-api/types"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"

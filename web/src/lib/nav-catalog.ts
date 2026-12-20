@@ -44,6 +44,7 @@ import {
   type LucideIcon,
   MessageSquare,
   PlugZap,
+  Puzzle,
   Radio,
   ServerCog,
   Settings,
@@ -306,6 +307,14 @@ export const NAV_CATALOG: NavCatalogGroup[] = [
         titleKey: 'Plugins',
         url: '/task-plugins',
         icon: PlugZap,
+        requiredRole: ROLE.SUPER_ADMIN,
+      },
+      {
+        // hc78 插件管理：后端插件注册表的可视化管理入口（启停/配置插件域）。
+        id: 'admin.pluginHub',
+        titleKey: 'plugin_hub.title',
+        url: '/plugin-hub',
+        icon: Puzzle,
         requiredRole: ROLE.SUPER_ADMIN,
       },
       {

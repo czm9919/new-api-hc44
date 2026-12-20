@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/MoeForge/moego/regexp"
-	"github.com/QuantumNous/new-api/constant"
+	"github.com/czm9919/delta-api/constant"
 	"github.com/gin-gonic/gin"
 )
 

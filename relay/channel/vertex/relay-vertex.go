@@ -1,6 +1,6 @@
 package vertex
 
-import "github.com/QuantumNous/new-api/common"
+import "github.com/czm9919/delta-api/common"
 
 func GetModelRegion(other string, localModelName string) string {
 	// if other is json string

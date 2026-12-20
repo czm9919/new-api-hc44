@@ -1,7 +1,7 @@
 package sub2api
 
 import (
-	"github.com/QuantumNous/new-api/relay/channel/newapi"
+	"github.com/czm9919/delta-api/relay/channel/newapi"
 )
 
 type Adaptor struct {

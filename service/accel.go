@@ -9,11 +9,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/setting"
-	"github.com/QuantumNous/new-api/setting/operation_setting"
-	"github.com/QuantumNous/new-api/setting/ratio_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/model"
+	"github.com/czm9919/delta-api/setting"
+	"github.com/czm9919/delta-api/setting/operation_setting"
+	"github.com/czm9919/delta-api/setting/ratio_setting"
 )
 
 // 加速专线订阅服务（hc48）

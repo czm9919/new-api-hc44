@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/QuantumNous/new-api/common"
+	"github.com/czm9919/delta-api/common"
 )
 
 // ModelNotice 模型公告位（B64）：模型下架/停服/维护通知，带生效窗口。

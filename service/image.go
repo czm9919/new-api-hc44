@@ -10,8 +10,8 @@ import (
 	"strings"
 
 	"github.com/MoeForge/moego/base64"
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/constant"
 
 	"golang.org/x/image/webp"
 )

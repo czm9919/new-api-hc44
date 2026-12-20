@@ -1,10 +1,10 @@
 package controller
 
 import (
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/relaykit/types"
-	"github.com/QuantumNous/new-api/setting/operation_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/model"
+	"github.com/czm9919/delta-api/relaykit/types"
+	"github.com/czm9919/delta-api/setting/operation_setting"
 	"github.com/gin-gonic/gin"
 )
 

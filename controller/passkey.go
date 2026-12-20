@@ -8,12 +8,12 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/middleware"
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/service"
-	passkeysvc "github.com/QuantumNous/new-api/service/passkey"
-	"github.com/QuantumNous/new-api/setting/system_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/middleware"
+	"github.com/czm9919/delta-api/model"
+	"github.com/czm9919/delta-api/service"
+	passkeysvc "github.com/czm9919/delta-api/service/passkey"
+	"github.com/czm9919/delta-api/setting/system_setting"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-webauthn/webauthn/protocol"

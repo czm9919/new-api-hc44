@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 
 # =============================================================================
-# 三角洲行动 API 中转站（new-api 定制版）—— 全量自构建镜像
+# 三角洲行动 API 中转站（Delta API 定制版）—— 全量自构建镜像
 #
 # 前端（React + rsbuild）与后端（Go）全部在容器内完成，产物为单二进制，
 # 内嵌 web/dist，运行时不需要 Node/Bun。
 #
-#   docker build -t delta-api/new-api:local .
-#   docker run -d --name new-api -p 3000:3000 -v $(pwd)/data:/data delta-api/new-api:local
+#   docker build -t delta-api:local .
+#   docker run -d --name delta-api -p 3000:3000 -v $(pwd)/data:/data delta-api:local
 #
 # 想跳过前端编译（本机已有 web/dist）请改用 Dockerfile.local-dist。
 # =============================================================================
@@ -66,8 +66,8 @@ RUN ver="${APP_VERSION}"; \
     [ -n "$ver" ] || ver="$(cat VERSION)"; \
     echo "构建版本：$ver"; \
     go build -trimpath \
-        -ldflags "-s -w -X github.com/QuantumNous/new-api/common.Version=$ver" \
-        -o /out/new-api .
+        -ldflags "-s -w -X github.com/czm9919/delta-api/common.Version=$ver" \
+        -o /out/delta-api .
 
 
 # ------------------------------------------------------------------ 3) 运行层
@@ -78,15 +78,15 @@ FROM alpine:3.21
 RUN apk add --no-cache ca-certificates tzdata wget \
     && update-ca-certificates
 
-COPY --from=build /out/new-api /new-api
+COPY --from=build /out/delta-api /delta-api
 COPY LICENSE NOTICE THIRD-PARTY-LICENSES.md /licenses/
 
-# 关键：程序自带的默认库名是 one-api.db，而线上跑的是 new-api.db。
+# 关键：程序自带的默认库名是 one-api.db，线上通过 SQLITE_PATH 指定库名。
 # 不显式指定的话，把旧库拷进 /data 也不会被读到（会另起一个空库）。
 # 顺带把默认 DSN 里的 WAL / busy_timeout / txlock 补回来——
 # 只写裸路径会丢掉这几个 pragma，并发下容易 SQLITE_BUSY。
 ENV TZ=Asia/Shanghai \
-    SQLITE_PATH="/data/new-api.db?_pragma=busy_timeout(30000)&_pragma=journal_mode(WAL)&_txlock=immediate"
+    SQLITE_PATH="/data/delta-api.db?_pragma=busy_timeout(30000)&_pragma=journal_mode(WAL)&_txlock=immediate"
 
 EXPOSE 3000
 WORKDIR /data
@@ -95,5 +95,5 @@ VOLUME ["/data"]
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
     CMD wget -q -O - http://127.0.0.1:3000/api/status | grep -q '"success":true' || exit 1
 
-ENTRYPOINT ["/new-api"]
+ENTRYPOINT ["/delta-api"]
 CMD ["--port", "3000", "--log-dir", "/data/logs"]

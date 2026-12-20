@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/QuantumNous/new-api/common"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
+	"github.com/czm9919/delta-api/common"
+	relaycommon "github.com/czm9919/delta-api/relay/common"
 	"github.com/gin-gonic/gin"
 )
 

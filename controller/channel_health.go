@@ -3,9 +3,9 @@ package controller
 import (
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/setting/operation_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/model"
+	"github.com/czm9919/delta-api/setting/operation_setting"
 
 	"github.com/gin-gonic/gin"
 )

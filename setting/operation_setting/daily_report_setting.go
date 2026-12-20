@@ -1,6 +1,6 @@
 package operation_setting
 
-import "github.com/QuantumNous/new-api/setting/config"
+import "github.com/czm9919/delta-api/setting/config"
 
 // DailyReportSetting 每日战报：每天固定时刻把前一天的运营数据推给管理员。
 //

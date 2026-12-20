@@ -10,7 +10,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
+	"github.com/czm9919/delta-api/common"
 )
 
 // 导出文件水印（v1.1.0 M1 · B143）。

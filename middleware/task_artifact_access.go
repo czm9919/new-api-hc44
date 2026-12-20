@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/QuantumNous/new-api/service"
-	"github.com/QuantumNous/new-api/setting/system_setting"
+	"github.com/czm9919/delta-api/service"
+	"github.com/czm9919/delta-api/setting/system_setting"
 	"github.com/gin-gonic/gin"
 )
 

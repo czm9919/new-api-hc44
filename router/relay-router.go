@@ -3,11 +3,11 @@ package router
 import (
 	"strings"
 
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/controller"
-	"github.com/QuantumNous/new-api/middleware"
-	"github.com/QuantumNous/new-api/relay"
-	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/czm9919/delta-api/constant"
+	"github.com/czm9919/delta-api/controller"
+	"github.com/czm9919/delta-api/middleware"
+	"github.com/czm9919/delta-api/relay"
+	"github.com/czm9919/delta-api/relaykit/types"
 
 	"github.com/gin-gonic/gin"
 )

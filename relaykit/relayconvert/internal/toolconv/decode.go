@@ -6,10 +6,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/QuantumNous/new-api/relaykit/dto"
-	"github.com/QuantumNous/new-api/relaykit/relayconvert/convmeta"
-	kitutil "github.com/QuantumNous/new-api/relaykit/relayconvert/kitutil"
-	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/czm9919/delta-api/relaykit/dto"
+	"github.com/czm9919/delta-api/relaykit/relayconvert/convmeta"
+	kitutil "github.com/czm9919/delta-api/relaykit/relayconvert/kitutil"
+	"github.com/czm9919/delta-api/relaykit/types"
 )
 
 const maxClaudeWebSearchUses = 1000

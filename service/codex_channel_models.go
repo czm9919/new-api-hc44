@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/model"
+	"github.com/czm9919/delta-api/constant"
+	"github.com/czm9919/delta-api/model"
 )
 
 func FetchCodexChannelModels(channel *model.Channel) ([]string, error) {

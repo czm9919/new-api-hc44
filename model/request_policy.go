@@ -11,9 +11,9 @@ import (
 	"sync/atomic"
 
 	"github.com/MoeForge/moego/regexp"
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/setting/config"
-	"github.com/QuantumNous/new-api/setting/operation_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/setting/config"
+	"github.com/czm9919/delta-api/setting/operation_setting"
 	"gorm.io/gorm"
 )
 

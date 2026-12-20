@@ -6,9 +6,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/controller"
-	"github.com/QuantumNous/new-api/middleware"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/controller"
+	"github.com/czm9919/delta-api/middleware"
 
 	"github.com/gin-gonic/gin"
 )

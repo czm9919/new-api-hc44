@@ -16,11 +16,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	"github.com/QuantumNous/new-api/pkg/requestpatch"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/pkg/jsplugin"
+	"github.com/czm9919/delta-api/pkg/requestpatch"
+	relaycommon "github.com/czm9919/delta-api/relay/common"
+	"github.com/czm9919/delta-api/relaykit/types"
 
 	"github.com/HugoSmits86/nativewebp"
 	"github.com/gin-gonic/gin"

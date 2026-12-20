@@ -16,25 +16,26 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/controller"
-	"github.com/QuantumNous/new-api/i18n"
-	"github.com/QuantumNous/new-api/logger"
-	"github.com/QuantumNous/new-api/middleware"
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/oauth"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	perfmetrics "github.com/QuantumNous/new-api/pkg/perf_metrics"
-	"github.com/QuantumNous/new-api/pkg/wsmanager"
-	"github.com/QuantumNous/new-api/relay"
-	"github.com/QuantumNous/new-api/relay/requestplugin"
-	kitutil "github.com/QuantumNous/new-api/relaykit/relayconvert/kitutil"
-	"github.com/QuantumNous/new-api/router"
-	"github.com/QuantumNous/new-api/service"
-	"github.com/QuantumNous/new-api/service/authz"
-	_ "github.com/QuantumNous/new-api/setting/performance_setting"
-	"github.com/QuantumNous/new-api/setting/ratio_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/constant"
+	"github.com/czm9919/delta-api/controller"
+	"github.com/czm9919/delta-api/i18n"
+	"github.com/czm9919/delta-api/logger"
+	"github.com/czm9919/delta-api/middleware"
+	"github.com/czm9919/delta-api/model"
+	"github.com/czm9919/delta-api/pkg/pluginhub"
+	"github.com/czm9919/delta-api/oauth"
+	"github.com/czm9919/delta-api/pkg/jsplugin"
+	perfmetrics "github.com/czm9919/delta-api/pkg/perf_metrics"
+	"github.com/czm9919/delta-api/pkg/wsmanager"
+	"github.com/czm9919/delta-api/relay"
+	"github.com/czm9919/delta-api/relay/requestplugin"
+	kitutil "github.com/czm9919/delta-api/relaykit/relayconvert/kitutil"
+	"github.com/czm9919/delta-api/router"
+	"github.com/czm9919/delta-api/service"
+	"github.com/czm9919/delta-api/service/authz"
+	_ "github.com/czm9919/delta-api/setting/performance_setting"
+	"github.com/czm9919/delta-api/setting/ratio_setting"
 
 	"github.com/bytedance/gopkg/util/gopool"
 	"github.com/gin-gonic/gin"
@@ -427,6 +428,14 @@ func InitResources() error {
 	}
 
 	model.CheckSetup()
+
+	// hc78 插件生命周期内核：把编译期域清单同步进 plugin_records（缺的域
+	// 以未启用状态入库），并注册钩子总线。失败不阻断启动，只记日志。
+	if err := pluginhub.SyncPluginRegistry(); err != nil {
+		common.SysError(common.LogText("failed to sync plugin registry: %s", err.Error()))
+	} else {
+		common.SysLog("plugin registry synced")
+	}
 
 	// Initialize options, should after model.InitDB()
 	if common.IsMasterNode {

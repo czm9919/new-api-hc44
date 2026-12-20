@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/logger"
-	pluginruntime "github.com/QuantumNous/new-api/pkg/jsplugin"
-	"github.com/QuantumNous/new-api/relay/helper"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/constant"
+	"github.com/czm9919/delta-api/logger"
+	pluginruntime "github.com/czm9919/delta-api/pkg/jsplugin"
+	"github.com/czm9919/delta-api/relay/helper"
 	"github.com/gin-gonic/gin"
 )
 

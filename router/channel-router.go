@@ -4,9 +4,9 @@ import (
 	"net/http"
 	"path"
 
-	"github.com/QuantumNous/new-api/controller"
-	"github.com/QuantumNous/new-api/middleware"
-	"github.com/QuantumNous/new-api/service/authz"
+	"github.com/czm9919/delta-api/controller"
+	"github.com/czm9919/delta-api/middleware"
+	"github.com/czm9919/delta-api/service/authz"
 	"github.com/gin-gonic/gin"
 )
 

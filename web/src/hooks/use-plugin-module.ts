@@ -27,7 +27,24 @@ import { useEffect, useState } from 'react'
  */
 const moduleCache = new Map<string, Promise<Record<string, unknown> | null>>()
 
+// hc78 插件注册表：应用启动时 fetch /api/plugin/registry 后把被禁用的域
+// 注入这里。被禁用的域即使插件包存在也不加载，loadPluginModule 直接
+// resolve(null)，调用方走 PluginNotInstalled 占位页。
+const disabledDomains = new Set<string>()
+
+export function setDisabledDomains(list: string[]): void {
+  disabledDomains.clear()
+  for (const domain of list) disabledDomains.add(domain)
+}
+
+export function isDomainDisabled(domain: string): boolean {
+  return disabledDomains.has(domain)
+}
+
 function loadPluginModule(domain: string): Promise<Record<string, unknown> | null> {
+  if (disabledDomains.has(domain)) {
+    return Promise.resolve(null)
+  }
   let cached = moduleCache.get(domain)
   if (!cached) {
     cached = import(`@hc63-plugin/${domain}`)

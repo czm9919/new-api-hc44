@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/service"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/service"
 )
 
 // GetCostInsight 用户侧成本优化建议（v1.1.0 M2 · B90）：

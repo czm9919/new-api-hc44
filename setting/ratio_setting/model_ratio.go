@@ -4,10 +4,10 @@ import (
 	"maps"
 	"strings"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/setting/operation_setting"
-	hostreasoning "github.com/QuantumNous/new-api/setting/reasoning"
-	"github.com/QuantumNous/new-api/types"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/setting/operation_setting"
+	hostreasoning "github.com/czm9919/delta-api/setting/reasoning"
+	"github.com/czm9919/delta-api/types"
 )
 
 // from songquanpeng/one-api

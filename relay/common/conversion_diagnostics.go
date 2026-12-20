@@ -3,9 +3,9 @@ package common
 import (
 	"context"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/logger"
-	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/logger"
+	"github.com/czm9919/delta-api/relaykit/types"
 	"github.com/gin-gonic/gin"
 )
 

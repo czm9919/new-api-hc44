@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/pkg/prommetrics"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/pkg/prommetrics"
 
 	"github.com/gin-gonic/gin"
 )

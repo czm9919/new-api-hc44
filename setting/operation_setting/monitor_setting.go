@@ -5,7 +5,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/QuantumNous/new-api/setting/config"
+	"github.com/czm9919/delta-api/setting/config"
 )
 
 type MonitorSetting struct {

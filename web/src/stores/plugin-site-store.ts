@@ -21,7 +21,7 @@ import { persist } from 'zustand/middleware'
 
 /**
  * Which site this browser downloads plugins from: `ai` is the main site
- * www.newapi.ai, `pro` the backup site www.newapi.pro. Only the user changes it.
+ * www.delta-api.cc, `pro` the backup site www.delta-api.cc. Only the user changes it.
  */
 export type PluginSiteChoice = 'ai' | 'pro'
 

@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/relaykit/dto"
+	"github.com/czm9919/delta-api/constant"
+	"github.com/czm9919/delta-api/relaykit/dto"
 	"github.com/pkg/errors"
 
 	"github.com/gin-gonic/gin"

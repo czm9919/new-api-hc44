@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/model"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/model"
 )
 
 // 号池贡献判重的原因码。

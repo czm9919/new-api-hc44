@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	kitutil "github.com/QuantumNous/new-api/relaykit/relayconvert/kitutil"
+	kitutil "github.com/czm9919/delta-api/relaykit/relayconvert/kitutil"
 )
 
 type OpenAIError struct {

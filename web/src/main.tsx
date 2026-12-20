@@ -27,6 +27,8 @@ import '@/lib/dayjs'
 import { initializeFrontendCache } from '@/lib/frontend-cache'
 import { createAppQueryClient } from '@/lib/query-client'
 import { readCachedStatus, statusQueryOptions } from '@/lib/status-query'
+import { getPluginRegistry } from '@/features/plugin-hub/api'
+import { setDisabledDomains } from '@/hooks/use-plugin-module'
 
 import { DirectionProvider } from './context/direction-provider'
 import { FontProvider } from './context/font-provider'
@@ -99,6 +101,21 @@ if (!rootElement) {
   } catch {
     /* empty */
   }
+})()
+
+// hc78 插件化：启动时拉一次插件注册表，把「被管理员停用的域」注入
+// use-plugin-module，让这些域即使插件包存在也不加载（走占位页）。
+// 失败静默放行——注册表不可用时保持全部插件可加载的旧行为。
+;(function initPluginRegistry() {
+  getPluginRegistry()
+    .then((entries) => {
+      setDisabledDomains(
+        entries.filter((e) => !e.enabled).map((e) => e.domain)
+      )
+    })
+    .catch(() => {
+      /* registry unavailable: keep every plugin loadable */
+    })
 })()
 
 const renderApp = () => {

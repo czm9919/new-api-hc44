@@ -3,8 +3,8 @@ package plugins_test
 import (
 	"testing"
 
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	builtinplugins "github.com/QuantumNous/new-api/plugins"
+	"github.com/czm9919/delta-api/pkg/jsplugin"
+	builtinplugins "github.com/czm9919/delta-api/plugins"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

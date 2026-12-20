@@ -1,4 +1,4 @@
-module github.com/QuantumNous/new-api/tokenkit
+module github.com/czm9919/delta-api/tokenkit
 
 go 1.26
 

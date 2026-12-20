@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api/model"
+	"github.com/czm9919/delta-api/model"
 )
 
 // QQ 机器人接入配置（v1.1.0 M2 管理端）

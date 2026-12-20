@@ -29,9 +29,9 @@ import (
 	"weak"
 
 	"github.com/MoeForge/moejs"
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/relaykit/relayconvert/kitutil"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/constant"
+	"github.com/czm9919/delta-api/relaykit/relayconvert/kitutil"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	jsoniter "github.com/json-iterator/go"

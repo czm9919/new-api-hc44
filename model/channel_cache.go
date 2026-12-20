@@ -8,12 +8,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/dto"
-	"github.com/QuantumNous/new-api/logger"
-	kitdto "github.com/QuantumNous/new-api/relaykit/dto"
-	"github.com/QuantumNous/new-api/setting/ratio_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/constant"
+	"github.com/czm9919/delta-api/dto"
+	"github.com/czm9919/delta-api/logger"
+	kitdto "github.com/czm9919/delta-api/relaykit/dto"
+	"github.com/czm9919/delta-api/setting/ratio_setting"
 )
 
 var group2model2channels map[string]map[string][]int // enabled channel

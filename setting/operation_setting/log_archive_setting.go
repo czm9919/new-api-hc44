@@ -1,7 +1,7 @@
 package operation_setting
 
 import (
-	"github.com/QuantumNous/new-api/setting/config"
+	"github.com/czm9919/delta-api/setting/config"
 )
 
 // LogArchiveSetting 历史日志归档：按天导出 zstd 压缩的 NDJSON 归档后从数据库删除。

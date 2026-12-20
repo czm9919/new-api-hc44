@@ -1,6 +1,6 @@
 package operation_setting
 
-import "github.com/QuantumNous/new-api/setting/config"
+import "github.com/czm9919/delta-api/setting/config"
 
 // AccelSetting 加速专线的运营配置（hc50 · P2）。
 //

@@ -3,7 +3,7 @@ package controller
 import (
 	"net/http"
 
-	"github.com/QuantumNous/new-api/service"
+	"github.com/czm9919/delta-api/service"
 	"github.com/gin-gonic/gin"
 )
 

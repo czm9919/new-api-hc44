@@ -36,7 +36,7 @@ import {
 import {
   getChannelPluginExtensions,
   readTaskExtendPluginKeys,
-  supportsNewAPIUpstream,
+  supportsDeltaAPIUpstream,
 } from '../channel-plugin-extensions'
 import { getChannelTypeConfig } from '../channel-type-config'
 import { getChannelTypeIcon, getKeyPromptForType } from '../channel-utils'
@@ -44,7 +44,7 @@ import { getChannelTypeIcon, getKeyPromptForType } from '../channel-utils'
 function newAPIForm(baseUrl: string) {
   return {
     ...CHANNEL_FORM_DEFAULT_VALUES,
-    name: 'New API upstream',
+    name: 'Delta API upstream',
     type: CHANNEL_TYPE_NEW_API,
     base_url: baseUrl,
     key: 'test-key',
@@ -52,7 +52,7 @@ function newAPIForm(baseUrl: string) {
   }
 }
 
-describe('New API channel', () => {
+describe('Delta API channel', () => {
   test('registers selection, ordering, model discovery, and icon metadata', () => {
     const option = CHANNEL_TYPE_OPTIONS.find(
       (item) => item.value === CHANNEL_TYPE_NEW_API
@@ -60,7 +60,7 @@ describe('New API channel', () => {
 
     expect(option).toEqual({
       value: CHANNEL_TYPE_NEW_API,
-      label: 'New API',
+      label: 'Delta API',
     })
     expect(
       CHANNEL_TYPE_OPTIONS.findIndex(
@@ -68,11 +68,11 @@ describe('New API channel', () => {
       ) + 1
     ).toBe(CHANNEL_TYPE_OPTIONS.findIndex((item) => item.value === 58))
     expect(MODEL_FETCHABLE_TYPES.has(CHANNEL_TYPE_NEW_API)).toBe(true)
-    expect(getChannelTypeIcon(CHANNEL_TYPE_NEW_API)).toBe('NewAPI')
+    expect(getChannelTypeIcon(CHANNEL_TYPE_NEW_API)).toBe('DeltaAPI')
     expect(getKeyPromptForType(CHANNEL_TYPE_NEW_API)).toBe(
       'Enter API key for this channel'
     )
-    expect(getChannelTypeConfig(CHANNEL_TYPE_NEW_API).icon).toBe('NewAPI')
+    expect(getChannelTypeConfig(CHANNEL_TYPE_NEW_API).icon).toBe('DeltaAPI')
   })
 
   test('requires a non-blank Base URL', () => {
@@ -154,7 +154,7 @@ describe.each([
   })
 })
 
-describe('New API channel task plugin extensions', () => {
+describe('Delta API channel task plugin extensions', () => {
   const plugins: TaskPluginOption[] = [
     {
       key: 'doubao',
@@ -177,16 +177,16 @@ describe('New API channel task plugin extensions', () => {
     },
   ]
 
-  test('only plugins declaring a New API upstream can be bound to a New API channel', () => {
-    expect(plugins.filter(supportsNewAPIUpstream).map((p) => p.key)).toEqual([
+  test('only plugins declaring a Delta API upstream can be bound to a Delta API channel', () => {
+    expect(plugins.filter(supportsDeltaAPIUpstream).map((p) => p.key)).toEqual([
       'doubao',
       'kling',
     ])
-    expect(supportsNewAPIUpstream({ upstreams: null })).toBe(false)
-    expect(supportsNewAPIUpstream({})).toBe(false)
+    expect(supportsDeltaAPIUpstream({ upstreams: null })).toBe(false)
+    expect(supportsDeltaAPIUpstream({})).toBe(false)
   })
 
-  test('reads the extension list together with a single key on New API channels only', () => {
+  test('reads the extension list together with a single key on Delta API channels only', () => {
     expect(
       readTaskExtendPluginKeys(CHANNEL_TYPE_NEW_API, {
         task_plugin_key: 'kling',
@@ -211,7 +211,7 @@ describe('New API channel task plugin extensions', () => {
     ])
   })
 
-  test('round-trips bound plugins through the channel setting for New API channels only', () => {
+  test('round-trips bound plugins through the channel setting for Delta API channels only', () => {
     const channel = channelSchema.parse({
       id: 7,
       name: 'Gateway',

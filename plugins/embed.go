@@ -6,7 +6,7 @@ import (
 	"io/fs"
 
 	"github.com/MoeForge/moego/base64"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
+	"github.com/czm9919/delta-api/pkg/jsplugin"
 )
 
 //go:embed tasks

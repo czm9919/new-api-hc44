@@ -5,9 +5,9 @@ import (
 	"errors"
 	"io"
 
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/setting/system_setting"
-	"github.com/QuantumNous/new-api/types"
+	"github.com/czm9919/delta-api/model"
+	"github.com/czm9919/delta-api/setting/system_setting"
+	"github.com/czm9919/delta-api/types"
 	"github.com/gin-gonic/gin"
 )
 

@@ -1,12 +1,12 @@
 package controller
 
 import (
-	"github.com/QuantumNous/new-api/dto"
-	"github.com/QuantumNous/new-api/logger"
-	"github.com/QuantumNous/new-api/model"
-	pluginruntime "github.com/QuantumNous/new-api/pkg/jsplugin"
-	"github.com/QuantumNous/new-api/relay"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
+	"github.com/czm9919/delta-api/dto"
+	"github.com/czm9919/delta-api/logger"
+	"github.com/czm9919/delta-api/model"
+	pluginruntime "github.com/czm9919/delta-api/pkg/jsplugin"
+	"github.com/czm9919/delta-api/relay"
+	relaycommon "github.com/czm9919/delta-api/relay/common"
 	"github.com/gin-gonic/gin"
 )
 

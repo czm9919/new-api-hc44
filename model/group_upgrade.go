@@ -6,9 +6,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/logger"
-	"github.com/QuantumNous/new-api/setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/logger"
+	"github.com/czm9919/delta-api/setting"
 )
 
 // 用户分组自动升级（v1.1.0 M2 · B57）。

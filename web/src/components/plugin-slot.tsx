@@ -23,7 +23,7 @@ import { SectionPageLayout } from '@/components/layout'
 /**
  * 附加功能插件未安装时的占位页（hc77）。
  *
- * 主站只保留基本功能；附加功能域拆到独立插件仓库（new-api-plugins）。
+ * 主站只保留基本功能；附加功能域拆到独立插件仓库（delta-api-plugins）。
  * 路由文件通过 lazy + import('@hc63-plugin/<domain>') 条件导入插件域入口：
  * 装了对应包就渲染插件，没装就渲染这个占位，绝不阻塞构建。
  */

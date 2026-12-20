@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	relayconstant "github.com/QuantumNous/new-api/relay/constant"
-	"github.com/QuantumNous/new-api/relaykit/dto"
+	relaycommon "github.com/czm9919/delta-api/relay/common"
+	relayconstant "github.com/czm9919/delta-api/relay/constant"
+	"github.com/czm9919/delta-api/relaykit/dto"
 
 	"github.com/gin-gonic/gin"
 )

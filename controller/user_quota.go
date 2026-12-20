@@ -4,8 +4,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/model"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/model"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )

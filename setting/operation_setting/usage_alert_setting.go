@@ -5,7 +5,7 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/QuantumNous/new-api/setting/config"
+	"github.com/czm9919/delta-api/setting/config"
 )
 
 // UsageAlertSetting 用量异常提醒配置（B105）。

@@ -16,11 +16,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/logger"
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/pkg/billingexpr"
-	"github.com/QuantumNous/new-api/setting/billing_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/logger"
+	"github.com/czm9919/delta-api/model"
+	"github.com/czm9919/delta-api/pkg/billingexpr"
+	"github.com/czm9919/delta-api/setting/billing_setting"
 
 	"github.com/bytedance/gopkg/util/gopool"
 	"github.com/gin-gonic/gin"

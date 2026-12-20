@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/QuantumNous/new-api/common"
+	"github.com/czm9919/delta-api/common"
 )
 
 const (

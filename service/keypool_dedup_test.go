@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/QuantumNous/new-api/model"
+	"github.com/czm9919/delta-api/model"
 )
 
 // setupPoolKeyRecordDB 在号池测试库基础上补上贡献台账表。

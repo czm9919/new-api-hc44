@@ -6,8 +6,8 @@ import (
 	"sync"
 
 	"github.com/MoeForge/moego/regexp"
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/setting/config"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/setting/config"
 )
 
 type ChatCompletionsToResponsesPolicy struct {

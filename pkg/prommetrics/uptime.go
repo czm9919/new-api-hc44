@@ -3,7 +3,7 @@ package prommetrics
 import (
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
+	"github.com/czm9919/delta-api/common"
 )
 
 // uptimeSeconds derives process uptime from common.StartTime (set at package

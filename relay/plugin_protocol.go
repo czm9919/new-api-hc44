@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/dto"
-	pluginruntime "github.com/QuantumNous/new-api/pkg/jsplugin"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/dto"
+	pluginruntime "github.com/czm9919/delta-api/pkg/jsplugin"
 )
 
 const (

@@ -12,9 +12,9 @@ import (
 
 	"github.com/MoeForge/moego/ojson"
 	"github.com/MoeForge/moego/regexp"
-	"github.com/QuantumNous/new-api/common"
-	kitreasoning "github.com/QuantumNous/new-api/relaykit/relayconvert/reasoning"
-	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/czm9919/delta-api/common"
+	kitreasoning "github.com/czm9919/delta-api/relaykit/relayconvert/reasoning"
+	"github.com/czm9919/delta-api/relaykit/types"
 	"github.com/samber/lo"
 )
 

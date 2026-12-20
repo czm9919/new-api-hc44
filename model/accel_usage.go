@@ -1,6 +1,6 @@
 package model
 
-import "github.com/QuantumNous/new-api/common"
+import "github.com/czm9919/delta-api/common"
 
 // 加速专线用量统计（hc49）
 //

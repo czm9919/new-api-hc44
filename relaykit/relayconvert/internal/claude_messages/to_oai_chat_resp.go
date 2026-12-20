@@ -7,10 +7,10 @@ import (
 	"unicode/utf8"
 
 	"github.com/MoeForge/moego/ojson"
-	"github.com/QuantumNous/new-api/relaykit/dto"
-	"github.com/QuantumNous/new-api/relaykit/reasonmap"
-	sharedclaude "github.com/QuantumNous/new-api/relaykit/relayconvert/internal/shared/claude"
-	kitutil "github.com/QuantumNous/new-api/relaykit/relayconvert/kitutil"
+	"github.com/czm9919/delta-api/relaykit/dto"
+	"github.com/czm9919/delta-api/relaykit/reasonmap"
+	sharedclaude "github.com/czm9919/delta-api/relaykit/relayconvert/internal/shared/claude"
+	kitutil "github.com/czm9919/delta-api/relaykit/relayconvert/kitutil"
 )
 
 type ClaudeResponseInfo struct {

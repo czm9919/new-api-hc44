@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/QuantumNous/new-api/model"
+	"github.com/czm9919/delta-api/model"
 
 	"github.com/glebarez/sqlite"
 	"github.com/stretchr/testify/assert"

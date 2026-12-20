@@ -1,4 +1,4 @@
-module github.com/QuantumNous/new-api
+module github.com/czm9919/delta-api
 
 // +heroku goVersion go1.26.10
 go 1.26.10
@@ -171,10 +171,10 @@ require (
 	github.com/HugoSmits86/nativewebp v1.3.0
 	github.com/MoeForge/moego v0.1.0-alpha.3
 	github.com/MoeForge/moejs v0.1.0
-	github.com/QuantumNous/new-api/relaykit v0.0.0
-	github.com/QuantumNous/new-api/tokenkit v0.0.0
+	github.com/czm9919/delta-api/relaykit v0.0.0
+	github.com/czm9919/delta-api/tokenkit v0.0.0
 )
 
-replace github.com/QuantumNous/new-api/relaykit => ./relaykit
+replace github.com/czm9919/delta-api/relaykit => ./relaykit
 
-replace github.com/QuantumNous/new-api/tokenkit => ./tokenkit
+replace github.com/czm9919/delta-api/tokenkit => ./tokenkit

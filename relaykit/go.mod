@@ -1,4 +1,4 @@
-module github.com/QuantumNous/new-api/relaykit
+module github.com/czm9919/delta-api/relaykit
 
 go 1.25.1
 

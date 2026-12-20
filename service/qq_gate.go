@@ -4,7 +4,7 @@ import (
 	"crypto/subtle"
 	"strings"
 
-	"github.com/QuantumNous/new-api/model"
+	"github.com/czm9919/delta-api/model"
 )
 
 // QQ 机器人接入（v1.1.0 M2）

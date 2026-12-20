@@ -9,8 +9,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/setting/system_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/setting/system_setting"
 )
 
 const (

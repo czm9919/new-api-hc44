@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	"github.com/QuantumNous/new-api/setting/operation_setting"
+	"github.com/czm9919/delta-api/model"
+	"github.com/czm9919/delta-api/pkg/jsplugin"
+	"github.com/czm9919/delta-api/setting/operation_setting"
 )
 
 // PluginBalanceUSD is a balance result in USD for the balance column: USD as it is,

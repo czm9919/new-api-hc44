@@ -14,14 +14,14 @@ import (
 	"time"
 
 	"github.com/MoeForge/moego/regexp"
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	"github.com/QuantumNous/new-api/pkg/requestpatch"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	"github.com/QuantumNous/new-api/relaykit/relayconvert/reasoning"
-	"github.com/QuantumNous/new-api/relaykit/types"
-	"github.com/QuantumNous/new-api/service"
-	"github.com/QuantumNous/new-api/setting/request_plugin_setting"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/pkg/jsplugin"
+	"github.com/czm9919/delta-api/pkg/requestpatch"
+	relaycommon "github.com/czm9919/delta-api/relay/common"
+	"github.com/czm9919/delta-api/relaykit/relayconvert/reasoning"
+	"github.com/czm9919/delta-api/relaykit/types"
+	"github.com/czm9919/delta-api/service"
+	"github.com/czm9919/delta-api/setting/request_plugin_setting"
 	"github.com/tidwall/gjson"
 )
 

@@ -5,12 +5,12 @@ import (
 	"net/http"
 	"strings"
 
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	relayconstant "github.com/QuantumNous/new-api/relay/constant"
-	"github.com/QuantumNous/new-api/relay/helper"
-	"github.com/QuantumNous/new-api/relaykit/dto"
-	"github.com/QuantumNous/new-api/relaykit/types"
-	"github.com/QuantumNous/new-api/service"
+	relaycommon "github.com/czm9919/delta-api/relay/common"
+	relayconstant "github.com/czm9919/delta-api/relay/constant"
+	"github.com/czm9919/delta-api/relay/helper"
+	"github.com/czm9919/delta-api/relaykit/dto"
+	"github.com/czm9919/delta-api/relaykit/types"
+	"github.com/czm9919/delta-api/service"
 
 	"github.com/gin-gonic/gin"
 )

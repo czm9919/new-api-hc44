@@ -1,9 +1,9 @@
 package service
 
 import (
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/model"
-	pluginruntime "github.com/QuantumNous/new-api/pkg/jsplugin"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/model"
+	pluginruntime "github.com/czm9919/delta-api/pkg/jsplugin"
 	"github.com/gin-gonic/gin"
 )
 

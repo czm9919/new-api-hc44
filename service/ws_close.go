@@ -1,6 +1,6 @@
 package service
 
-import "github.com/QuantumNous/new-api/pkg/wsmanager"
+import "github.com/czm9919/delta-api/pkg/wsmanager"
 
 const ChannelDisabledCloseReason = "channel disabled or deleted"
 

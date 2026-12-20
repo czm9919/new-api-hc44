@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/constant"
 
 	"github.com/glebarez/sqlite"
 	"gorm.io/driver/clickhouse"
@@ -430,6 +430,7 @@ func migrateDB() error {
 		&QQBindCode{},
 		&AccelPlan{},
 		&UserAccelSub{},
+		&PluginRecord{},
 	)
 	if err != nil {
 		return err

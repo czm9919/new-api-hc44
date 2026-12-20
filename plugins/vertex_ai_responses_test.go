@@ -6,10 +6,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	builtinplugins "github.com/QuantumNous/new-api/plugins"
-	"github.com/QuantumNous/new-api/relay"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/pkg/jsplugin"
+	builtinplugins "github.com/czm9919/delta-api/plugins"
+	"github.com/czm9919/delta-api/relay"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

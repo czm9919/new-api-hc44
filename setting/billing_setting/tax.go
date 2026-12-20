@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/QuantumNous/new-api/setting/config"
+	"github.com/czm9919/delta-api/setting/config"
 )
 
 // TaxSetting 控制价目/账单的含税与不含税展示（B100）。

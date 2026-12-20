@@ -3,9 +3,9 @@ package model
 import (
 	"slices"
 
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/dto"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
+	"github.com/czm9919/delta-api/constant"
+	"github.com/czm9919/delta-api/dto"
+	"github.com/czm9919/delta-api/pkg/jsplugin"
 )
 
 var filterEvalOrder = []dto.ChannelFilterKind{

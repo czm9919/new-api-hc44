@@ -12,9 +12,9 @@ import (
 	"strings"
 
 	"github.com/HugoSmits86/nativewebp"
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/pkg/requestpatch"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/pkg/requestpatch"
+	relaycommon "github.com/czm9919/delta-api/relay/common"
 	"github.com/tidwall/gjson"
 	"golang.org/x/image/draw"
 	"golang.org/x/image/riff"

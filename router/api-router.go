@@ -3,12 +3,12 @@ package router
 import (
 	"net/http"
 
-	"github.com/QuantumNous/new-api/controller"
-	"github.com/QuantumNous/new-api/middleware"
-	"github.com/QuantumNous/new-api/service/authz"
+	"github.com/czm9919/delta-api/controller"
+	"github.com/czm9919/delta-api/middleware"
+	"github.com/czm9919/delta-api/service/authz"
 
 	// Import oauth package to register providers via init()
-	_ "github.com/QuantumNous/new-api/oauth"
+	_ "github.com/czm9919/delta-api/oauth"
 
 	"github.com/gin-contrib/gzip"
 	"github.com/gin-gonic/gin"
@@ -421,6 +421,15 @@ func SetApiRouter(router *gin.Engine) {
 		{
 			requestPluginRoute.PUT("/instances", controller.UpdateRequestPluginInstances)
 			requestPluginRoute.POST("/dry_run", controller.DryRunRequestPlugins)
+		}
+		// 前端域插件注册表（hc78）：清单 + 启停 + config，挂 AdminAuth 组。
+		pluginRegistryRoute := apiRouter.Group("/plugin/registry")
+		pluginRegistryRoute.Use(middleware.AdminAuth())
+		{
+			pluginRegistryRoute.GET("", controller.GetPluginRegistry)
+			pluginRegistryRoute.PUT("/:domain/status", controller.SetPluginRegistryStatus)
+			pluginRegistryRoute.PUT("/:domain/config", controller.SetPluginRegistryConfig)
+			pluginRegistryRoute.POST("/hook", controller.DispatchPluginHook)
 		}
 		registerChannelRoutes(apiRouter)
 		registerAuthzRoutes(apiRouter)

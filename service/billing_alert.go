@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/pkg/prommetrics"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/pkg/prommetrics"
 )
 
 // 计费异常告警（v1.1.0 M1 · B71）：扣费为 0、倍率为 0、金额为负、单请求超阈值

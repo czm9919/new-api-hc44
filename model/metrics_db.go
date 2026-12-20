@@ -1,7 +1,7 @@
 package model
 
 import (
-	"github.com/QuantumNous/new-api/pkg/prommetrics"
+	"github.com/czm9919/delta-api/pkg/prommetrics"
 
 	"gorm.io/gorm"
 )

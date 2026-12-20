@@ -3,11 +3,11 @@ package controller
 import (
 	"net/http"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/i18n"
-	"github.com/QuantumNous/new-api/middleware"
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/service"
+	"github.com/czm9919/delta-api/common"
+	"github.com/czm9919/delta-api/i18n"
+	"github.com/czm9919/delta-api/middleware"
+	"github.com/czm9919/delta-api/model"
+	"github.com/czm9919/delta-api/service"
 	"github.com/gin-gonic/gin"
 )
 
