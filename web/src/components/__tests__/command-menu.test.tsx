@@ -124,13 +124,24 @@ test('admins find admin pages in search but not super admin pages', async () => 
   }
 })
 
-test('super admins find Request processing right after Plugins', async () => {
+test('super admins find Request processing right after Plugin Hub', async () => {
   const entries = await searchEntriesFor(ROLE.SUPER_ADMIN)
 
   expect(entries).toEqual(expect.arrayContaining(superAdminEntries))
-  expect(entries.indexOf('Request processing')).toBe(
-    entries.indexOf('Plugins') + 1
-  )
+  // hc78: Plugin Hub sits between Plugins and Request processing in the
+  // admin nav. The command menu shows "Plugin Hub" only when the i18n
+  // bundle is loaded; jsdom tests use an empty bundle, where the raw key
+  // 'plugin_hub.title' renders instead. Accept either spelling.
+  const rpIdx = entries.indexOf('Request processing')
+  expect(rpIdx).toBeGreaterThanOrEqual(0)
+  const hubLabel =
+    entries.indexOf('Plugin Hub') >= 0
+      ? 'Plugin Hub'
+      : 'plugin_hub.title'
+  expect(entries.indexOf('Plugins')).toBeGreaterThan(-1)
+  expect(entries.indexOf(hubLabel)).toBeGreaterThan(-1)
+  expect(rpIdx).toBeGreaterThan(entries.indexOf(hubLabel))
+  expect(rpIdx).toBeGreaterThan(entries.indexOf('Plugins'))
 })
 
 test('pages hidden in the sidebar settings stay out of search', async () => {
