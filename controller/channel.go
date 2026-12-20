@@ -639,7 +639,7 @@ func validateChannel(channel *model.Channel, isAdd bool) error {
 		}
 	}
 	if channel.Type != constant.ChannelTypeNewAPI && len(setting.TaskExtendPluginKeys) > 0 {
-		return fmt.Errorf("task_extend_plugin_keys is only supported on AetherGate channels")
+		return fmt.Errorf("task_extend_plugin_keys is only supported on New API channels")
 	}
 	if channel.Type == constant.ChannelTypeNewAPI {
 		if len(setting.TaskExtendPluginKeys) > maxTaskExtendPluginKeys {
@@ -667,14 +667,14 @@ func validateChannel(channel *model.Channel, isAdd bool) error {
 				return fmt.Errorf("task plugin %q is not registered", key)
 			}
 			if !plugin.Meta.SupportsUpstream(jsplugin.UpstreamKindNewAPI) {
-				return fmt.Errorf("task plugin %q does not support an AetherGate upstream and cannot be bound to an AetherGate channel", key)
+				return fmt.Errorf("task plugin %q does not support a New API upstream and cannot be bound to a New API channel", key)
 			}
 			bound[key] = struct{}{}
 		}
 	}
 
 	if channel.Type == constant.ChannelTypeNewAPI && strings.TrimSpace(channel.GetBaseURL()) == "" {
-		return fmt.Errorf("AetherGate channel base URL cannot be empty")
+		return fmt.Errorf("New API channel base URL cannot be empty")
 	}
 	if channel.Type == constant.ChannelTypeVLLM && strings.TrimSpace(channel.GetBaseURL()) == "" {
 		return fmt.Errorf("vLLM channel base URL cannot be empty")

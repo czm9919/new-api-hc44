@@ -19,7 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import type {
   RequestPluginConfigSchema,
   RequestPluginSample,
-} from '@/features/task-plugins/types'
+} from '@/lib/task-plugins-plugin-api'
 import { getGroups as getUserGroups } from '@/features/users/api'
 import { api, type ApiRequestConfig } from '@/lib/api'
 import type { LocalizedTextValue } from '@/lib/localized-text'

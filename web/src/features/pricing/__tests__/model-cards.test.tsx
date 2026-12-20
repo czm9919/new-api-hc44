@@ -30,6 +30,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createJSONStorage } from 'zustand/middleware'
 
 import { api } from '@/lib/api'
+
+// hc77 插件化：performance-metrics API 拆到插件仓库，其内部走
+// @hc63/core/lib/api 的 axios 实例。把该模块桥接到主仓 @/lib/api，
+// spyOn(api, 'get') 的 mock 才能覆盖插件发起的请求。
+vi.mock('@hc63/core/lib/api', async () => {
+  const { api } = await import('@/lib/api')
+  return { api }
+})
 import {
   DEFAULT_CURRENCY_CONFIG,
   useSystemConfigStore,
@@ -642,20 +650,26 @@ describe('model cards', () => {
     )
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(20)
-    expect(request).toHaveBeenCalledWith('/api/perf-metrics/summary', {
-      params: {
-        hours: 24,
-        recent_model: models.slice(0, 20).map((model) => model.model_name),
-      },
-      paramsSerializer: { indexes: null },
-    })
+    // hc77 插件化：perf 查询 queryFn 经动态 import 加载插件模块后才发起请求，
+    // 首帧同步断言会拿到 0 次调用，改为 waitFor 等待请求发出。
+    await waitFor(() =>
+      expect(request).toHaveBeenCalledWith('/api/perf-metrics/summary', {
+        params: {
+          hours: 24,
+          recent_model: models.slice(0, 20).map((model) => model.model_name),
+        },
+        paramsSerializer: { indexes: null },
+      })
+    )
     await user.click(screen.getByRole('button', { name: 'Next page' }))
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
     expect(screen.getByRole('heading', { name: 'model-21' })).toBeVisible()
-    expect(request).toHaveBeenLastCalledWith('/api/perf-metrics/summary', {
-      params: { hours: 24, recent_model: ['model-21'] },
-      paramsSerializer: { indexes: null },
-    })
+    await waitFor(() =>
+      expect(request).toHaveBeenLastCalledWith('/api/perf-metrics/summary', {
+        params: { hours: 24, recent_model: ['model-21'] },
+        paramsSerializer: { indexes: null },
+      })
+    )
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: 'Previous page' }))
     expect(screen.getByRole('heading', { name: 'model-1' })).toBeVisible()

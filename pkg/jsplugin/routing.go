@@ -504,8 +504,6 @@ var reservedRouteNamespaces = []string{
 	"/notifications",
 	"/security-overview",
 	"/token-risk",
-	// hc51 AI 管理员页：/ai-risk 也是 console 页面，插件路由不能占用。
-	"/ai-risk",
 }
 
 func (g *RoutingGeneration) Get(key string) (*LoadedPlugin, bool) {

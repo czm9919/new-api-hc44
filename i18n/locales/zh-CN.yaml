@@ -87,10 +87,6 @@ notify.quota_low_gotify: "{{.Prompt}}，当前剩余额度为 {{.Quota}}，请�
 notify.quota_low_email: "{{.Prompt}}，当前剩余额度为 {{.Quota}}，为了不影响您的使用，请及时充值。<br/>充值链接：<a href='{{.Link}}'>{{.Link}}</a>"
 notify.usage_alert_title: "用量异常提醒"
 notify.usage_alert_content: "您今日的消耗为 {{.Today}}，是近几日日均（{{.Baseline}}）的 {{.Ratio}} 倍。如非本人操作，请尽快检查 API Key 是否泄露并修改密码。"
-notify.ai_risk_title: "账号安全提醒"
-notify.ai_risk_content: "系统检测到您的账号存在异常活动，风险等级：{{.Level}}。概要：{{.Summary}}。如非本人操作，请尽快修改密码并停用不认识的 API 密钥。"
-notify.ai_risk_admin_title: "AI 管理员风控汇总"
-notify.ai_risk_admin_content: "本轮巡检有 {{.Count}} 个账号超过风险阈值：{{.List}}。请打开「AI 管理员」页面查看风险信号并决定处置方式。"
 
 # Channel notices sent to administrators who receive them and to model update watchers
 channel.notify_disabled_subject: "通道「{{.Name}}」（#{{.Id}}）已被禁用"
@@ -255,7 +251,7 @@ channel.notify_scheduled_subject: "渠道“{{.Name}}” (#{{.Id}}) 插件通知
 "Payment, redemption, subscription, and invitation reward features are disabled. The administrator must confirm compliance terms before enabling them.": "支付、兑换码、订阅计划和邀请返利功能已禁用。管理员需先确认合规声明后方可启用。"
 "Plan amount is too low": "套餐金额过低"
 "Please confirm the compliance statement": "请确认合规声明"
-"Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of this gateway. Try updating the gateway and installing the plugin again.": "插件元数据包含未知字段“{{.field}}”。如果插件来自官方市场，可能需要更高版本的网关。请尝试更新网关后重新安装插件。"
+"Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of new-api. Try updating new-api and installing the plugin again.": "插件元数据包含未知字段“{{.field}}”。如果插件来自官方市场，可能需要更高版本的 new-api。请尝试更新 new-api 后重新安装插件。"
 "Price cannot be negative": "价格不能为负数"
 "Price cannot exceed 9999": "价格不能超过9999"
 "Provider created successfully": "提供商创建成功"

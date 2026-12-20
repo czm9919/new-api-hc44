@@ -19,7 +19,26 @@ For commercial licensing, please contact support@quantumnous.com
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import z from 'zod'
 
-import { Rankings } from '@/features/rankings'
+import { lazy, Suspense } from 'react'
+
+import { PluginNotInstalled } from '@/components/plugin-slot'
+
+const PLUGIN_DOMAIN = 'rankings'
+const TITLE_KEY = 'Rankings'
+
+const Rankings = lazy(async () => {
+  try {
+    const mod = await import('@hc63-plugin/' + PLUGIN_DOMAIN)
+    const C = mod as Record<string, unknown>
+    const Comp =
+      (C[PLUGIN_DOMAIN.replace(/-/g, '') + 'Page'] as React.ComponentType) ??
+      (C.default as React.ComponentType) ??
+      (C.DomainPage as React.ComponentType)
+    return { default: Comp }
+  } catch {
+    return { default: () => <PluginNotInstalled titleKey={TITLE_KEY} /> }
+  }
+})
 import { getModuleAccessForGuard } from '@/lib/nav-modules'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -50,5 +69,9 @@ export const Route = createFileRoute('/rankings/')({
       }
     }
   },
-  component: Rankings,
+  component: () => (
+    <Suspense fallback={null}>
+      <Rankings />
+    </Suspense>
+  ),
 })

@@ -73,7 +73,7 @@ func CORS() gin.HandlerFunc {
 		header.Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH, OPTIONS")
 		requested := c.GetHeader("Access-Control-Request-Headers")
 		if requested == "" {
-			requested = "Authorization, Content-Type"
+			requested = "Authorization, Content-Type, New-Api-User"
 		}
 		header.Set("Access-Control-Allow-Headers", requested)
 		header.Set("Access-Control-Max-Age", "86400")
@@ -88,7 +88,7 @@ func CORS() gin.HandlerFunc {
 
 func Version() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		c.Header("X-Gateway-Version", common.Version)
+		c.Header("X-New-Api-Version", common.Version)
 		c.Next()
 	}
 }

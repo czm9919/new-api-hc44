@@ -26,7 +26,7 @@ import {
 
 const defaultSiteSettings: SiteSettings = {
   Notice: '',
-  SystemName: 'AetherGate',
+  SystemName: 'New API',
   Logo: '',
   Footer: '',
   About: '',

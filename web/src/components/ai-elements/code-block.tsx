@@ -434,7 +434,7 @@ export const CodeBlockFrame = ({
 }: CodeBlockFrameProps) => (
   <div
     className={cn(
-      'group/code-block bg-muted/20 text-foreground border-border my-3 w-full max-w-full overflow-hidden rounded-sm border',
+      'group/code-block bg-muted/20 text-foreground my-3 w-full max-w-full overflow-hidden rounded-lg border shadow-xs',
       className
     )}
     {...props}
@@ -518,7 +518,7 @@ export const CodeBlock = ({
         bodyOverlay={
           <>
             {isCodeCollapsed && (
-              <div className='border-border/60 pointer-events-none absolute inset-x-0 bottom-0 h-8 border-t' />
+              <div className='from-muted/20 to-background pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-b' />
             )}
             {!showToolbar && children && (
               <div className='absolute top-2 right-2 flex items-center gap-1'>

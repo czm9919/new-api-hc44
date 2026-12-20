@@ -79,14 +79,14 @@ function OverviewCards({ data }: { data: KeyPoolOverview | null }) {
     )
   }
   const items = [
-    { label: '号池线路', value: data.channel_count, hint: '按供应商各一个' },
+    { label: '号池渠道', value: data.channel_count, hint: '按供应商各一个' },
     {
       label: '上游密钥',
       value: data.enabled_keys,
       hint: `共 ${data.total_keys} 把，已停用 ${data.disabled_keys} 把`,
     },
     {
-      label: '号池密钥',
+      label: '号池 Token',
       value: data.token_count,
       hint: `存活 ${data.alive_tokens} / 已归零 ${data.dead_tokens}`,
     },
@@ -176,14 +176,14 @@ function SettingsCard() {
             }
           />
           <p className='text-muted-foreground text-xs'>
-            用户贡献密钥后，每个号池密钥每天赠送的额度；每日 00:00
+            用户贡献密钥后，每个号池 Token 每天赠送的额度；每日 00:00
             （北京时间）自动重置回该值。设为 0 则不赠送。
           </p>
         </div>
 
         <div className='space-y-1.5'>
           <Label className='text-sm font-medium'>
-            用户单次贡献可生成的密钥数上限
+            用户单次贡献可生成的 Token 数上限
           </Label>
           <Input
             type='number'
@@ -197,7 +197,7 @@ function SettingsCard() {
             }
           />
           <p className='text-muted-foreground text-xs'>
-            防止用户一次自助签发大量密钥。运营侧生成号池不受此限制。
+            防止用户一次自助签发大量 Token。运营侧生成号池不受此限制。
           </p>
         </div>
 
@@ -218,7 +218,7 @@ function SettingsCard() {
           <div className='space-y-0.5'>
             <Label className='text-sm font-medium'>自动绑定上游模型列表</Label>
             <p className='text-muted-foreground text-xs'>
-              开启时自动拉取上游 /v1/models 作为线路可用模型。线路模型是
+              开启时自动拉取上游 /v1/models 作为渠道可用模型。渠道模型是
               <strong>精确匹配</strong>（没有 * 通配），关闭后必须手填模型，
               否则任何模型都匹配不到。
             </p>
@@ -236,7 +236,7 @@ function SettingsCard() {
             </Label>
             <p className='text-muted-foreground text-xs'>
               开启后巡检逐个模型探测：上游明确告知「模型不存在/未授权」时自动下架该模型
-              （不影响线路和其他模型），恢复后自动重新上架。需同时开启「自动测试线路」定时任务。
+              （不影响渠道和其他模型），恢复后自动重新上架。需同时开启「自动测试渠道」定时任务。
               注意：请求数等于模型数，NVIDIA 号池 85 个模型时每轮巡检约 85
               个请求。
             </p>
@@ -376,7 +376,7 @@ function ChannelCard({
             </div>
           </div>
           <div className='bg-muted/40 rounded-lg border p-3'>
-            <div className='text-muted-foreground text-xs'>关联密钥</div>
+            <div className='text-muted-foreground text-xs'>关联 Token</div>
             <div className='mt-1 font-semibold tabular-nums'>
               {channel.token_count} 个
             </div>
@@ -393,10 +393,10 @@ function ChannelCard({
           <div className='flex items-start gap-2 rounded-md bg-amber-500/10 px-3 py-2.5 text-sm text-amber-600 dark:text-amber-400'>
             <AlertTriangle className='mt-0.5 h-4 w-4 shrink-0' />
             <span>
-              该线路没有绑定任何模型，而线路模型是
+              该渠道没有绑定任何模型，而渠道模型是
               <strong>精确匹配</strong>（没有 *
-              通配），任何模型请求都会报「无可用线路」。
-              请在线路管理里填入模型，或开启「自动绑定上游模型列表」后重新生成号池。
+              通配），任何模型请求都会报「无可用渠道」。
+              请在渠道管理里填入模型，或开启「自动绑定上游模型列表」后重新生成号池。
             </span>
           </div>
         )}
@@ -405,7 +405,7 @@ function ChannelCard({
           <div className='bg-destructive/10 text-destructive flex items-start gap-2 rounded-md px-3 py-2.5 text-sm'>
             <AlertTriangle className='mt-0.5 h-4 w-4 shrink-0' />
             <span>
-              线路里有 {channel.key_count} 把密钥但未标记为多密钥线路，
+              渠道里有 {channel.key_count} 把密钥但未标记为多密钥渠道，
               整串密钥会被当成一把发给上游，请求必然全部鉴权失败。
               重启服务（启动迁移）可自动修复。
             </span>
@@ -415,7 +415,7 @@ function ChannelCard({
         {keys && keys.length > 0 && (
           <div className='space-y-2'>
             <div className='text-sm font-medium'>
-             密钥明细（{keys.length} 把）
+              密钥明细（{keys.length} 把）
             </div>
             <div className='space-y-1.5'>
               {keys.map((k) => (
@@ -511,7 +511,7 @@ function ChannelsPanel({ refreshKey }: { refreshKey: number }) {
     return (
       <Card>
         <CardContent className='text-muted-foreground py-8 text-center text-sm'>
-          还没有号池线路。用上方的「生成号池」粘贴上游密钥即可自动创建。
+          还没有号池渠道。用上方的「生成号池」粘贴上游密钥即可自动创建。
         </CardContent>
       </Card>
     )
@@ -574,7 +574,7 @@ function TokensPanel() {
       <CardHeader>
         <div className='flex flex-wrap items-center justify-between gap-3'>
           <div>
-            <CardTitle className='text-base'>号池密钥</CardTitle>
+            <CardTitle className='text-base'>号池 Token</CardTitle>
             <CardDescription>
               共 {total} 个。剩余额度为 0 表示上游已失效（每日重置时归零）。
             </CardDescription>
@@ -608,7 +608,7 @@ function TokensPanel() {
       <CardContent className='space-y-3'>
         {rows.length === 0 ? (
           <div className='text-muted-foreground py-8 text-center text-sm'>
-            {loading ? '加载中…' : '暂无号池密钥'}
+            {loading ? '加载中…' : '暂无号池 Token'}
           </div>
         ) : (
           <div className='overflow-x-auto'>

@@ -228,8 +228,8 @@ function ContributeForm({
                 onChange={setProvider}
               />
               <Field
-                label='密钥数量'
-                hint={`本次生成的号池密钥个数，单次最多 ${maxTokens} 个`}
+                label='Token 数量'
+                hint={`本次生成的号池 Token 个数，单次最多 ${maxTokens} 个`}
               >
                 <Input
                   value={tokenCount}
@@ -293,7 +293,7 @@ function ContributeForm({
 
             <Field
               label='上游密钥（每行一个）'
-              hint='系统会逐个验活；仅有效密钥合并进号池线路，无效密钥会被跳过'
+              hint='系统会逐个验活；仅有效密钥合并进号池渠道，无效密钥会被跳过'
             >
               <Textarea
                 rows={6}
@@ -358,7 +358,7 @@ export function ContributeKey() {
 
             <TabsContent value='contribute' className='mt-4'>
               <p className='mb-4 text-sm text-muted-foreground'>
-                提交你的商汤 / 英伟达密钥，系统验活后自动加入对应号池线路，并为你开通号池每日额度
+                提交你的商汤 / 英伟达密钥，系统验活后自动加入对应号池渠道，并为你开通号池每日额度
                 （额度与重置由平台统一管理）。
               </p>
               <ContributeForm

@@ -23,16 +23,7 @@ import { useTranslation } from 'react-i18next'
 import { AutoGroupOrderItem } from '@/components/auto-group-order-item'
 import { Badge } from '@/components/ui/badge'
 import { Combobox } from '@/components/ui/combobox'
-import {
-  listRequestPluginInstances,
-  listRequestPluginOptions,
-} from '@/features/task-plugins/api'
-import { PluginIcon } from '@/features/task-plugins/components/plugin-icon'
-import { localizedPluginName } from '@/features/task-plugins/lib/plugin-name'
-import {
-  REQUEST_PLUGIN_INSTANCES_QUERY_KEY,
-  REQUEST_PLUGIN_OPTIONS_QUERY_KEY,
-} from '@/features/task-plugins/lib/request-plugins'
+import { useTaskPluginsApi } from '@/lib/task-plugins-plugin-api'
 
 type ChannelRequestPluginsFieldProps = {
   id?: string
@@ -48,6 +39,14 @@ export function ChannelRequestPluginsField(
   props: ChannelRequestPluginsFieldProps
 ) {
   const { t, i18n } = useTranslation()
+  const {
+    PluginIcon,
+    localizedPluginName,
+    REQUEST_PLUGIN_INSTANCES_QUERY_KEY,
+    REQUEST_PLUGIN_OPTIONS_QUERY_KEY,
+    listRequestPluginInstances,
+    listRequestPluginOptions,
+  } = useTaskPluginsApi()
   const instancesQuery = useQuery({
     queryKey: REQUEST_PLUGIN_INSTANCES_QUERY_KEY,
     queryFn: listRequestPluginInstances,
@@ -101,7 +100,7 @@ export function ChannelRequestPluginsField(
             value: instance.id,
             label: instance.name,
             description: plugin
-              ? localizedPluginName(plugin, i18n.language)
+              ? localizedPluginName({ name: plugin.name ?? '', name_i18n: plugin.name_i18n }, i18n.language)
               : instance.plugin,
             icon: pluginIcon(instance.plugin),
           }

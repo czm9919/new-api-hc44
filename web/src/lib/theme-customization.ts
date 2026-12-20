@@ -34,7 +34,7 @@ export const THEME_PRESETS = [
   {
     // Inspired by Anthropic's official brand language: warm cream canvas
     // (#faf9f5) paired with clay/coral (#d97757) as the single accent.
-    // Swatches preview the canvas → accent pair that defines the system.
+    // Swatches preview the canvas → accent gradient that defines the system.
     value: 'anthropic',
     name: 'Anthropic',
     swatches: ['oklch(0.984 0.005 95)', 'oklch(0.685 0.142 38)'],

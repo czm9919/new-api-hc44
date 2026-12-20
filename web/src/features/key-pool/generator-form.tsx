@@ -81,7 +81,7 @@ export function KeyPoolGeneratorForm({
           <Plus className='h-4 w-4' /> 生成号池
         </CardTitle>
         <CardDescription>
-          粘贴上游密钥，系统验活后合并进对应供应商的号池线路，并为指定用户生成固定额度的号池密钥。
+          粘贴上游密钥，系统验活后合并进对应供应商的号池渠道，并为指定用户生成固定额度的号池 Token。
           支持商汤 / 英伟达等上游；每行一个密钥，无效密钥会被自动跳过。
         </CardDescription>
       </CardHeader>
@@ -93,26 +93,26 @@ export function KeyPoolGeneratorForm({
           <>
             <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
               <ProviderField providers={providers} value={provider} onChange={setProvider} />
-              <Field label='目标用户 ID' hint='号池密钥归属的用户'>
+              <Field label='目标用户 ID' hint='号池 Token 归属的用户'>
                 <Input value={userId} onChange={(e) => setUserId(e.target.value)} type='number' />
               </Field>
-              <Field label='密钥数量' hint='本次生成的号池密钥个数'>
+              <Field label='Token 数量' hint='本次生成的号池 Token 个数'>
                 <Input value={tokenCount} onChange={(e) => setTokenCount(e.target.value)} type='number' />
               </Field>
-              <Field label='每个密钥固定额度' hint='运营侧发放的固定余额，用户侧不可自助设置'>
+              <Field label='每个 Token 固定额度' hint='运营侧发放的固定余额，用户侧不可自助设置'>
                 <Input value={quota} onChange={(e) => setQuota(e.target.value)} type='number' />
               </Field>
-              <Field label='每个密钥每日赠送额度' hint='每日 00:00（北京时间）重置回该值；0 表示不赠送'>
+              <Field label='每个 Token 每日赠送额度' hint='每日 00:00（北京时间）重置回该值；0 表示不赠送'>
                 <Input value={dailyGift} onChange={(e) => setDailyGift(e.target.value)} type='number' />
               </Field>
-              <Field label='模型' hint='留空或填 * 表示自动从该供应商拉取模型列表；线路模型是精确匹配，没有 * 通配'>
+              <Field label='模型' hint='留空或填 * 表示自动从该供应商拉取模型列表；渠道模型是精确匹配，没有 * 通配'>
                 <Input value={models} onChange={(e) => setModels(e.target.value)} placeholder='*' />
               </Field>
-              <Field label='分组' hint='密钥与线路共用，用于路由'>
+              <Field label='分组' hint='Token 与渠道共用，用于路由'>
                 <Input value={group} onChange={(e) => setGroup(e.target.value)} />
               </Field>
             </div>
-            <Field label='上游密钥（每行一个）' hint='系统会逐个验活；仅有效密钥合并进号池线路'>
+            <Field label='上游密钥（每行一个）' hint='系统会逐个验活；仅有效密钥合并进号池渠道'>
               <Textarea rows={6} value={keys} onChange={(e) => setKeys(e.target.value)} placeholder={'sk-xxxx\nsk-yyyy'} />
             </Field>
             <Button onClick={onSubmit} disabled={loading}>

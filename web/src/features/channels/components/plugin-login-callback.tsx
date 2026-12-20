@@ -21,12 +21,12 @@ import { AlertCircle } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import type { PluginIconInput } from '@/lib/task-plugins-plugin-api'
+import { useTaskPluginsApi } from '@/lib/task-plugins-plugin-api'
 import { Main } from '@/components/layout'
 import { LoadingState } from '@/components/loading-state'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { PluginIcon } from '@/features/task-plugins/components/plugin-icon'
-import type { PluginIconInput } from '@/features/task-plugins/lib/plugin-icon'
 import {
   ADMIN_PERMISSION_ACTIONS,
   ADMIN_PERMISSION_RESOURCES,
@@ -67,6 +67,7 @@ function tellLoginDialog(message: unknown) {
  * server, then passes the next step to the login dialog in the other tab.
  */
 export function PluginLoginCallback(props: { pluginKey: string }) {
+  const { PluginIcon } = useTaskPluginsApi()
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.auth.user)
   const canBind = hasPermission(

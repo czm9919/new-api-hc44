@@ -16,19 +16,18 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Link, createFileRoute, redirect } from '@tanstack/react-router'
-import { Loader2, MessageCircleWarning } from 'lucide-react'
-import { useMemo } from 'react'
+
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { Loader2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { useActiveChatKey } from '@/features/chat/hooks/use-active-chat-key'
-import { useChatPresets } from '@/features/chat/hooks/use-chat-presets'
-import {
-  chatLinkRequiresApiKey,
-  resolveChatUrl,
-} from '@/features/chat/lib/chat-links'
+import { PluginNotInstalled } from '@/components/plugin-slot'
+
+type ChatPluginModule = {
+  ChatRouteComponent: (props: { chatId: string }) => ReactElement
+}
 
 export const Route = createFileRoute('/_authenticated/chat/$chatId')({
   loader: async ({ params }) => {
@@ -36,130 +35,49 @@ export const Route = createFileRoute('/_authenticated/chat/$chatId')({
       throw redirect({ to: '/dashboard' })
     }
   },
-  component: ChatRouteComponent,
+  component: ChatRoute,
 })
 
-function ChatRouteComponent() {
+/**
+ * hc77 插件化：chat 域拆到独立插件仓库。
+ * 运行时条件加载插件入口；未安装时渲染占位页。
+ */
+function ChatRoute() {
   const { t } = useTranslation()
   const { chatId } = Route.useParams()
-  const { chatPresets, serverAddress } = useChatPresets()
-  const preset = useMemo(() => {
-    const index = Number(chatId)
-    if (!Number.isInteger(index)) return undefined
-    return chatPresets[index]
-  }, [chatId, chatPresets])
+  const [mod, setMod] = useState<ChatPluginModule | null>(null)
+  const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
 
-  const isWebLink = preset?.type === 'web'
+  useEffect(() => {
+    let cancelled = false
+    import('@hc63-plugin/chat')
+      .then((m) => {
+        if (cancelled) return
+        setMod(m as unknown as ChatPluginModule)
+        setState('ready')
+      })
+      .catch(() => {
+        if (cancelled) return
+        setState('missing')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
-  const requiresActiveKey = useMemo(() => {
-    if (!preset || !isWebLink) return false
-    return chatLinkRequiresApiKey(preset.url ?? '')
-  }, [isWebLink, preset])
-
-  const {
-    data: activeKey,
-    isPending,
-    isError,
-    error,
-  } = useActiveChatKey(Boolean(preset && requiresActiveKey))
-
-  const iframeSrc = useMemo(() => {
-    if (!preset || !isWebLink) return ''
-    if (requiresActiveKey && !activeKey) return ''
-    return resolveChatUrl({
-      template: preset.url,
-      apiKey: requiresActiveKey ? activeKey : undefined,
-      serverAddress,
-    })
-  }, [activeKey, isWebLink, preset, requiresActiveKey, serverAddress])
-
-  if (!preset) {
-    return (
-      <div className='flex h-full flex-col items-center justify-center gap-4 p-6 text-center'>
-        <MessageCircleWarning className='text-muted-foreground h-12 w-12' />
-        <div className='space-y-1'>
-          <h2 className='text-lg font-semibold'>
-            {t('Chat preset not found')}
-          </h2>
-          <p className='text-muted-foreground'>
-            {t('The requested chat preset does not exist or has been removed.')}
-          </p>
-        </div>
-        <Button variant='outline' render={<Link to='/dashboard' />}>
-          {t('Return to dashboard')}
-        </Button>
-      </div>
-    )
-  }
-
-  if (!isWebLink) {
-    return (
-      <div className='flex h-full flex-col items-center justify-center gap-4 p-6 text-center'>
-        <MessageCircleWarning className='text-muted-foreground h-12 w-12' />
-        <div className='space-y-1'>
-          <h2 className='text-lg font-semibold'>{t('Use sidebar shortcut')}</h2>
-          <p className='text-muted-foreground'>
-            {preset.name}{' '}
-            {t(
-              'opens in an external client. Trigger it from the sidebar or API key actions to launch the configured application.'
-            )}
-          </p>
-        </div>
-        <Button variant='outline' render={<Link to='/dashboard' />}>
-          {t('Return to dashboard')}
-        </Button>
-      </div>
-    )
-  }
-
-  if (requiresActiveKey && isPending) {
+  if (state === 'loading') {
     return (
       <div className='flex h-full flex-col items-center justify-center gap-4'>
         <Loader2 className='text-muted-foreground h-8 w-8 animate-spin' />
-        <p className='text-muted-foreground text-sm'>
-          {t('Preparing your chat link…')}
-        </p>
+        <p className='text-muted-foreground text-sm'>{t('Loading chat...')}</p>
       </div>
     )
   }
 
-  if (requiresActiveKey && (isError || !activeKey || !iframeSrc)) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : 'Unable to generate chat link. Please check your API keys.'
-    return (
-      <div className='flex h-full flex-col items-center justify-center p-6'>
-        <Alert variant='destructive' className='max-w-xl'>
-          <AlertTitle>{t('Unable to open chat')}</AlertTitle>
-          <AlertDescription>{message}</AlertDescription>
-        </Alert>
-      </div>
-    )
+  if (state === 'missing' || !mod) {
+    return <PluginNotInstalled titleKey='Chat' />
   }
 
-  if (!requiresActiveKey && !iframeSrc) {
-    return (
-      <div className='flex h-full flex-col items-center justify-center p-6'>
-        <Alert variant='destructive' className='max-w-xl'>
-          <AlertTitle>{t('Unable to open chat')}</AlertTitle>
-          <AlertDescription>
-            {t(
-              'Unable to generate chat link. Please contact your administrator.'
-            )}
-          </AlertDescription>
-        </Alert>
-      </div>
-    )
-  }
-
-  return (
-    <iframe
-      src={iframeSrc}
-      key={iframeSrc}
-      className='h-full w-full border-0'
-      allow='camera; microphone'
-      title={`Chat preset: ${preset.name}`}
-    />
-  )
+  const Component = mod.ChatRouteComponent
+  return <Component chatId={chatId} />
 }

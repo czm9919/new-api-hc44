@@ -22,120 +22,94 @@ import {
   useState,
   type ReactElement,
   type ReactNode,
-} from "react";
+} from 'react'
 
-import { Main } from "./main";
-import { PageFooterProvider } from "./page-footer";
+import { Main } from './main'
+import { PageFooterProvider } from './page-footer'
 
-type SlotProps = { children?: ReactNode };
+type SlotProps = { children?: ReactNode }
 
 function SectionPageLayoutTitle(_props: SlotProps) {
-  return null;
+  return null
 }
-SectionPageLayoutTitle.displayName = "SectionPageLayout.Title";
+SectionPageLayoutTitle.displayName = 'SectionPageLayout.Title'
 
 function SectionPageLayoutActions(_props: SlotProps) {
-  return null;
+  return null
 }
-SectionPageLayoutActions.displayName = "SectionPageLayout.Actions";
+SectionPageLayoutActions.displayName = 'SectionPageLayout.Actions'
 
 function SectionPageLayoutContent(_props: SlotProps) {
-  return null;
+  return null
 }
-SectionPageLayoutContent.displayName = "SectionPageLayout.Content";
+SectionPageLayoutContent.displayName = 'SectionPageLayout.Content'
 
 function SectionPageLayoutBreadcrumb(_props: SlotProps) {
-  return null;
+  return null
 }
-SectionPageLayoutBreadcrumb.displayName = "SectionPageLayout.Breadcrumb";
-
-/** 页头骨架（hc75 · flat）：大标题 + 一行说明 + 右侧动作，底部一道发丝线。
- * 没有 eyebrow 小标、没有色块、没有装饰图标——只留排版层级。 */
-function PageHeader({
-  title,
-  breadcrumb,
-  actions,
-  stackActionsOnMobile,
-}: {
-  title: ReactNode;
-  breadcrumb: ReactNode;
-  actions: ReactNode;
-  stackActionsOnMobile?: boolean;
-}) {
-  const titleBox = stackActionsOnMobile
-    ? "min-w-0 flex-1 max-sm:basis-full"
-    : "min-w-0 flex-1";
-
-  return (
-    <div className="border-border shrink-0 border-b px-4 pt-6 pb-4 sm:px-8 sm:pt-8 sm:pb-5">
-      {breadcrumb != null && (
-        <div className="text-muted-foreground mb-2 text-[11px] tracking-[0.1em] uppercase">
-          {breadcrumb}
-        </div>
-      )}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className={titleBox}>
-          <h1 className="text-[22px] leading-none font-semibold tracking-[-0.02em] sm:text-[26px]">
-            {title}
-          </h1>
-        </div>
-        {actions}
-      </div>
-    </div>
-  );
-}
+SectionPageLayoutBreadcrumb.displayName = 'SectionPageLayout.Breadcrumb'
 
 export type SectionPageLayoutProps = {
-  children: ReactNode;
-  fixedContent?: boolean;
-  stackActionsOnMobile?: boolean;
-};
+  children: ReactNode
+  fixedContent?: boolean
+  stackActionsOnMobile?: boolean
+}
 
 export function SectionPageLayout(props: SectionPageLayoutProps) {
   const [footerContainer, setFooterContainer] = useState<HTMLDivElement | null>(
-    null,
-  );
+    null
+  )
 
-  let title: ReactNode = null;
-  let actions: ReactNode = null;
-  let content: ReactNode = null;
-  let breadcrumb: ReactNode = null;
+  let title: ReactNode = null
+  let actions: ReactNode = null
+  let content: ReactNode = null
+  let breadcrumb: ReactNode = null
 
   Children.forEach(props.children, (node) => {
-    if (!isValidElement(node)) return;
-    const child = node as ReactElement<SlotProps>;
-    if (child.type === SectionPageLayoutTitle) title = child.props.children;
+    if (!isValidElement(node)) return
+    const child = node as ReactElement<SlotProps>
+    if (child.type === SectionPageLayoutTitle) title = child.props.children
     else if (child.type === SectionPageLayoutActions) {
-      actions = child.props.children;
+      actions = child.props.children
     } else if (child.type === SectionPageLayoutContent) {
-      content = child.props.children;
+      content = child.props.children
     } else if (child.type === SectionPageLayoutBreadcrumb) {
-      breadcrumb = child.props.children;
+      breadcrumb = child.props.children
     }
-  });
-
-  const actionsRow =
-    actions != null ? (
-      <div className="flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-4">
-        {actions}
-      </div>
-    ) : null;
+  })
 
   return (
     <PageFooterProvider container={footerContainer}>
       <Main>
-        <PageHeader
-          title={title}
-          breadcrumb={breadcrumb}
-          actions={actionsRow}
-          stackActionsOnMobile={props.stackActionsOnMobile}
-        />
+        <div className='shrink-0 px-3 pt-3 pb-2.5 sm:px-4 sm:pt-5 sm:pb-3'>
+          {breadcrumb != null && (
+            <div className='mb-2 sm:mb-3'>{breadcrumb}</div>
+          )}
+          <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:gap-x-4'>
+            <div
+              className={
+                props.stackActionsOnMobile
+                  ? 'min-w-0 flex-1 max-sm:basis-full'
+                  : 'min-w-0 flex-1'
+              }
+            >
+              <h2 className='truncate text-base font-bold tracking-tight sm:text-lg'>
+                {title}
+              </h2>
+            </div>
+            {actions != null && (
+              <div className='flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-4'>
+                {actions}
+              </div>
+            )}
+          </div>
+        </div>
 
         <div
           className={
             props.fixedContent
-              ? "min-h-0 flex-1 overflow-hidden px-4 pt-4 pb-4 sm:px-8"
-              : "min-h-0 flex-1 overflow-auto px-4 pt-5 pb-8 sm:px-8"
+              ? 'min-h-0 flex-1 overflow-hidden px-3 pt-1 pb-3 sm:px-4 sm:pt-1.5 sm:pb-4'
+              : 'min-h-0 flex-1 overflow-auto px-3 pt-1 pb-3 sm:px-4 sm:pt-1.5 sm:pb-4'
           }
         >
           {content}
@@ -143,14 +117,14 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 
         <div
           ref={setFooterContainer}
-          className="bg-background/90 shrink-0 border-t px-4 py-2.5 empty:hidden sm:px-6 sm:py-3"
+          className='bg-background shrink-0 border-t px-3 py-2.5 empty:hidden sm:px-4 sm:py-3'
         />
       </Main>
     </PageFooterProvider>
-  );
+  )
 }
 
-SectionPageLayout.Title = SectionPageLayoutTitle;
-SectionPageLayout.Actions = SectionPageLayoutActions;
-SectionPageLayout.Content = SectionPageLayoutContent;
-SectionPageLayout.Breadcrumb = SectionPageLayoutBreadcrumb;
+SectionPageLayout.Title = SectionPageLayoutTitle
+SectionPageLayout.Actions = SectionPageLayoutActions
+SectionPageLayout.Content = SectionPageLayoutContent
+SectionPageLayout.Breadcrumb = SectionPageLayoutBreadcrumb

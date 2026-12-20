@@ -29,7 +29,7 @@ import {
   formatUptimePct,
   getSuccessRateDotClass,
   getSuccessRateTextClass,
-} from '@/features/performance-metrics/lib/format'
+} from './perf-format'
 import { cn } from '@/lib/utils'
 
 import { aggregateUptime, type UptimeDayPoint } from '../lib/mock-stats'

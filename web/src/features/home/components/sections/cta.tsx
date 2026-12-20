@@ -20,6 +20,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { AnimateInView } from '@/components/animate-in-view'
 import { Button } from '@/components/ui/button'
 
 interface CTAProps {
@@ -27,41 +28,51 @@ interface CTAProps {
   isAuthenticated?: boolean
 }
 
-/** 收尾区（hc75 · flat）：反色条带，左边一句话，右边两个按钮。无圆角、无装饰。 */
 export function CTA(props: CTAProps) {
   const { t } = useTranslation()
 
-  if (props.isAuthenticated) return null
+  if (props.isAuthenticated) {
+    return null
+  }
 
   return (
-    <section className='border-border bg-foreground text-background border-b'>
-      <div className='mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-end md:justify-between lg:px-8 lg:py-14'>
-        <div>
-          <h2 className='type-display-2 max-w-lg text-balance'>
-            {t('Start routing today')}
-          </h2>
-          <p className='mt-3 max-w-md text-[13px] leading-relaxed opacity-70'>
-            {t(
-              'Deploy in your own environment, keep full control of keys, models and spend.'
-            )}
-          </p>
-        </div>
-        <div className='flex shrink-0 flex-wrap items-center gap-2'>
-          <Button
-            className='bg-background text-foreground hover:bg-background/85 h-10 rounded-sm px-5 text-[13px] font-medium'
-            render={<Link to='/sign-up' />}
-          >
+    <section className='relative z-10 overflow-hidden px-6 py-24 md:py-32'>
+      {/* Flat rule above the CTA instead of a color mesh. */}
+      <div
+        aria-hidden
+        className='border-border/70 absolute inset-x-6 top-0 -z-10 h-full border-t'
+      />
+
+      <AnimateInView
+        className='mx-auto max-w-2xl text-center'
+        animation='scale-in'
+      >
+        <h2 className='text-2xl leading-tight font-semibold tracking-[-0.02em] md:text-4xl'>
+          {t('Ready to simplify')}
+          <br />
+          <span className='text-muted-foreground'>
+            {t('your AI integration?')}
+          </span>
+        </h2>
+        <p className='text-muted-foreground/80 mx-auto mt-5 max-w-md text-sm leading-relaxed md:text-base'>
+          {t(
+            'Deploy your own gateway and start routing requests through your configured upstream services.'
+          )}
+        </p>
+        <div className='mt-8 flex items-center justify-center gap-3'>
+          <Button className='group rounded-lg' render={<Link to='/sign-up' />}>
             {t('Get Started')}
-            <ArrowRight className='ml-1.5 size-3.5' />
+            <ArrowRight className='ml-1 size-3.5 transition-transform duration-200 group-hover:translate-x-0.5' />
           </Button>
-          <Link
-            to='/pricing'
-            className='border-background/35 hover:border-background inline-flex h-10 items-center rounded-sm border px-5 text-[13px] font-medium transition-colors'
+          <Button
+            variant='outline'
+            className='border-border/50 hover:border-border hover:bg-muted/50 rounded-lg'
+            render={<Link to='/pricing' />}
           >
             {t('View Pricing')}
-          </Link>
+          </Button>
         </div>
-      </div>
+      </AnimateInView>
     </section>
   )
 }

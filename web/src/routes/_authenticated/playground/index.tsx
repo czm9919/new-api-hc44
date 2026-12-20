@@ -16,25 +16,59 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { Main } from '@/components/layout'
-import { Playground } from '@/features/playground'
-import { isSidebarModuleEnabled } from '@/lib/nav-modules'
+import { createFileRoute } from '@tanstack/react-router'
+import { Loader2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import type { ReactElement } from 'react'
+
+import { PluginNotInstalled } from '@/components/plugin-slot'
+
+type PlaygroundPluginModule = {
+  PlaygroundPage: () => ReactElement
+}
 
 export const Route = createFileRoute('/_authenticated/playground/')({
-  beforeLoad: () => {
-    if (!isSidebarModuleEnabled('chat', 'playground')) {
-      throw redirect({ to: '/dashboard' })
-    }
-  },
-  component: PlaygroundPage,
+  component: PlaygroundRoute,
 })
 
-function PlaygroundPage() {
-  return (
-    <Main className='p-0'>
-      <Playground />
-    </Main>
-  )
+/**
+ * hc77 插件化：playground 域拆到独立插件仓库。
+ * 运行时条件加载插件入口；未安装时渲染占位页。
+ */
+function PlaygroundRoute() {
+  const [mod, setMod] = useState<PlaygroundPluginModule | null>(null)
+  const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
+
+  useEffect(() => {
+    let cancelled = false
+    import('@hc63-plugin/playground')
+      .then((m) => {
+        if (cancelled) return
+        setMod(m as unknown as PlaygroundPluginModule)
+        setState('ready')
+      })
+      .catch(() => {
+        if (cancelled) return
+        setState('missing')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (state === 'loading') {
+    return (
+      <div className='flex h-full items-center justify-center'>
+        <Loader2 className='text-muted-foreground h-8 w-8 animate-spin' />
+      </div>
+    )
+  }
+
+  if (state === 'missing' || !mod) {
+    return <PluginNotInstalled titleKey='Playground' />
+  }
+
+  const Component = mod.PlaygroundPage
+  return <Component />
 }

@@ -16,12 +16,27 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { lazy } from 'react'
 import { useTranslation } from 'react-i18next'
+
 
 import { useStatus } from '@/hooks/use-status'
 import { formatTimestamp } from '@/lib/format'
 
 import { SettingsSection } from '../components/settings-section'
+const SystemUpdateAction = lazy(async () => {
+  try {
+    const mod = await import('@hc63-plugin/system-update')
+    return {
+      default: (mod as Record<string, unknown>).SystemUpdateAction as React.ComponentType<{
+        presentation?: 'action' | 'version'
+        compact?: boolean
+      }>
+    }
+  } catch {
+    return { default: () => null }
+  }
+})
 
 type UpdateCheckerSectionProps = {
   currentVersion?: string | null
@@ -53,6 +68,7 @@ export function UpdateCheckerSection(props: UpdateCheckerSectionProps) {
             <div className='text-lg font-semibold'>{uptime}</div>
           </div>
         </div>
+        <SystemUpdateAction compact={false} />
       </div>
     </SettingsSection>
   )

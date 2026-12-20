@@ -30,7 +30,7 @@ import {
   RefreshCw,
   ArrowUpFromLine,
 } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -52,7 +52,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { NodeSyncIndicator } from '@/features/system-info/components/node-sync-indicator'
 import {
   ADMIN_PERMISSION_ACTIONS,
   ADMIN_PERMISSION_RESOURCES,
@@ -69,6 +68,20 @@ import {
 import type { ChannelSortBy } from '../types'
 import { ChannelSortControl } from './channel-priority-controls'
 import { useChannels } from './channels-provider'
+
+const NodeSyncIndicator = lazy(async () => {
+  try {
+    const mod = await import('@hc63-plugin/system-info')
+    return {
+      default:
+        (mod as Record<string, unknown>).NodeSyncIndicator as React.ComponentType<{
+          topics?: string[]
+        }>,
+    }
+  } catch {
+    return { default: () => null }
+  }
+})
 
 const route = getRouteApi('/_authenticated/channels/')
 

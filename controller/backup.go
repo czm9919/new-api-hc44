@@ -43,7 +43,7 @@ func ExportDatabaseBackup(c *gin.Context) {
 		return
 	}
 
-	tmpFile, err := os.CreateTemp("", "gateway-backup-*.db")
+	tmpFile, err := os.CreateTemp("", "new-api-backup-*.db")
 	if err != nil {
 		common.ApiError(c, err)
 		return
@@ -75,6 +75,6 @@ func ExportDatabaseBackup(c *gin.Context) {
 		"scope": dbLabel,
 		"bytes": info.Size(),
 	})
-	filename := fmt.Sprintf("gateway-%s-%s.db", dbLabel, time.Now().Format("20060102-150405"))
+	filename := fmt.Sprintf("new-api-%s-%s.db", dbLabel, time.Now().Format("20060102-150405"))
 	c.FileAttachment(backupPath, filename)
 }

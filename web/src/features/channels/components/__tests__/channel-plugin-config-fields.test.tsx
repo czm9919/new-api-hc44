@@ -21,8 +21,8 @@ import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm } from 'react-hook-form'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { fromRequestPluginConfigDraft } from '@/features/task-plugins/lib/request-plugins'
-import type { RequestPluginConfigSchema } from '@/features/task-plugins/types'
+import { useTaskPluginsApi } from '@/lib/task-plugins-plugin-api'
+import type { RequestPluginConfigSchema } from '@/lib/task-plugins-plugin-api'
 
 import {
   CHANNEL_FORM_DEFAULT_VALUES,
@@ -33,6 +33,23 @@ import { ChannelPluginConfigFields } from '../drawers/channel-plugin-config-fiel
 vi.mock('@/lib/lobe-icon', () => ({
   getLobeIcon: (icon: string) => <span data-testid={`icon-${icon}`} />,
 }))
+
+// hc77 插件化：插件组件从 @hc63/core/lib/lobe-icon 取图标，主仓 mock 不再生效，
+// 这里同样 mock 插件内核侧的图标实现，保证 data-testid 断言与迁移前一致。
+vi.mock('@hc63/core/lib/lobe-icon', () => ({
+  getLobeIcon: (icon: string) => <span data-testid={`icon-${icon}`} />,
+}))
+
+// hc77 插件化：插件域已拆到独立插件仓库，主站通过 usePluginModule 异步
+// 动态加载，测试首帧 mod 为 null 会走空实现降级。这里 mock 掉
+// usePluginModule，让它同步返回真实插件模块（junction 已在 node_modules 通了）。
+vi.mock('@/hooks/use-plugin-module', async () => {
+  const mod = await import('@hc63-plugin/task-plugins')
+  return {
+    usePluginModule: (domain: string) =>
+      domain === 'task-plugins' ? (mod as Record<string, unknown>) : null,
+  }
+})
 
 const schema: RequestPluginConfigSchema = {
   type: 'object',
@@ -84,7 +101,7 @@ function Harness(props: { config?: Record<string, unknown> }) {
 function savedConfig() {
   const draft = form.getValues('plugin_config_draft')
   return draft
-    ? fromRequestPluginConfigDraft(schema, draft).config
+    ? useTaskPluginsApi().fromRequestPluginConfigDraft(schema, draft).config
     : form.getValues('plugin_config')
 }
 

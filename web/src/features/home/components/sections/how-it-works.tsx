@@ -16,74 +16,73 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { Settings, Zap, BarChart3 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-interface HowItWorksProps {
-  className?: string
-}
+import { AnimateInView } from '@/components/animate-in-view'
 
-export function HowItWorks(_props: HowItWorksProps) {
+export function HowItWorks() {
   const { t } = useTranslation()
 
   const steps = [
     {
-      no: '01',
-      title: t('Create a key'),
-      desc: t('Generate a scoped API key for your application or team.'),
+      num: '1',
+      title: t('Configure'),
+      desc: t(
+        'Add your API keys, set up channels and configure access permissions'
+      ),
+      icon: <Settings className='size-6' strokeWidth={1.5} />,
     },
     {
-      no: '02',
-      title: t('Connect upstream'),
-      desc: t('Add provider credentials and route them into pooled channels.'),
+      num: '2',
+      title: t('Connect'),
+      desc: t(
+        'Connect through OpenAI, Claude, Gemini, and other compatible API routes'
+      ),
+      icon: <Zap className='size-6' strokeWidth={1.5} />,
     },
     {
-      no: '03',
-      title: t('Route traffic'),
-      desc: t('Send requests to the unified endpoint and watch them flow.'),
+      num: '3',
+      title: t('Monitor'),
+      desc: t('Track usage, costs and performance with real-time analytics'),
+      icon: <BarChart3 className='size-6' strokeWidth={1.5} />,
     },
   ]
 
   return (
-    <section className='border-border border-b'>
-      <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
-        <div className='py-14 lg:py-20'>
-          <div className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
-            <div>
-              <div className='type-eyebrow'>
-                <span className='text-accent-line'>03</span> — {t('Quick start')}
-              </div>
-              <h2 className='type-display-2 mt-4 max-w-xl text-balance'>
-                {t('From zero to routed traffic in minutes.')}
-              </h2>
-            </div>
-            <p className='text-muted-foreground max-w-sm text-[13px] leading-relaxed'>
-              {t(
-                'No SDK rewrite, no migration project. Point your client at one endpoint and go.'
-              )}
-            </p>
-          </div>
+    <section className='border-border/40 relative z-10 border-t px-6 py-24 md:py-32'>
+      <div className='mx-auto max-w-6xl'>
+        <AnimateInView className='mb-16 text-center md:mb-20'>
+          <p className='text-muted-foreground mb-3 text-xs font-medium tracking-widest uppercase'>
+            {t('How It Works')}
+          </p>
+          <h2 className='text-2xl font-bold tracking-tight md:text-3xl'>
+            {t('Three steps to get started')}
+          </h2>
+        </AnimateInView>
 
-          <ol className='border-border mt-12 grid border-t md:grid-cols-3'>
-            {steps.map((step, index) => (
-              <li
-                key={step.no}
-                className='border-border flex flex-col border-b py-7 md:border-b-0 md:[&:not(:last-child)]:border-r md:pr-8 md:[&:not(:first-child)]:pl-8'
-              >
-                <span className='text-muted-foreground font-mono text-[11px] tracking-[0.1em] tabular-nums'>
-                  {step.no}
-                </span>
-                <h3 className='mt-3 text-[15px] font-semibold tracking-tight'>
-                  {step.title}
-                </h3>
-                <p className='text-muted-foreground mt-1.5 text-[12.5px] leading-relaxed'>
-                  {step.desc}
-                </p>
-                {index === steps.length - 1 && (
-                  <div className='border-border mt-6 h-px w-full border-t border-dashed md:hidden' />
-                )}
-              </li>
-            ))}
-          </ol>
+        <div className='grid gap-8 md:grid-cols-3 md:gap-12'>
+          {steps.map((step, i) => (
+            <AnimateInView
+              key={step.num}
+              delay={i * 150}
+              animation='fade-up'
+              className='relative flex flex-col items-center text-center'
+            >
+              <div className='relative mb-6'>
+                <div className='text-muted-foreground border-border/50 bg-muted/30 flex size-16 items-center justify-center rounded-lg border transition-colors'>
+                  {step.icon}
+                </div>
+                <div className='bg-foreground text-background absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full text-xs font-bold'>
+                  {step.num}
+                </div>
+              </div>
+              <h3 className='mb-2 text-base font-semibold'>{step.title}</h3>
+              <p className='text-muted-foreground max-w-[300px] text-sm leading-relaxed text-balance'>
+                {step.desc}
+              </p>
+            </AnimateInView>
+          ))}
         </div>
       </div>
     </section>

@@ -27,10 +27,6 @@ import {
   DataTableRow,
   useDataTable,
 } from '@/components/data-table'
-import {
-  getAdminPlans,
-  getSelfSubscriptionFull,
-} from '@/features/subscriptions/api'
 import { useMediaQuery } from '@/hooks'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
 import { createServerError } from '@/lib/server-error-message'
@@ -102,6 +98,17 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
     queryKey: ['usage-log-billing-source', isAdmin, userId],
     enabled: logCategory === 'common' && userId != null,
     queryFn: async () => {
+      // hc77 插件化：subscriptions API 拆到插件仓库，运行时条件加载；
+      // 插件未安装时视为无套餐/无订阅，billing source 列不显示。
+      const subsMod = await import('@hc63-plugin/subscriptions').catch(() => null)
+      if (!subsMod) return false
+      const { getAdminPlans, getSelfSubscriptionFull } = subsMod as unknown as {
+        getAdminPlans: () => Promise<{ success: boolean; data?: never[] }>
+        getSelfSubscriptionFull: () => Promise<{
+          success: boolean
+          data?: { subscriptions?: never[] }
+        }>
+      }
       if (isAdmin) {
         const plansResult = await getAdminPlans()
         return shouldShowBillingSource({

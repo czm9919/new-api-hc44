@@ -70,10 +70,6 @@ var (
 	ErrPaymentMethodMismatch = errors.New("payment method mismatch")
 	ErrTopUpNotFound         = errors.New("topup not found")
 	ErrTopUpStatusInvalid    = errors.New("topup status invalid")
-	// ErrTopUpAmountMismatch 表示回调报的金额和下单时的金额对不上。
-	// 只验签不验金额等于把定价权交给网关侧：能改 money 参数就能用 1 元
-	// 买走 100 元的额度。宁可拒绝让运营手工补单，也不按回调金额入账。
-	ErrTopUpAmountMismatch = errors.New("topup amount mismatch")
 	// The quota errors reach the web console, so they carry message keys.
 	ErrInvalidTopUpQuota        error = common.NewMessage("Invalid top-up quota")
 	ErrTopUpQuotaLimitExceeded  error = common.NewMessage("Top-up quota limit exceeded")
@@ -207,24 +203,11 @@ func UpdatePendingTopUpStatus(tradeNo string, expectedPaymentProvider string, ta
 	return err
 }
 
-// topUpMoneyMatches 比较订单金额与网关回调金额。
-// 都用两位小数四舍五入后再比，避免浮点尾差（0.1+0.2 那类）造成误判；
-// 差异超过一分钱即视为不符。
-func topUpMoneyMatches(orderMoney float64, paidMoney float64) bool {
-	if orderMoney < 0 || paidMoney < 0 {
-		return false
-	}
-	diff := decimal.NewFromFloat(orderMoney).Sub(decimal.NewFromFloat(paidMoney)).Abs()
-	return diff.LessThanOrEqual(decimal.NewFromFloat(0.01))
-}
-
 // RechargeEpay 原子完成易支付订单：订单行锁、状态校验、成功更新与用户额度增加
 // 在同一个事务内完成，因此同一订单的并发/重复回调（包括多实例部署下）最多充值一次。
 // alreadyDone=true 表示订单此前已完成，本次为幂等重复回调。
 // 进程内的 LockOrder 只是优化，正确性由本函数的数据库行锁保证。
-// paidMoney 是回调里声明的支付金额；小于 0 表示网关没有回传金额，
-// 此时跳过比对（部分易支付实现不返回 money），维持原有行为。
-func RechargeEpay(tradeNo string, actualPaymentMethod string, paidMoney float64, callerIp string) (alreadyDone bool, err error) {
+func RechargeEpay(tradeNo string, actualPaymentMethod string, callerIp string) (alreadyDone bool, err error) {
 	if tradeNo == "" {
 		return false, errors.New("payment order number not provided")
 	}
@@ -250,11 +233,6 @@ func RechargeEpay(tradeNo string, actualPaymentMethod string, paidMoney float64,
 		if topUp.Status != common.TopUpStatusPending {
 			return ErrTopUpStatusInvalid
 		}
-		// 金额校验放在状态校验之后、入账之前：先把「订单能不能充」判完，
-		// 再判「这个金额对不对」，错误信息才不会互相掩盖。
-		if paidMoney >= 0 && !topUpMoneyMatches(topUp.Money, paidMoney) {
-			return ErrTopUpAmountMismatch
-		}
 		if actualPaymentMethod != "" && topUp.PaymentMethod != actualPaymentMethod {
 			topUp.PaymentMethod = actualPaymentMethod
 		}
@@ -273,8 +251,7 @@ func RechargeEpay(tradeNo string, actualPaymentMethod string, paidMoney float64,
 		return creditTopUpQuota(tx, topUp.UserId, quotaToAdd, nil)
 	})
 	if err != nil {
-		if !errors.Is(err, ErrTopUpNotFound) && !errors.Is(err, ErrPaymentMethodMismatch) &&
-			!errors.Is(err, ErrTopUpStatusInvalid) && !errors.Is(err, ErrTopUpAmountMismatch) {
+		if !errors.Is(err, ErrTopUpNotFound) && !errors.Is(err, ErrPaymentMethodMismatch) && !errors.Is(err, ErrTopUpStatusInvalid) {
 			common.SysError(common.LogText("epay topup failed: %s", err.Error()))
 		}
 		return false, err

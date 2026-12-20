@@ -20,6 +20,8 @@ import { AlertCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import type { PluginIconInput } from '@/lib/task-plugins-plugin-api'
+import { useTaskPluginsApi } from '@/lib/task-plugins-plugin-api'
 import { Dialog } from '@/components/dialog'
 import { LoadingState } from '@/components/loading-state'
 import {
@@ -30,8 +32,6 @@ import {
 } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
-import { PluginIcon } from '@/features/task-plugins/components/plugin-icon'
-import type { PluginIconInput } from '@/features/task-plugins/lib/plugin-icon'
 import { resolveLocalizedText } from '@/lib/localized-text'
 import { getServerErrorMessage } from '@/lib/server-error-message'
 
@@ -59,6 +59,7 @@ type PluginLoginDialogProps = {
 }
 
 export function PluginLoginDialog(props: PluginLoginDialogProps) {
+  const { PluginIcon } = useTaskPluginsApi()
   const { t, i18n } = useTranslation()
   const login = usePluginLogin({
     channelId: props.channelId,

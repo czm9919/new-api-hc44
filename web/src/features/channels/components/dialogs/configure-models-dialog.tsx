@@ -19,10 +19,10 @@ For commercial licensing, please contact support@quantumnous.com
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useTaskPluginsApi } from '@/lib/task-plugins-plugin-api'
 import { Dialog } from '@/components/dialog'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PluginIcon } from '@/features/task-plugins/components/plugin-icon'
 
 import type { TaskPluginOption } from '../../api'
 import { UpstreamModelSelection } from '../upstream-model-selection'
@@ -39,6 +39,7 @@ type ConfigureModelsDialogProps = {
 }
 
 export function ConfigureModelsDialog(props: ConfigureModelsDialogProps) {
+  const { PluginIcon } = useTaskPluginsApi()
   const { t } = useTranslation()
   // Mounted for each opening. Keep unchecked candidates available until close.
   const [initialModels] = useState(props.models)

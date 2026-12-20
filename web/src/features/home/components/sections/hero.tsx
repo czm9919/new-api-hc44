@@ -16,196 +16,213 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { CherryStudio } from '@lobehub/icons'
 import { Link } from '@tanstack/react-router'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { useStatus } from '@/hooks/use-status'
+
+import { HeroTerminalDemo } from '../hero-terminal-demo'
 
 interface HeroProps {
   className?: string
   isAuthenticated?: boolean
 }
 
-const ROUTE_ROWS = [
-  {
-    model: 'gpt-4o',
-    provider: 'openai',
-    pool: 'premium-fast',
-    weight: '60',
-    ms: '412',
-  },
-  {
-    model: 'claude-sonnet-4',
-    provider: 'anthropic',
-    pool: 'balanced',
-    weight: '30',
-    ms: '538',
-  },
-  {
-    model: 'gemini-2.5-pro',
-    provider: 'google',
-    pool: 'economy',
-    weight: '10',
-    ms: '1,140',
-  },
-]
+// Stylized three-dots indicator representing "More"
+const MoreIcon = () => (
+  <svg
+    className='text-muted-foreground/60 group-hover:text-foreground size-6 shrink-0 transition-colors'
+    viewBox='0 0 24 24'
+    fill='none'
+    xmlns='http://www.w3.org/2000/svg'
+  >
+    <circle cx='6' cy='12' r='2' fill='currentColor' />
+    <circle cx='12' cy='12' r='2' fill='currentColor' />
+    <circle cx='18' cy='12' r='2' fill='currentColor' />
+  </svg>
+)
 
-/**
- * 首屏（hc75 · flat）。
- *
- * 左侧是排版：等宽小标、超大标题、两行正文、一条底线列出的三个承诺。
- * 右侧不是"插画卡片"，而是一张技术要求表：表头 + 三行 + 汇总行，
- * 全部用 1px 线分隔，没有任何圆角容器、阴影或渐变。
- */
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
-  const externalDocs = (status?.docs_link as string | undefined)?.trim() || ''
-  const docsUrl = externalDocs || '/about/'
-  const docsLabel = externalDocs ? t('Docs') : t('Learn more')
-  const docsIsExternal = docsUrl.startsWith('http')
+  const docsUrl =
+    (status?.docs_link as string | undefined) || 'https://docs.newapi.pro'
+
+  const renderDocsButton = () => {
+    const isExternal = docsUrl.startsWith('http')
+    if (isExternal) {
+      return (
+        <Button
+          variant='outline'
+          className='group border-border/50 hover:border-border hover:bg-muted/50 inline-flex h-11 items-center gap-1.5 rounded-lg px-5 text-sm font-medium'
+          render={
+            <a href={docsUrl} target='_blank' rel='noopener noreferrer' />
+          }
+        >
+          <BookOpen className='text-muted-foreground/80 group-hover:text-foreground size-4 transition-colors duration-200' />
+          <span>{t('Docs')}</span>
+        </Button>
+      )
+    }
+    return (
+      <Button
+        variant='outline'
+        className='group border-border/50 hover:border-border hover:bg-muted/50 inline-flex h-11 items-center gap-1.5 rounded-lg px-5 text-sm font-medium'
+        render={<Link to={docsUrl} />}
+      >
+        <BookOpen className='text-muted-foreground/80 group-hover:text-foreground size-4 transition-colors duration-200' />
+        <span>{t('Docs')}</span>
+      </Button>
+    )
+  }
 
   return (
-    <section className='border-border border-b'>
-      <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
-        <div className='grid gap-12 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:py-20'>
-          {/* Copy column */}
-          <div className='flex flex-col justify-center'>
-            <div className='type-eyebrow flex items-center gap-2'>
-              <span className='bg-foreground inline-block size-1.5' />
-              {t('Unified AI gateway')}
-            </div>
+    <section className='relative z-10 overflow-hidden px-4 pt-16 pb-12 sm:px-6 md:pt-32 md:pb-24 lg:pt-36 lg:pb-28'>
+      {/* Flat canvas: a single hairline grid, no color blobs. */}
+      <div
+        aria-hidden
+        className='absolute inset-x-0 top-16 bottom-0 -z-10 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_55%_45%_at_50%_30%,black_10%,transparent_100%)] bg-[size:4rem_4rem] opacity-[0.55] dark:opacity-[0.35]'
+      />
 
-            <h1 className='type-display-1 mt-6 text-balance'>
-              {t('One gateway,')}
-              <br />
-              {t('every model.')}
-            </h1>
-
-            <p className='text-muted-foreground mt-6 max-w-md text-[15px] leading-7 text-pretty'>
-              {t(
-                'Connect OpenAI, Anthropic, Gemini and more behind one compatible endpoint. Routing, keys, quotas and usage live in one place.'
-              )}
-            </p>
-
-            <div className='mt-8 flex flex-wrap items-center gap-2'>
-              <Button
-                className='h-10 rounded-sm px-5 text-[13px] font-medium'
-                render={
-                  <Link to={props.isAuthenticated ? '/dashboard' : '/sign-up'} />
-                }
-              >
-                {t('Open console')}
-                <ArrowRight className='ml-1.5 size-3.5' />
-              </Button>
-              <Button
-                variant='outline'
-                className='h-10 rounded-sm px-5 text-[13px] font-medium'
-                render={<Link to='/pricing' />}
-              >
-                {t('View Pricing')}
-              </Button>
-              {docsIsExternal ? (
-                <a
-                  href={docsUrl}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className='text-muted-foreground hover:text-foreground ms-1 text-[13px] underline decoration-border underline-offset-4 transition-colors'
-                >
-                  {docsLabel}
-                </a>
-              ) : (
-                <Link
-                  to={docsUrl}
-                  className='text-muted-foreground hover:text-foreground ms-1 text-[13px] underline decoration-border underline-offset-4 transition-colors'
-                >
-                  {docsLabel}
-                </Link>
-              )}
-            </div>
-
-            <dl className='border-border mt-10 grid grid-cols-3 gap-px border-t'>
-              {[
-                { k: t('OpenAI-compatible API'), v: 'v1' },
-                { k: t('Smart routing & failover'), v: 'pool' },
-                { k: t('Self-hosted'), v: 'local' },
-              ].map((item) => (
-                <div key={item.k} className='py-4 pr-4'>
-                  <dt className='text-muted-foreground text-[11px] leading-snug'>
-                    {item.k}
-                  </dt>
-                  <dd className='mt-1.5 font-mono text-[12px] tracking-tight'>
-                    {item.v}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+      <div className='mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-8'>
+        {/* Left Column: Title, description, action buttons and application support */}
+        <div className='flex flex-col items-start text-left lg:col-span-6'>
+          {/* Top Pill Badge — flat neutral chip, no glow, no pulse. */}
+          <div
+            className='landing-animate-fade-up border-border bg-muted/40 text-muted-foreground mb-5 inline-flex items-center gap-2 rounded-md border px-2.5 py-1 font-mono text-[11px] tracking-wide opacity-0'
+            style={{ animationDelay: '0ms' }}
+          >
+            <span className='bg-success size-1.5 rounded-full' aria-hidden />
+            <span>{t('AI Application Infrastructure Foundation')}</span>
           </div>
 
-          {/* Spec table column */}
-          <div className='border-border bg-card self-center border'>
-            <div className='border-border flex items-center justify-between border-b px-4 py-2.5'>
-              <span className='font-mono text-[11px] tracking-[0.1em] uppercase'>
-                {t('Live routing')}
-              </span>
-              <span className='text-muted-foreground inline-flex items-center gap-1.5 font-mono text-[10.5px]'>
-                <span className='bg-success size-1.5' />
-                412 ms
-              </span>
-            </div>
+          <h1
+            className='landing-animate-fade-up text-[clamp(1.75rem,6.8vw,3.25rem)] leading-[1.14] font-semibold tracking-[-0.02em] text-balance md:leading-[1.12]'
+            style={{ animationDelay: '60ms' }}
+          >
+            {t('Unified API Gateway for')}
+            <br />
+            <span className='text-muted-foreground'>
+              {t('Vast Range of AI Models')}
+            </span>
+          </h1>
+          <p
+            className='landing-animate-fade-up text-muted-foreground/80 mt-5 max-w-xl text-base leading-relaxed text-pretty opacity-0 md:text-[15px]'
+            style={{ animationDelay: '120ms' }}
+          >
+            {t(
+              'Access a vast selection of models via a standard, unified API protocol. Power AI applications, manage digital assets, and connect the Future.'
+            )}
+          </p>
 
-            <div className='border-border text-muted-foreground grid grid-cols-[1.6fr_0.7fr_0.55fr] gap-2 border-b px-4 py-2 font-mono text-[10px] tracking-[0.08em] uppercase'>
-              <span>{t('Model')}</span>
-              <span>{t('Weight')}</span>
-              <span className='text-right'>{t('Cost')}</span>
-            </div>
+          <div
+            className='landing-animate-fade-up mt-8 flex flex-wrap items-center gap-3 opacity-0'
+            style={{ animationDelay: '180ms' }}
+          >
+            {props.isAuthenticated ? (
+              <>
+                <Button
+                  className='group h-11 rounded-lg px-5 text-sm font-medium'
+                  render={<Link to='/dashboard' />}
+                >
+                  {t('Go to Dashboard')}
+                  <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
+                </Button>
+                {renderDocsButton()}
+              </>
+            ) : (
+              <>
+                <Button
+                  className='group h-11 rounded-lg px-5 text-sm font-medium'
+                  render={<Link to='/sign-up' />}
+                >
+                  {t('Get Started')}
+                  <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
+                </Button>
+                <Button
+                  variant='outline'
+                  className='border-border/50 hover:border-border hover:bg-muted/50 h-11 rounded-lg px-5 text-sm font-medium'
+                  render={<Link to='/pricing' />}
+                >
+                  {t('View Pricing')}
+                </Button>
+                {renderDocsButton()}
+              </>
+            )}
+          </div>
 
-            {ROUTE_ROWS.map((row) => (
-              <div
-                key={row.model}
-                className='border-border/60 grid grid-cols-[1.6fr_0.7fr_0.55fr] items-baseline gap-2 border-b px-4 py-3 last:border-b-0'
+          {/* Supported Apps (参考图二样式，进行卡片化和信息扩充设计，增加视觉高度) */}
+          <div
+            className='landing-animate-fade-up mt-10 w-full max-w-xl opacity-0'
+            style={{ animationDelay: '240ms' }}
+          >
+            <div className='mb-4 flex flex-col gap-1'>
+              <span className='text-muted-foreground/50 text-[10px] font-bold tracking-[0.15em] uppercase'>
+                {t('Supported Applications')}
+              </span>
+              <p className='text-muted-foreground/60 text-xs leading-relaxed'>
+                {t(
+                  'Supports one-click configuration and perfectly adapts to NewAPI multi-protocol configuration.'
+                )}
+              </p>
+            </div>
+            <div className='flex flex-wrap items-center gap-3'>
+              {/* Cherry Studio */}
+              <a
+                href='https://cherry-ai.com'
+                target='_blank'
+                rel='noopener noreferrer'
+                className='group border-border/40 bg-muted/15 text-foreground/80 hover:border-border hover:bg-muted/30 hover:text-foreground flex items-center gap-3 rounded-md border px-4 py-2 text-sm font-medium transition-colors'
               >
-                <div className='min-w-0'>
-                  <div className='truncate font-mono text-[12.5px] font-medium'>
-                    {row.model}
-                  </div>
-                  <div className='text-muted-foreground mt-0.5 truncate text-[10.5px]'>
-                    {row.provider} · {row.pool}
-                  </div>
-                </div>
-                <div className='font-mono text-[12px] tabular-nums'>
-                  {row.weight}
-                </div>
-                <div className='text-muted-foreground text-right font-mono text-[11px] tabular-nums'>
-                  {row.ms}ms
-                </div>
+                <CherryStudio.Color size={24} className='shrink-0' />
+                <span>Cherry Studio</span>
+              </a>
+
+              {/* CC Switch */}
+              <a
+                href='https://ccswitch.io'
+                target='_blank'
+                rel='noopener noreferrer'
+                className='group border-border/40 bg-muted/15 text-foreground/80 hover:border-border hover:bg-muted/30 hover:text-foreground flex items-center gap-3 rounded-md border px-4 py-2 text-sm font-medium transition-colors'
+              >
+                <img
+                  src='https://ccswitch.io/favicon.png'
+                  alt='CC Switch'
+                  className='size-6 shrink-0 rounded-md object-contain'
+                  onError={(e) => {
+                    // Fallback to a styled text avatar if the remote favicon fails to load in sandbox or local environments
+                    e.currentTarget.style.display = 'none'
+                    const fallback = e.currentTarget.nextSibling as HTMLElement
+                    if (fallback) fallback.style.display = 'flex'
+                  }}
+                />
+                <span
+                  style={{ display: 'none' }}
+                  className='size-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground text-[10px] font-bold'
+                >
+                  CC
+                </span>
+                <span>CC Switch</span>
+              </a>
+
+              {/* "更多" */}
+              <div className='group border-border/40 bg-muted/15 text-foreground/55 hover:border-border hover:bg-muted/30 hover:text-foreground flex cursor-default items-center gap-2.5 rounded-md border px-4 py-2 text-sm font-medium transition-colors'>
+                <MoreIcon />
+                <span>{t('More Apps')}</span>
               </div>
-            ))}
-
-            <div className='bg-muted/60 grid grid-cols-3 divide-x divide-border'>
-              {[
-                { k: t('Latency'), v: '412ms' },
-                { k: t('Success'), v: '99.98%' },
-                { k: t('Cost'), v: '$0.0031' },
-              ].map((item) => (
-                <div key={item.k} className='px-4 py-3'>
-                  <div className='text-muted-foreground text-[10.5px]'>
-                    {item.k}
-                  </div>
-                  <div className='mt-1 font-mono text-[13px] tabular-nums'>
-                    {item.v}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className='border-border text-muted-foreground flex items-center gap-2 border-t px-4 py-2.5 font-mono text-[10.5px]'>
-              <span className='bg-success size-1.5' />
-              POST /v1/chat/completions — 200 OK
             </div>
           </div>
+        </div>
+
+        {/* Right Column: Hero Terminal API Demo */}
+        <div
+          className='landing-animate-fade-up flex w-full justify-center opacity-0 lg:col-span-6'
+          style={{ animationDelay: '320ms' }}
+        >
+          <HeroTerminalDemo className='mt-8 lg:mt-0' />
         </div>
       </div>
     </section>

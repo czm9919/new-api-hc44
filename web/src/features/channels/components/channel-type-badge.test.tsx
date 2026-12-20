@@ -35,6 +35,18 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
 
+// hc77 插件化：TaskPluginChannelBadge 经 useTaskPluginsApi -> usePluginModule
+// 异步加载插件域的 PluginIcon，测试首帧 mod 为 null 时图标不渲染。
+// 这里 mock usePluginModule 同步返回真实插件模块，保证 text 头像（如 "IA"）
+// 与迁移前一致地出现在首帧。
+vi.mock('@/hooks/use-plugin-module', async () => {
+  const mod = await import('@hc63-plugin/task-plugins')
+  return {
+    usePluginModule: (domain: string) =>
+      domain === 'task-plugins' ? (mod as Record<string, unknown>) : null,
+  }
+})
+
 const originalAuth = useAuthStore.getState().auth
 let client: QueryClient
 beforeEach(() => {

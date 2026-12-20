@@ -18,7 +18,26 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { EnhancedSettings } from '@/features/enhanced-settings'
+import { lazy, Suspense } from 'react'
+
+import { PluginNotInstalled } from '@/components/plugin-slot'
+
+const PLUGIN_DOMAIN = 'enhanced-settings'
+const TITLE_KEY = 'Enhanced Settings'
+
+const EnhancedSettings = lazy(async () => {
+  try {
+    const mod = await import('@hc63-plugin/' + PLUGIN_DOMAIN)
+    const C = mod as Record<string, unknown>
+    const Comp =
+      (C[PLUGIN_DOMAIN.replace(/-/g, '') + 'Page'] as React.ComponentType) ??
+      (C.default as React.ComponentType) ??
+      (C.DomainPage as React.ComponentType)
+    return { default: Comp }
+  } catch {
+    return { default: () => <PluginNotInstalled titleKey={TITLE_KEY} /> }
+  }
+})
 import { ROLE } from '@/lib/roles'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -32,5 +51,9 @@ export const Route = createFileRoute('/_authenticated/enhanced-settings/')({
       })
     }
   },
-  component: EnhancedSettings,
+  component: () => (
+    <Suspense fallback={null}>
+      <EnhancedSettings />
+    </Suspense>
+  ),
 })

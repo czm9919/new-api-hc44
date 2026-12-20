@@ -23,8 +23,8 @@ import {
   formatLatency,
   formatThroughput,
   getSuccessRateDotClass,
-} from '@/features/performance-metrics/lib/format'
-import type { SuccessRatePoint } from '@/features/performance-metrics/types'
+  type SuccessRatePoint,
+} from './perf-format'
 import { cn } from '@/lib/utils'
 
 export type ModelPerfBadgeData = {

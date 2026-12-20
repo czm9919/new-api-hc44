@@ -26,18 +26,16 @@ import {
   staticDataTableClassNames as tableStyles,
 } from '@/components/data-table'
 import { GroupBadge } from '@/components/group-badge'
-import { getPerfMetrics } from '@/features/performance-metrics/api'
 import {
   formatLatency,
   formatThroughput,
   formatUptimePct,
   getSuccessRateTextClass,
-} from '@/features/performance-metrics/lib/format'
-import type {
-  PerformanceGroup,
-  PerformanceSeriesPoint,
-} from '@/features/performance-metrics/types'
+  type PerformanceGroup,
+  type PerformanceSeriesPoint,
+} from './perf-format'
 import { requireServerSuccess } from '@/lib/server-error-message'
+import type { PerfMetricsShape } from './perf-format'
 import { cn } from '@/lib/utils'
 
 import type { UptimeDayPoint } from '../lib/mock-stats'
@@ -125,8 +123,16 @@ export function ModelDetailsPerformance(props: { model: PricingModel }) {
   const { t } = useTranslation()
   const metricsQuery = useQuery({
     queryKey: ['perf-metrics', props.model.model_name],
-    queryFn: async () =>
-      requireServerSuccess(await getPerfMetrics(props.model.model_name, 24)),
+    queryFn: async () => {
+      // hc77 插件化：API 拆到插件仓库，运行时条件加载
+      const mod = (await import('@hc63-plugin/performance-metrics')) as {
+        getPerfMetrics: (
+          modelName: string,
+          hours?: number
+        ) => Promise<PerfMetricsShape>
+      }
+      return requireServerSuccess(await mod.getPerfMetrics(props.model.model_name, 24))
+    },
     staleTime: 60 * 1000,
   })
   const groups = useMemo(

@@ -106,9 +106,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { SecureVerificationDialog } from '@/features/auth/secure-verification'
-import { PluginIcon } from '@/features/task-plugins/components/plugin-icon'
-import type { PluginIconInput } from '@/features/task-plugins/lib/plugin-icon'
-import { fromRequestPluginConfigDraft } from '@/features/task-plugins/lib/request-plugins'
+import { useTaskPluginsApi, type PluginIconInput } from '@/lib/task-plugins-plugin-api'
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { useHiddenClickUnlock } from '@/hooks/use-hidden-click-unlock'
 import {
@@ -448,6 +446,7 @@ export function ChannelMutateDrawer({
   currentRow,
 }: ChannelMutateDrawerProps) {
   const { t, i18n } = useTranslation()
+  const { PluginIcon, fromRequestPluginConfigDraft } = useTaskPluginsApi()
   const queryClient = useQueryClient()
   const { setOpen } = useChannels()
   const currentUser = useAuthStore((s) => s.auth.user)
@@ -1230,7 +1229,7 @@ export function ChannelMutateDrawer({
     const timer = setTimeout(() => {
       toast.warning(
         t(
-          'Warning: Base URL should not end with /v1. The gateway will handle it automatically. This may cause request failures.'
+          'Warning: Base URL should not end with /v1. New API will handle it automatically. This may cause request failures.'
         ),
         { duration: 5000 }
       )
@@ -3330,7 +3329,7 @@ export function ChannelMutateDrawer({
                       </FormControl>
                       <FormDescription>
                         {t(
-                          'This channel serves the models of every selected plugin. The upstream gateway must have the same plugins installed.'
+                          'This channel serves the models of every selected plugin. The upstream New API gateway must have the same plugins installed.'
                         )}
                       </FormDescription>
                       <FormMessage />
@@ -4420,7 +4419,7 @@ export function ChannelMutateDrawer({
                     {currentType !== CHANNEL_TYPE_TASK_PLUGIN && (
                       <FormDescription>
                         {t(
-                          'Custom API base URL. For official channels, the gateway has built-in addresses. Only fill this for third-party proxy sites or special endpoints. Do not add /v1 or trailing slash.'
+                          'Custom API base URL. For official channels, New API has built-in addresses. Only fill this for third-party proxy sites or special endpoints. Do not add /v1 or trailing slash.'
                         )}
                       </FormDescription>
                     )}

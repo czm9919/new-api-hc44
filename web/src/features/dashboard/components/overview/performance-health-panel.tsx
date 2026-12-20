@@ -23,15 +23,10 @@ import { useTranslation } from 'react-i18next'
 
 import { IconBadge, type IconBadgeTone } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { getPerfMetricsSummary } from '@/features/performance-metrics/api'
-import {
-  formatLatency,
-  formatThroughput,
-  formatUptimePct,
-  getSuccessRateDotClass,
-  getSuccessRateTextClass,
-} from '@/features/performance-metrics/lib/format'
 import { requireServerSuccess } from '@/lib/server-error-message'
+
+import { usePerfFormat } from '@/features/pricing/components/use-perf-format'
+import type { PerfSummaryShape } from '@/features/pricing/components/perf-format'
 import { cn } from '@/lib/utils'
 
 const PERFORMANCE_WINDOW_HOURS = 24
@@ -39,12 +34,28 @@ const TOP_MODEL_LIMIT = 6
 
 export function PerformanceHealthPanel() {
   const { t } = useTranslation()
+  const perfFormat = usePerfFormat()
+  const {
+    formatLatency,
+    formatThroughput,
+    formatUptimePct,
+    getSuccessRateDotClass,
+    getSuccessRateTextClass,
+  } = perfFormat
   const metricsQuery = useQuery({
     queryKey: ['perf-metrics-summary', PERFORMANCE_WINDOW_HOURS],
-    queryFn: async () =>
-      requireServerSuccess(
-        await getPerfMetricsSummary(PERFORMANCE_WINDOW_HOURS)
-      ),
+    queryFn: async () => {
+      // hc77 插件化：API 拆到插件仓库，运行时条件加载
+      const mod = (await import('@hc63-plugin/performance-metrics')) as {
+        getPerfMetricsSummary: (
+          hours?: number,
+          recentModels?: string[]
+        ) => Promise<PerfSummaryShape>
+      }
+      return requireServerSuccess(
+        await mod.getPerfMetricsSummary(PERFORMANCE_WINDOW_HOURS)
+      )
+    },
     staleTime: 60 * 1000,
     retry: false,
   })
@@ -61,7 +72,7 @@ export function PerformanceHealthPanel() {
   const hasData = models.length > 0
 
   return (
-    <section className='bg-card border-border h-full overflow-hidden rounded-md border'>
+    <section className='bg-card h-full overflow-hidden rounded-2xl border shadow-xs'>
       <div className='flex items-center gap-2 border-b px-4 py-3 sm:px-5'>
         <IconBadge tone='success' size='sm'>
           <HeartPulse />
@@ -159,7 +170,7 @@ function MetricCell(props: {
 }) {
   const Icon = props.icon
   return (
-    <div className='bg-muted/40 rounded-md px-3 py-2.5'>
+    <div className='bg-muted/40 rounded-xl px-3 py-2.5'>
       <div className='text-muted-foreground flex items-center gap-1.5 text-[11px] font-medium'>
         <IconBadge tone={props.tone} size='xs'>
           <Icon />

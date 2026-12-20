@@ -16,18 +16,59 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { Subscriptions } from '@/features/subscriptions'
-import { ROLE } from '@/lib/roles'
-import { useAuthStore } from '@/stores/auth-store'
+import { createFileRoute } from '@tanstack/react-router'
+import { Loader2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import type { ReactElement } from 'react'
+
+import { PluginNotInstalled } from '@/components/plugin-slot'
+
+type SubscriptionsPluginModule = {
+  SubscriptionsPage: () => ReactElement
+}
 
 export const Route = createFileRoute('/_authenticated/subscriptions/')({
-  beforeLoad: () => {
-    const { auth } = useAuthStore.getState()
-    if (!auth.user || auth.user.role < ROLE.ADMIN) {
-      throw redirect({ to: '/403' })
-    }
-  },
-  component: Subscriptions,
+  component: SubscriptionsRoute,
 })
+
+/**
+ * hc77 插件化：subscriptions 域拆到独立插件仓库。
+ * 运行时条件加载插件入口；未安装时渲染占位页。
+ */
+function SubscriptionsRoute() {
+  const [mod, setMod] = useState<SubscriptionsPluginModule | null>(null)
+  const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
+
+  useEffect(() => {
+    let cancelled = false
+    import('@hc63-plugin/subscriptions')
+      .then((m) => {
+        if (cancelled) return
+        setMod(m as unknown as SubscriptionsPluginModule)
+        setState('ready')
+      })
+      .catch(() => {
+        if (cancelled) return
+        setState('missing')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (state === 'loading') {
+    return (
+      <div className='flex h-full items-center justify-center'>
+        <Loader2 className='text-muted-foreground h-8 w-8 animate-spin' />
+      </div>
+    )
+  }
+
+  if (state === 'missing' || !mod) {
+    return <PluginNotInstalled titleKey='Subscriptions' />
+  }
+
+  const Component = mod.SubscriptionsPage
+  return <Component />
+}

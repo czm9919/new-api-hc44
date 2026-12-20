@@ -21,8 +21,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ProviderBadge } from '@/components/provider-badge'
 import { StatusBadge } from '@/components/status-badge'
-import { PluginIcon } from '@/features/task-plugins/components/plugin-icon'
-import type { PluginIconInput } from '@/features/task-plugins/lib/plugin-icon'
+import { useTaskPluginsApi, type PluginIconInput } from '@/lib/task-plugins-plugin-api'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
@@ -37,6 +36,7 @@ export function ChannelTypeLogo(props: {
   className?: string
 }) {
   const size = props.size ?? 16
+  const { PluginIcon } = useTaskPluginsApi()
   if (props.type === CHANNEL_TYPE_TASK_PLUGIN && props.plugin) {
     return <PluginIcon plugin={props.plugin} size={size} />
   }

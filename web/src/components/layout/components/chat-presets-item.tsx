@@ -41,13 +41,8 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { fetchActiveChatKey } from '@/features/chat/hooks/use-active-chat-key'
-import { useChatPresets } from '@/features/chat/hooks/use-chat-presets'
-import {
-  chatLinkRequiresApiKey,
-  resolveChatUrl,
-  type ChatPreset,
-} from '@/features/chat/lib/chat-links'
+import { useChatApi, type ChatPreset } from '@/lib/chat-plugin-api'
+import { useChatPresetsLocal } from '@/lib/chat-presets-local'
 import { handleServerError } from '@/lib/handle-server-error'
 
 import { normalizeHref } from '../lib/url-utils'
@@ -160,7 +155,8 @@ function DropdownPresetItem({
  */
 export function ChatPresetsItem({ item }: { item: NavChatPresets }) {
   const { t } = useTranslation()
-  const { chatPresets, serverAddress } = useChatPresets()
+  const chatApi = useChatApi()
+  const { chatPresets, serverAddress } = useChatPresetsLocal(chatApi)
   const { state, isMobile, setOpenMobile } = useSidebar()
   const href = useLocation({ select: (location) => location.href })
   const [loadingPresetId, setLoadingPresetId] = useState<string | null>(null)
@@ -175,7 +171,7 @@ export function ChatPresetsItem({ item }: { item: NavChatPresets }) {
     async (preset: ChatPreset) => {
       if (preset.type === 'web') return
 
-      const needsKey = chatLinkRequiresApiKey(preset.url)
+      const needsKey = chatApi.chatLinkRequiresApiKey(preset.url)
       let activeKey: string | undefined
 
       if (needsKey && loadingPresetIdRef.current) {
@@ -187,7 +183,7 @@ export function ChatPresetsItem({ item }: { item: NavChatPresets }) {
         loadingPresetIdRef.current = preset.id
         setLoadingPresetId(preset.id)
         try {
-          activeKey = await fetchActiveChatKey()
+          activeKey = await chatApi.fetchActiveChatKey()
         } catch (error) {
           const message =
             error instanceof Error
@@ -203,7 +199,7 @@ export function ChatPresetsItem({ item }: { item: NavChatPresets }) {
         }
       }
 
-      const url = resolveChatUrl({
+      const url = chatApi.resolveChatUrl({
         template: preset.url,
         apiKey: needsKey ? activeKey : undefined,
         serverAddress,

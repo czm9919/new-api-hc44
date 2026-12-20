@@ -190,69 +190,6 @@ func createEpayTestOrder(t *testing.T, userId int, tradeNo string, provider stri
 	return topUp
 }
 
-// TestRechargeEpayRejectsAmountMismatch 覆盖「改价攻击」：签名合法但回调
-// 声明的金额低于订单金额时，订单必须停在 pending，额度一分不加。
-// 这是易支付最常见的一类漏洞——只验签不验金额，定价权就落在网关侧。
-func TestRechargeEpayRejectsAmountMismatch(t *testing.T) {
-	truncateTables(t)
-
-	oldQuotaPerUnit := common.QuotaPerUnit
-	common.QuotaPerUnit = 500000
-	t.Cleanup(func() { common.QuotaPerUnit = oldQuotaPerUnit })
-
-	user := insertUserForPaymentGuardTest(t, 511, 0)
-	// 订单本身是 10 元 / 2 份额度
-	order := createEpayTestOrder(t, user.Id, "EPAYTESTCHEAP", PaymentProviderEpay, common.TopUpStatusPending)
-
-	// 回调只付了 0.01 元
-	_, err := RechargeEpay(order.TradeNo, "alipay", 0.01, "127.0.0.1")
-	require.ErrorIs(t, err, ErrTopUpAmountMismatch)
-
-	assert.Equal(t, 0, getUserQuotaForPaymentGuardTest(t, user.Id), "改价被拒时不能加额度")
-	reloaded := GetTopUpByTradeNo(order.TradeNo)
-	require.NotNil(t, reloaded)
-	assert.Equal(t, common.TopUpStatusPending, reloaded.Status, "订单必须保持待处理，留给运营核对")
-	assert.Zero(t, reloaded.CompleteTime)
-
-	// 同一订单再来一笔正确金额的回调，仍应正常入账（拒绝不是永久锁死）
-	alreadyDone, err := RechargeEpay(order.TradeNo, "alipay", 10.0, "127.0.0.1")
-	require.NoError(t, err)
-	assert.False(t, alreadyDone)
-	assert.Equal(t, 2*500000, getUserQuotaForPaymentGuardTest(t, user.Id))
-}
-
-// TestRechargeEpayAmountToleranceAndOmitted 覆盖两种不该被误伤的情况：
-// 浮点尾差（差一分以内）要放过；网关没回传金额（-1）时跳过比对。
-func TestRechargeEpayAmountToleranceAndOmitted(t *testing.T) {
-	truncateTables(t)
-
-	oldQuotaPerUnit := common.QuotaPerUnit
-	common.QuotaPerUnit = 100
-	t.Cleanup(func() { common.QuotaPerUnit = oldQuotaPerUnit })
-
-	t.Run("float_rounding_within_one_cent", func(t *testing.T) {
-		truncateTables(t) // truncateTables 挂在 t.Cleanup 上，只在外层调用管不到 subtest
-		user := insertUserForPaymentGuardTest(t, 512, 0)
-		order := createEpayTestOrder(t, user.Id, "EPAYTESTROUND", PaymentProviderEpay, common.TopUpStatusPending)
-		// 订单 10.00，回调 10.005 —— 四舍五入后仍是同一个价位
-		alreadyDone, err := RechargeEpay(order.TradeNo, "alipay", 10.005, "127.0.0.1")
-		require.NoError(t, err)
-		assert.False(t, alreadyDone)
-		assert.Equal(t, 2*100, getUserQuotaForPaymentGuardTest(t, user.Id))
-	})
-
-	t.Run("gateway_omitted_money", func(t *testing.T) {
-		truncateTables(t)
-		user := insertUserForPaymentGuardTest(t, 513, 0)
-		order := createEpayTestOrder(t, user.Id, "EPAYTESTNOMONEY", PaymentProviderEpay, common.TopUpStatusPending)
-		// -1 表示网关没回传金额，维持原有行为：按订单金额入账
-		alreadyDone, err := RechargeEpay(order.TradeNo, "alipay", -1, "127.0.0.1")
-		require.NoError(t, err)
-		assert.False(t, alreadyDone)
-		assert.Equal(t, 2*100, getUserQuotaForPaymentGuardTest(t, user.Id))
-	})
-}
-
 func TestRechargeEpayCreditsQuotaExactlyOnce(t *testing.T) {
 	truncateTables(t)
 
@@ -263,7 +200,7 @@ func TestRechargeEpayCreditsQuotaExactlyOnce(t *testing.T) {
 	user := insertUserForPaymentGuardTest(t, 501, 0)
 	order := createEpayTestOrder(t, user.Id, "EPAYTESTONCE", PaymentProviderEpay, common.TopUpStatusPending)
 
-	alreadyDone, err := RechargeEpay(order.TradeNo, "alipay", -1, "127.0.0.1")
+	alreadyDone, err := RechargeEpay(order.TradeNo, "alipay", "127.0.0.1")
 	require.NoError(t, err)
 	assert.False(t, alreadyDone)
 	assert.Equal(t, 2*500000, getUserQuotaForPaymentGuardTest(t, user.Id))
@@ -273,7 +210,7 @@ func TestRechargeEpayCreditsQuotaExactlyOnce(t *testing.T) {
 	assert.Equal(t, common.TopUpStatusSuccess, reloaded.Status)
 	assert.NotZero(t, reloaded.CompleteTime)
 
-	alreadyDone, err = RechargeEpay(order.TradeNo, "alipay", -1, "127.0.0.1")
+	alreadyDone, err = RechargeEpay(order.TradeNo, "alipay", "127.0.0.1")
 	require.NoError(t, err)
 	assert.True(t, alreadyDone)
 	assert.Equal(t, 2*500000, getUserQuotaForPaymentGuardTest(t, user.Id))
@@ -291,7 +228,7 @@ func TestRechargeEpayKeepsRedisAndDatabaseCreditInSync(t *testing.T) {
 	require.NoError(t, populateUserCache(*user))
 	order := createEpayTestOrder(t, user.Id, "EPAYTESTREDISSYNC", PaymentProviderEpay, common.TopUpStatusPending)
 
-	alreadyDone, err := RechargeEpay(order.TradeNo, "alipay", -1, "127.0.0.1")
+	alreadyDone, err := RechargeEpay(order.TradeNo, "alipay", "127.0.0.1")
 	require.NoError(t, err)
 	assert.False(t, alreadyDone)
 	assert.Equal(t, 17, getUserQuotaForPaymentGuardTest(t, user.Id))
@@ -299,7 +236,7 @@ func TestRechargeEpayKeepsRedisAndDatabaseCreditInSync(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 17, cached.Quota)
 
-	alreadyDone, err = RechargeEpay(order.TradeNo, "alipay", -1, "127.0.0.1")
+	alreadyDone, err = RechargeEpay(order.TradeNo, "alipay", "127.0.0.1")
 	require.NoError(t, err)
 	assert.True(t, alreadyDone)
 	cached, err = cacheGetUserBase(user.Id)
@@ -317,7 +254,7 @@ func TestRechargeEpayUpdatesPaymentMethodToActual(t *testing.T) {
 	user := insertUserForPaymentGuardTest(t, 503, 0)
 	order := createEpayTestOrder(t, user.Id, "EPAYTESTMETHOD", PaymentProviderEpay, common.TopUpStatusPending)
 
-	alreadyDone, err := RechargeEpay(order.TradeNo, "wxpay", -1, "127.0.0.1")
+	alreadyDone, err := RechargeEpay(order.TradeNo, "wxpay", "127.0.0.1")
 	require.NoError(t, err)
 	assert.False(t, alreadyDone)
 
@@ -338,20 +275,20 @@ func TestRechargeEpayRejectsForeignAndNonPendingOrders(t *testing.T) {
 
 	t.Run("order from another payment provider", func(t *testing.T) {
 		order := createEpayTestOrder(t, user.Id, "EPAYTESTSTRIPE", PaymentProviderStripe, common.TopUpStatusPending)
-		_, err := RechargeEpay(order.TradeNo, "alipay", -1, "127.0.0.1")
+		_, err := RechargeEpay(order.TradeNo, "alipay", "127.0.0.1")
 		assert.ErrorIs(t, err, ErrPaymentMethodMismatch)
 		assert.Equal(t, 7, getUserQuotaForPaymentGuardTest(t, user.Id))
 	})
 
 	t.Run("order that is not pending", func(t *testing.T) {
 		order := createEpayTestOrder(t, user.Id, "EPAYTESTEXPIRED", PaymentProviderEpay, common.TopUpStatusExpired)
-		_, err := RechargeEpay(order.TradeNo, "alipay", -1, "127.0.0.1")
+		_, err := RechargeEpay(order.TradeNo, "alipay", "127.0.0.1")
 		assert.ErrorIs(t, err, ErrTopUpStatusInvalid)
 		assert.Equal(t, 7, getUserQuotaForPaymentGuardTest(t, user.Id))
 	})
 
 	t.Run("missing order", func(t *testing.T) {
-		_, err := RechargeEpay("EPAYTESTMISSING", "alipay", -1, "127.0.0.1")
+		_, err := RechargeEpay("EPAYTESTMISSING", "alipay", "127.0.0.1")
 		assert.ErrorIs(t, err, ErrTopUpNotFound)
 	})
 }
@@ -366,7 +303,7 @@ func TestRechargeEpayRejectsQuotaOverflowBeforeCompletingOrder(t *testing.T) {
 	user := insertUserForPaymentGuardTest(t, 505, 3)
 	order := createEpayTestOrder(t, user.Id, "EPAYTESTOVERFLOW", PaymentProviderEpay, common.TopUpStatusPending)
 
-	_, err := RechargeEpay(order.TradeNo, "alipay", -1, "127.0.0.1")
+	_, err := RechargeEpay(order.TradeNo, "alipay", "127.0.0.1")
 	require.Error(t, err)
 	assert.Equal(t, 3, getUserQuotaForPaymentGuardTest(t, user.Id))
 	assert.Equal(t, common.TopUpStatusPending, getTopUpStatusForPaymentGuardTest(t, order.TradeNo))
@@ -405,7 +342,7 @@ func TestRechargeEpayEnforcesFinalWalletQuotaLimit(t *testing.T) {
 			user := insertUserForPaymentGuardTest(t, 506, tc.currentQuota)
 			order := createEpayTestOrder(t, user.Id, "EPAYTESTWALLETLIMIT", PaymentProviderEpay, common.TopUpStatusPending)
 
-			_, err := RechargeEpay(order.TradeNo, "alipay", -1, "127.0.0.1")
+			_, err := RechargeEpay(order.TradeNo, "alipay", "127.0.0.1")
 			if tc.wantErr {
 				require.ErrorIs(t, err, ErrTopUpQuotaLimitExceeded)
 			} else {

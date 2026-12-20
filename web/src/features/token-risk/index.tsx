@@ -89,7 +89,7 @@ function Summary(props: { report: TokenRiskReport }) {
 
   return (
     <div className='grid gap-3 sm:grid-cols-3'>
-      <div className='bg-card flex items-start gap-3 rounded-md border p-4'>
+      <div className='bg-card flex items-start gap-3 rounded-xl border p-4'>
         <div className='text-primary mt-0.5'>
           <KeyRound className='h-4 w-4' />
         </div>
@@ -98,7 +98,7 @@ function Summary(props: { report: TokenRiskReport }) {
           <p className='mt-1 text-lg font-semibold'>{report.total_tokens}</p>
         </div>
       </div>
-      <div className='bg-card flex items-start gap-3 rounded-md border p-4'>
+      <div className='bg-card flex items-start gap-3 rounded-xl border p-4'>
         <div
           className={`mt-0.5 ${risky > 0 ? 'text-destructive' : 'text-emerald-600'}`}
         >
@@ -113,7 +113,7 @@ function Summary(props: { report: TokenRiskReport }) {
           <p className='mt-1 text-lg font-semibold'>{risky}</p>
         </div>
       </div>
-      <div className='bg-card flex items-center gap-3 rounded-md border p-4'>
+      <div className='bg-card flex items-center gap-3 rounded-xl border p-4'>
         {allClear ? (
           <p className='text-sm'>{t('All keys look normal in this window.')}</p>
         ) : (

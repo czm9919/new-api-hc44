@@ -26,11 +26,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { PluginIcon } from '@/features/task-plugins/components/plugin-icon'
-import {
-  REQUEST_PLUGIN_EFFORT_LABELS,
-  REQUEST_PLUGIN_STAGE_LABELS,
-} from '@/features/task-plugins/lib/request-plugins'
+import { useTaskPluginsApi } from '@/lib/task-plugins-plugin-api'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatBytes, formatNumber } from '@/lib/format'
 import { resolveLocalizedText } from '@/lib/localized-text'
@@ -153,6 +149,8 @@ function RecordEntry(props: {
   entry: RequestPluginRecordEntry
   loadIcons?: boolean
 }) {
+  const { PluginIcon, REQUEST_PLUGIN_EFFORT_LABELS, REQUEST_PLUGIN_STAGE_LABELS } =
+    useTaskPluginsApi()
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const entry = props.entry
@@ -435,6 +433,7 @@ export function RequestPluginAdminSteps(props: {
   steps: RequestPluginAdminStep[]
 }) {
   const { t, i18n } = useTranslation()
+  const { REQUEST_PLUGIN_STAGE_LABELS } = useTaskPluginsApi()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const steps = props.steps.map((step, position) => ({
     step,

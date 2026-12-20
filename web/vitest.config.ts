@@ -27,6 +27,9 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      // hc77 插件化：插件域经 @hc63/core/<子路径> 引用共享内核，rsbuild 通过
+      // tsconfig paths 解析，vitest 需要显式别名，否则插件模块加载失败。
+      '@hc63/core': path.resolve(__dirname, './node_modules/@hc63/core/src'),
     },
   },
   test: {

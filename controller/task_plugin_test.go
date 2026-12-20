@@ -1661,8 +1661,8 @@ func TestUploadTaskPluginReportsUnknownMetaField(t *testing.T) {
 	}
 	require.NoError(t, common.Unmarshal(recorder.Body.Bytes(), &response))
 	assert.False(t, response.Success)
-	assert.Equal(t, `插件元数据包含未知字段“futureField”。如果插件来自官方市场，可能需要更高版本的网关。请尝试更新网关后重新安装插件。`, response.Message)
-	assert.Equal(t, `Plugin metadata contains an unknown field "{{field}}". If this plugin was downloaded from the official marketplace, it may require a newer version of this gateway. Try updating the gateway and installing the plugin again.`, response.MessageKey)
+	assert.Equal(t, `插件元数据包含未知字段“futureField”。如果插件来自官方市场，可能需要更高版本的 new-api。请尝试更新 new-api 后重新安装插件。`, response.Message)
+	assert.Equal(t, `Plugin metadata contains an unknown field "{{field}}". If this plugin was downloaded from the official marketplace, it may require a newer version of new-api. Try updating new-api and installing the plugin again.`, response.MessageKey)
 	assert.Equal(t, map[string]any{"field": "futureField"}, response.MessageParams)
 }
 
@@ -2151,10 +2151,6 @@ export function parseTaskResult() { return {}; }`,
 
 func TestUploadTaskPluginAppliesMarketplaceKeyRulesAndCountsCommunityInstalls(t *testing.T) {
 	setupTaskPluginFactoryDisableTest(t)
-	// Install reporting is opt-in (TASK_PLUGIN_REPORT_INSTALLS), because it sends
-	// this gateway's ID to a third-party site. This case checks the report payload
-	// itself, so it turns the switch on explicitly.
-	t.Setenv("TASK_PLUGIN_REPORT_INSTALLS", "true")
 	// The install count runs beside the request; :memory: needs one connection.
 	sqlDB, err := model.DB.DB()
 	require.NoError(t, err)

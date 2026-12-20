@@ -16,12 +16,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { ChevronDown, RotateCcw } from 'lucide-react'
 import { memo, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
@@ -85,17 +90,14 @@ function FilterChip(props: {
   onClick: () => void
 }) {
   return (
-    <button
+    <Button
       type='button'
+      variant={props.active ? 'secondary' : 'outline'}
+      size='sm'
       onClick={props.onClick}
       aria-pressed={props.active}
+      className='h-auto max-w-full gap-1.5 px-2 py-1 text-xs'
       title={props.option.label}
-      className={cn(
-        'inline-flex h-6 max-w-full items-center gap-1.5 rounded-sm border px-2 text-[11.5px] font-medium transition-colors',
-        props.active
-          ? 'border-primary bg-primary text-primary-foreground'
-          : 'border-border/70 bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
-      )}
     >
       {props.option.icon && (
         <span className='shrink-0'>{props.option.icon}</span>
@@ -104,36 +106,44 @@ function FilterChip(props: {
       {(props.option.suffix || props.option.count != null) && (
         <span
           className={cn(
-            'rounded-[2px] px-1.5 font-mono text-[10.5px] tabular-nums',
+            'rounded-md px-1.5 py-0.5 text-[12px]',
             props.active
-              ? 'bg-white/20 text-white'
+              ? 'bg-background text-foreground'
               : 'bg-muted text-muted-foreground'
           )}
         >
           {props.option.suffix ?? props.option.count}
         </span>
       )}
-    </button>
+    </Button>
   )
 }
 
 function FilterSection(props: FilterSectionProps) {
   return (
-    <div className='border-border/60 flex min-w-0 flex-col gap-2 border-b pb-3 last:border-b-0 md:border-b-0 md:pb-0'>
-      <span className='text-muted-foreground text-[11px] font-semibold tracking-wide uppercase'>
-        {props.title}
-      </span>
-      <div className='flex flex-wrap gap-1.5'>
-        {props.options.map((option) => (
-          <FilterChip
-            key={option.value}
-            option={option}
-            active={props.value === option.value}
-            onClick={() => props.onChange(option.value)}
-          />
-        ))}
-      </div>
-    </div>
+    <Collapsible
+      defaultOpen
+      className='border-border/70 border-b pb-3 last:border-b-0'
+    >
+      <CollapsibleTrigger className='group flex w-full items-center justify-between py-2.5 text-left'>
+        <span className='text-foreground text-sm font-semibold'>
+          {props.title}
+        </span>
+        <ChevronDown className='text-muted-foreground size-4 transition-transform group-data-[panel-open]:rotate-180' />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <div className='flex flex-wrap gap-1.5'>
+          {props.options.map((option) => (
+            <FilterChip
+              key={option.value}
+              option={option}
+              active={props.value === option.value}
+              onClick={() => props.onChange(option.value)}
+            />
+          ))}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
   )
 }
 
@@ -249,41 +259,34 @@ export const PricingSidebar = memo(function PricingSidebar(
   ]
 
   return (
-    <section
-      className={cn(
-        'border-border bg-card rounded-md border p-4',
-        props.className
-      )}
-    >
-      <div className='mb-3 flex items-center justify-between gap-2'>
-        <div className='flex min-w-0 items-center gap-2'>
-          <span className='bg-primary/10 text-primary flex size-7 shrink-0 items-center justify-center rounded-lg'>
-            <SlidersHorizontal className='size-3.5' />
-          </span>
+    <aside className={cn('bg-card rounded-xl border p-3', props.className)}>
+      <div className='mb-2.5 flex items-center justify-between gap-2'>
+        <div>
           <h2 className='text-foreground text-sm font-bold'>{t('Filter')}</h2>
-          <p className='text-muted-foreground truncate text-xs'>
+          <p className='text-muted-foreground mt-1 text-xs'>
             {t('Refine models by provider, group, type, and tags.')}
           </p>
         </div>
-        <div className='flex shrink-0 items-center gap-2'>
-          {props.hasActiveFilters && (
-            <Badge variant='secondary'>{t('Filters active')}</Badge>
-          )}
-          <Button
-            type='button'
-            variant='ghost'
-            size='sm'
-            onClick={props.onClearFilters}
-            disabled={!props.hasActiveFilters}
-            className='h-7 gap-1.5 px-2 text-xs'
-          >
-            <RotateCcw className='size-3.5' />
-            {t('Reset')}
-          </Button>
-        </div>
+        <Button
+          type='button'
+          variant='ghost'
+          size='sm'
+          onClick={props.onClearFilters}
+          disabled={!props.hasActiveFilters}
+          className='h-7 gap-1.5 px-2 text-xs'
+        >
+          <RotateCcw className='size-3.5' />
+          {t('Reset')}
+        </Button>
       </div>
 
-      <div className='grid gap-x-8 gap-y-3 md:grid-cols-2 xl:grid-cols-3'>
+      {props.hasActiveFilters && (
+        <Badge variant='secondary' className='mb-3'>
+          {t('Filters active')}
+        </Badge>
+      )}
+
+      <div className='space-y-1'>
         <FilterSection
           title={t('Groups')}
           value={props.groupFilter}
@@ -315,6 +318,6 @@ export const PricingSidebar = memo(function PricingSidebar(
           onChange={props.onEndpointTypeChange}
         />
       </div>
-    </section>
+    </aside>
   )
 })

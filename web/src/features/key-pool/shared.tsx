@@ -89,7 +89,7 @@ export function ResultPanel({ result, onDone }: { result: KeyPoolResult; onDone?
       <CardContent className='space-y-4'>
         <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
           <div className='rounded-lg border bg-muted/40 p-3'>
-            <div className='text-xs text-muted-foreground'>号池线路</div>
+            <div className='text-xs text-muted-foreground'>号池渠道</div>
             <div className='mt-1 font-semibold'>{result.pool_channel_name || '—'}</div>
           </div>
           <div className='rounded-lg border bg-muted/40 p-3'>
@@ -102,14 +102,14 @@ export function ResultPanel({ result, onDone }: { result: KeyPoolResult; onDone?
             <div className='mt-1 font-semibold text-destructive'>{(result.invalid_keys ?? []).length}</div>
           </div>
           <div className='rounded-lg border bg-muted/40 p-3'>
-            <div className='text-xs text-muted-foreground'>生成密钥</div>
+            <div className='text-xs text-muted-foreground'>生成 Token</div>
             <div className='mt-1 font-semibold'>{result.tokens_created}</div>
           </div>
         </div>
 
         {boundModels.length > 0 && (
           <div className='rounded-lg border bg-muted/40 p-3'>
-            <div className='mb-1 text-xs text-muted-foreground'>线路已绑定模型（{boundModels.length} 个）</div>
+            <div className='mb-1 text-xs text-muted-foreground'>渠道已绑定模型（{boundModels.length} 个）</div>
             <div className='break-all text-xs'>
               {boundModels.slice(0, 24).join('、')}
               {boundModels.length > 24 ? ` 等 ${boundModels.length} 个` : ''}
@@ -134,7 +134,7 @@ export function ResultPanel({ result, onDone }: { result: KeyPoolResult; onDone?
 
         {tokens.length > 0 ? (
           <div>
-            <div className='mb-2 text-sm font-medium'>生成的号池密钥（请复制保存，仅展示一次）</div>
+            <div className='mb-2 text-sm font-medium'>生成的号池 Token（请复制保存，仅展示一次）</div>
             <ul className='space-y-2'>
               {tokens.map((tk) => (
                 <li key={tk.key} className='rounded-lg border p-3'>
@@ -145,7 +145,7 @@ export function ResultPanel({ result, onDone }: { result: KeyPoolResult; onDone?
                       size='sm'
                       onClick={() => {
                         navigator.clipboard?.writeText(tk.key)
-                        toast.success('已复制密钥')
+                        toast.success('已复制 Token')
                       }}
                     >
                       <Copy className='mr-1 h-3.5 w-3.5' /> 复制
@@ -165,7 +165,7 @@ export function ResultPanel({ result, onDone }: { result: KeyPoolResult; onDone?
           </div>
         ) : (
           <div className='rounded-lg border bg-muted/40 px-3 py-2.5 text-sm text-muted-foreground'>
-            本次未新增密钥：密钥已并入号池提升容量，你原有的号池额度继续有效。
+            本次未新增 Token：密钥已并入号池提升容量，你原有的号池额度继续有效。
           </div>
         )}
 
@@ -227,7 +227,7 @@ export function ProviderField({
       </Select>
       {current && (
         <p className='text-xs text-muted-foreground'>
-          贡献的密钥会逐个验活，有效密钥自动合并进「{current.label}」对应的号池线路（{poolName}）。
+          贡献的密钥会逐个验活，有效密钥自动合并进「{current.label}」对应的号池渠道（{poolName}）。
         </p>
       )}
     </div>

@@ -36,8 +36,26 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import type { RequestPluginInstance } from '@/features/task-plugins/types'
+import type { RequestPluginInstance } from '@/lib/task-plugins-plugin-api'
 import { api } from '@/lib/api'
+
+// hc77 插件化：插件域组件经 usePluginModule 异步动态加载，测试首帧 mod 为
+// null 会走空实现降级（"Deleted" 徽标、插件图标等不渲染）。这里 mock 掉
+// usePluginModule，让它同步返回真实插件模块（junction 已在 node_modules 通了）。
+vi.mock('@/hooks/use-plugin-module', async () => {
+  const mod = await import('@hc63-plugin/task-plugins')
+  return {
+    usePluginModule: (domain: string) =>
+      domain === 'task-plugins' ? (mod as Record<string, unknown>) : null,
+  }
+})
+
+// hc77 插件化：插件模块内部走 @hc63/core/lib/api 的独立 axios 实例，测试里
+// spyOn(api, 'get') 只能覆盖主仓实例。桥接后插件侧请求复用主仓 mock。
+vi.mock('@hc63/core/lib/api', async () => {
+  const { api: bridged } = await import('@/lib/api')
+  return { api: bridged }
+})
 import { createAppQueryClient } from '@/lib/query-client'
 import { ROLE } from '@/lib/roles'
 import { useAuthStore } from '@/stores/auth-store'
@@ -259,7 +277,7 @@ test('changing built-in providers updates server-provided URL placeholders witho
   expect(geminiAddress).toHaveValue('')
 
   await user.click(screen.getByRole('button', { name: 'Change provider' }))
-  await user.click(screen.getByRole('option', { name: /^AetherGate / }))
+  await user.click(screen.getByRole('option', { name: /^New API / }))
   expect(screen.getByRole('textbox', { name: 'Base URL' })).toHaveAttribute(
     'placeholder',
     'Leave empty to use default'

@@ -24,9 +24,7 @@ type GeneralSetting struct {
 
 // 默认配置
 var generalSetting = GeneralSetting{
-	// Empty by default: the dashboard falls back to its own /about/ page
-	// instead of pointing users at the upstream project's documentation site.
-	DocsLink:                   "",
+	DocsLink:                   "https://docs.newapi.pro",
 	PingIntervalEnabled:        false,
 	PingIntervalSeconds:        60,
 	QuotaDisplayType:           QuotaDisplayTypeUSD,

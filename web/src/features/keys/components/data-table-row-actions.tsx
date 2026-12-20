@@ -47,9 +47,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { useChatPresets } from '@/features/chat/hooks/use-chat-presets'
-import { resolveChatUrl, type ChatPreset } from '@/features/chat/lib/chat-links'
-import { sendToFluent } from '@/features/chat/lib/send-to-fluent'
+import { useChatApi, type ChatPreset } from '@/lib/chat-plugin-api'
+import { useChatPresetsLocal } from '@/lib/chat-presets-local'
 import { encodeChannelConnectionInfo } from '@/lib/channel-connection-info'
 import { copyToClipboard } from '@/lib/copy-to-clipboard'
 import { handleServerError } from '@/lib/handle-server-error'
@@ -90,7 +89,8 @@ export function DataTableRowActions<TData>({
     loadingKeys,
   } = useApiKeys()
   const isEnabled = apiKey.status === API_KEY_STATUS.ENABLED
-  const { chatPresets, serverAddress } = useChatPresets()
+  const chatApi = useChatApi()
+  const { chatPresets, serverAddress } = useChatPresetsLocal(chatApi)
   const [isTogglingStatus, setIsTogglingStatus] = useState(false)
   const isRealKeyLoading = Boolean(loadingKeys[apiKey.id])
 
@@ -103,7 +103,7 @@ export function DataTableRowActions<TData>({
       if (!realKey) return
 
       if (preset.type === 'fluent') {
-        const success = sendToFluent(realKey, serverAddress)
+        const success = chatApi.sendToFluent(realKey, serverAddress)
         if (success) {
           toast.success(t('Sent the API key to FluentRead.'))
         } else {
@@ -116,7 +116,7 @@ export function DataTableRowActions<TData>({
         return
       }
 
-      const resolvedUrl = resolveChatUrl({
+      const resolvedUrl = chatApi.resolveChatUrl({
         template: preset.url,
         apiKey: realKey,
         serverAddress,

@@ -23,29 +23,42 @@ import { useTranslation } from 'react-i18next'
 
 import { IconBadge, type IconBadgeTone } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { getPerfMetricsSummary } from '@/features/performance-metrics/api'
-import {
-  formatLatency,
-  formatThroughput,
-  formatUptimePct,
-  getSuccessRateDotClass,
-  getSuccessRateTextClass,
-} from '@/features/performance-metrics/lib/format'
-import type { PerfModelSummary } from '@/features/performance-metrics/types'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
+
+import type {
+  PerfFormat,
+  PerfSummaryShape,
+} from '@/features/pricing/components/perf-format'
+import { usePerfFormat } from '@/features/pricing/components/use-perf-format'
+
+type PerfModelSummary = {
+  model_name: string
+  avg_latency_ms: number
+  success_rate: number
+  avg_tps: number
+}
 
 const PERFORMANCE_WINDOW_HOURS = 24
 const TOP_MODEL_LIMIT = 6
 
 export function PerformanceOverview() {
   const { t } = useTranslation()
+  const perfFormat = usePerfFormat()
   const metricsQuery = useQuery({
     queryKey: ['perf-metrics-summary', PERFORMANCE_WINDOW_HOURS],
-    queryFn: async () =>
-      requireServerSuccess(
-        await getPerfMetricsSummary(PERFORMANCE_WINDOW_HOURS)
-      ),
+    queryFn: async () => {
+      // hc77 插件化：API 拆到插件仓库，运行时条件加载
+      const mod = (await import('@hc63-plugin/performance-metrics')) as {
+        getPerfMetricsSummary: (
+          hours?: number,
+          recentModels?: string[]
+        ) => Promise<PerfSummaryShape>
+      }
+      return requireServerSuccess(
+        await mod.getPerfMetricsSummary(PERFORMANCE_WINDOW_HOURS)
+      )
+    },
     staleTime: 60 * 1000,
     retry: false,
   })
@@ -98,8 +111,8 @@ export function PerformanceOverview() {
             <InlineMetric
               icon={HeartPulse}
               label={t('Success rate')}
-              value={formatUptimePct(summary?.success_rate ?? Number.NaN)}
-              valueClassName={getSuccessRateTextClass(
+              value={perfFormat.formatUptimePct(summary?.success_rate ?? Number.NaN)}
+              valueClassName={perfFormat.getSuccessRateTextClass(
                 summary?.success_rate ?? Number.NaN
               )}
               tone='success'
@@ -107,13 +120,13 @@ export function PerformanceOverview() {
             <InlineMetric
               icon={Timer}
               label={t('Average latency')}
-              value={formatLatency(summary?.avg_latency_ms ?? 0)}
+              value={perfFormat.formatLatency(summary?.avg_latency_ms ?? 0)}
               tone='warning'
             />
             <InlineMetric
               icon={Gauge}
               label={t('Throughput')}
-              value={formatThroughput(summary?.avg_tps ?? 0)}
+              value={perfFormat.formatThroughput(summary?.avg_tps ?? 0)}
               tone='info'
             />
           </div>
@@ -126,7 +139,7 @@ export function PerformanceOverview() {
         {!loading && hasData && (
           <div className='flex flex-wrap items-center gap-1.5'>
             {topModels.map((model) => (
-              <ModelBadge key={model.model_name} model={model} />
+              <ModelBadge key={model.model_name} model={model} fmt={perfFormat} />
             ))}
           </div>
         )}
@@ -162,8 +175,10 @@ function InlineMetric(props: {
   )
 }
 
-function ModelBadge(props: { model: PerfModelSummary }) {
+function ModelBadge(props: { model: PerfModelSummary; fmt: PerfFormat }) {
   const model = props.model
+  const { formatUptimePct, getSuccessRateDotClass, getSuccessRateTextClass } =
+    props.fmt
 
   return (
     <span className='bg-muted/50 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1'>

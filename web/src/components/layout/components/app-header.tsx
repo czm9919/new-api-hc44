@@ -16,46 +16,101 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useRouterState } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
-
+import { lazy } from 'react'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationPopover } from '@/components/notification-popover'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
-import { useNotifications } from '@/hooks/use-notifications'
-import { cn } from '@/lib/utils'
 
-import { resolveHeaderContext } from '../lib/header-context'
+import { useNotifications } from '@/hooks/use-notifications'
+import { useTopNavLinks } from '@/hooks/use-top-nav-links'
+
+import { defaultTopNavLinks } from '../config/top-nav.config'
+import type { TopNavLink } from '../types'
 import { Header } from './header'
+import { SystemBrand } from './system-brand'
+import { TopNav } from './top-nav'
+const SystemUpdateAction = lazy(async () => {
+  try {
+    const mod = await import('@hc63-plugin/system-update')
+    return {
+      default: (mod as Record<string, unknown>).SystemUpdateAction as React.ComponentType<{
+        presentation?: 'action' | 'version'
+        compact?: boolean
+      }>
+    }
+  } catch {
+    return { default: () => null }
+  }
+})
 
 /**
- * 控制台顶栏（hc75 · flat）。
+ * General application Header component
+ * Integrates navigation bar, search, configuration and profile functions
  *
- * 一条 1px 分隔线，没有任何毛玻璃、渐变或悬浮徽标。左侧是小号等宽字体
- * 的路径（workspace / keys），右侧是纯图标工具组。层级只靠字重与留白。
+ * @example
+ * // Basic usage
+ * <AppHeader />
+ *
+ * @example
+ * // Custom navigation links
+ * <AppHeader navLinks={customLinks} />
+ *
+ * @example
+ * // Hide navigation bar and search box
+ * <AppHeader showTopNav={false} showSearch={false} />
+ *
+ * @example
+ * // Fully customize left and right content
+ * <AppHeader
+ *   leftContent={<CustomLeft />}
+ *   rightContent={<CustomRight />}
+ * />
  */
 type AppHeaderProps = {
+  /**
+   * Custom navigation links, uses default global navigation or dynamically generated from backend if not provided
+   */
+  navLinks?: TopNavLink[]
+  /**
+   * Whether to show top navigation bar
+   * @default true
+   */
+  showTopNav?: boolean
+  /**
+   * Left content, overrides TopNav if provided
+   */
   leftContent?: React.ReactNode
+  /**
+   * Whether to show search box
+   * @default true
+   */
   showSearch?: boolean
+  /**
+   * Custom right content, overrides default right content if provided
+   */
   rightContent?: React.ReactNode
+  /**
+   * Whether to show notification button
+   * @default true
+   */
   showNotifications?: boolean
+  /**
+   * Whether to show config drawer
+   * @default true
+   */
   showConfigDrawer?: boolean
+  /**
+   * Whether to show profile dropdown
+   * @default true
+   */
   showProfileDropdown?: boolean
 }
 
-/** 面包屑父级：把 section 映射到已有的 i18n 词条。 */
-const SECTION_PARENT: Record<string, string> = {
-  overview: 'Console',
-  workspace: 'Workspace',
-  finance: 'Billing',
-  insight: 'Platform',
-  admin: 'Admin',
-  default: 'Console',
-}
-
 export function AppHeader({
+  navLinks = defaultTopNavLinks,
+  showTopNav = true,
   leftContent,
   showSearch = true,
   rightContent,
@@ -63,57 +118,51 @@ export function AppHeader({
   showConfigDrawer = true,
   showProfileDropdown = true,
 }: AppHeaderProps) {
-  const { t } = useTranslation()
-  const notifications = useNotifications()
-  const routerState = useRouterState()
-  const pathname = routerState.location.pathname
-  const { section, titleKey } = resolveHeaderContext(pathname)
+  // Prioritize dynamically generated links from backend
+  const dynamicLinks = useTopNavLinks()
+  const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
 
-  const tools = (
-    <>
-      {showSearch && (
-        <Search className='w-8 flex-none [&>span]:hidden sm:[&>span]:inline' />
-      )}
-      {showNotifications && (
-        <NotificationPopover
-          open={notifications.popoverOpen}
-          onOpenChange={notifications.setPopoverOpen}
-          unreadCount={notifications.unreadCount}
-          activeTab={notifications.activeTab}
-          onTabChange={notifications.setActiveTab}
-          notice={notifications.notice}
-          announcements={notifications.announcements}
-          loading={notifications.loading}
-        />
-      )}
-      <LanguageSwitcher />
-      {showConfigDrawer && <ConfigDrawer />}
-      {showProfileDropdown && <ProfileDropdown />}
-    </>
-  )
+  // Notifications hook
+  const notifications = useNotifications()
 
   return (
-    <Header className='border-border bg-background border-b'>
-      <div className='flex min-w-0 items-center gap-3'>
-        <nav
-          aria-label='breadcrumb'
-          className='flex min-w-0 items-center gap-2 text-[11px] tracking-[0.08em] uppercase'
-        >
-          <span className='text-muted-foreground/70 hidden truncate font-medium sm:inline'>
-            {t(SECTION_PARENT[section] ?? 'Console')}
-          </span>
-          <span className='text-border hidden sm:inline'>/</span>
-          <span className='text-foreground truncate text-[13px] font-semibold tracking-normal normal-case'>
-            {t(titleKey)}
-          </span>
-        </nav>
-        {leftContent ? (
-          <div className='flex items-center'>{leftContent}</div>
-        ) : null}
+    <Header>
+      <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1'>
+        <SystemBrand variant='inline' />
+        <SystemUpdateAction presentation='version' />
       </div>
-      <div className={cn('ms-auto flex shrink-0 items-center gap-0.5')}>
-        {rightContent ?? tools}
-      </div>
+
+      {leftContent ? (
+        <div className='ms-2 flex items-center'>{leftContent}</div>
+      ) : null}
+
+      {rightContent ?? (
+        <div className='ms-auto flex shrink-0 items-center gap-1 sm:gap-2'>
+          {showTopNav && (
+            <div className='me-1 hidden lg:block'>
+              <TopNav links={links} />
+            </div>
+          )}
+          {showSearch && (
+            <Search className='w-8 flex-none [&>span]:hidden sm:[&>span]:inline' />
+          )}
+          {showNotifications && (
+            <NotificationPopover
+              open={notifications.popoverOpen}
+              onOpenChange={notifications.setPopoverOpen}
+              unreadCount={notifications.unreadCount}
+              activeTab={notifications.activeTab}
+              onTabChange={notifications.setActiveTab}
+              notice={notifications.notice}
+              announcements={notifications.announcements}
+              loading={notifications.loading}
+            />
+          )}
+          <LanguageSwitcher />
+          {showConfigDrawer && <ConfigDrawer />}
+          {showProfileDropdown && <ProfileDropdown />}
+        </div>
+      )}
     </Header>
   )
 }

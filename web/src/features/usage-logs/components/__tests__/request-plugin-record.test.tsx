@@ -33,6 +33,17 @@ import { DetailsDialog } from '../dialogs/details-dialog'
 
 vi.mock('@/lib/lobe-icon', () => ({ getLobeIcon: () => null }))
 
+// hc77 插件化：插件域已拆到独立插件仓库，主站通过 usePluginModule 异步
+// 动态加载，测试首帧 mod 为 null 会走空实现降级。这里 mock 掉
+// usePluginModule，让它同步返回真实插件模块。
+vi.mock('@/hooks/use-plugin-module', async () => {
+  const mod = await import('@hc63-plugin/task-plugins')
+  return {
+    usePluginModule: (domain: string) =>
+      domain === 'task-plugins' ? (mod as Record<string, unknown>) : null,
+  }
+})
+
 vi.hoisted(() => {
   vi.stubGlobal('localStorage', {
     getItem: () => null,

@@ -18,16 +18,13 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { describe, expect, test } from 'vitest'
 
-import type {
-  PlanRecord,
-  SubscriptionPlan,
-  UserSubscriptionRecord,
-} from '@/features/subscriptions/types'
+type PlanRecord = { plan: { id: number; enabled?: boolean; enable_billing_source?: boolean; [key: string]: unknown } }
+type UserSubscriptionRecord = { subscription: { status: string; end_time: number; [key: string]: unknown } }
 
 import { shouldShowBillingSource } from '../billing-source'
 
 function plan(enabled: boolean): PlanRecord {
-  return { plan: { id: 1, enabled } as SubscriptionPlan }
+  return { plan: { id: 1, enabled } }
 }
 
 const active: UserSubscriptionRecord[] = [

@@ -18,9 +18,15 @@ For commercial licensing, please contact support@quantumnous.com
 */
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import '@fontsource-variable/lora/wght.css';
-@import '@fontsource-variable/public-sans/wght.css';
-@import './foundation.css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/public-sans';
+/* Editorial serif (Lora) backing the `serif` font axis and the Anthropic
+ * preset's default typography. See `--font-serif` in theme.css for the
+ * full Latin + CJK fallback stack and `theme-presets.css` for the cascade
+ * that activates it. Loaded globally so font-switching is instantaneous
+ * with no FOUT once the variable is fetched. */
+@import '@fontsource-variable/lora';
+
 @import './theme.css';
 @import './theme-presets.css';
 
@@ -104,7 +110,7 @@ For commercial licensing, please contact support@quantumnous.com
     @apply overflow-x-hidden font-sans;
   }
   body {
-    @apply bg-background text-foreground min-h-svh w-full;
+    @apply bg-background text-foreground has-[div[data-variant='inset']]:bg-sidebar min-h-svh w-full;
     /* Font is driven by the theme's font axis via `--font-body`
      * (defined in theme.css, swapped by `[data-theme-font='...']` blocks
      * in theme-presets.css). Defaults to the browser's sans-serif. */
@@ -250,6 +256,10 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
+@utility faded-bottom {
+  @apply after:pointer-events-none after:absolute after:start-0 after:bottom-0 after:hidden after:h-32 after:w-full after:rounded-b-2xl after:bg-[linear-gradient(180deg,_transparent_10%,_var(--background)_70%)] md:after:block;
+}
+
 .CollapsibleContent {
   overflow: hidden;
 }
@@ -282,6 +292,11 @@ For commercial licensing, please contact support@quantumnous.com
 
 /* Launch UI Animations and Effects - Matching Template Exactly */
 @layer utilities {
+  /* Gradient utilities */
+  .bg-radial {
+    background-image: radial-gradient(var(--tw-gradient-stops));
+  }
+
   /* Flat surface tiers. The legacy `glass-*` names are kept as aliases so
    * existing markup keeps working, but every tier is now a plain card
    * surface with a hairline border — no gradients, no translucency. */
@@ -387,10 +402,15 @@ For commercial licensing, please contact support@quantumnous.com
     0% {
       opacity: 0;
       transform: translateY(1rem);
+      filter: blur(0.5rem);
+    }
+    50% {
+      filter: blur(0);
     }
     100% {
       opacity: 1;
       transform: translateY(0);
+      filter: blur(0);
     }
   }
 
@@ -618,139 +638,60 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
-/* Auto group: static 1px frame instead of an animated conic gradient. */
-.auto-group-flow-border {
-  padding: 1px;
-  border-radius: inherit;
-  background: var(--primary);
+/* ── Auto group flowing border ── */
+@property --auto-group-flow-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
 }
+
+@keyframes auto-group-flow-border-travel {
+  to {
+    --auto-group-flow-angle: 360deg;
+  }
+}
+
+/* Border-only effect: the conic gradient covers the whole layer, but the
+ * two-layer mask (content-box XOR full box) keeps only a `padding`-wide
+ * ring visible, so the highlight hugs the rounded perimeter. Animating
+ * the gradient's start angle makes the bright segment travel around all
+ * four edges and corners without touching the interior. */
+.auto-group-flow-border {
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--auto-group-flow-angle),
+    transparent 0deg,
+    transparent 240deg,
+    color-mix(in oklch, var(--primary) 45%, transparent) 300deg,
+    var(--primary) 342deg,
+    transparent 360deg
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: auto-group-flow-border-travel 3.2s linear infinite;
+}
+
 .auto-group-flow-border-subtle {
   padding: 1px;
-  background: var(--border);
+  background: conic-gradient(
+    from var(--auto-group-flow-angle),
+    transparent 0deg 300deg,
+    color-mix(in oklch, var(--primary) 30%, transparent) 318deg,
+    var(--primary) 348deg,
+    transparent 360deg
+  );
+  animation-duration: 3s;
 }
+
 @media (prefers-reduced-motion: reduce) {
   .auto-group-flow-border {
     display: none;
   }
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
- * AetherGate — flat minimal surface layer
- * Paper-white canvas, hairline rules, single ink accent, zero elevation.
- * ──────────────────────────────────────────────────────────────────────── */
-::selection {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-
-pre,
-code,
-kbd,
-samp {
-  font-family: var(--font-code-stack);
-}
-
-@utility ag-label {
-  font-size: 0.75rem;
-  line-height: 1.4;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-
-/* Flat canvas: no wash, no gradient. Sections are separated by rules. */
-@utility hw-hero {
-  background: var(--background);
-}
-.dark .hw-hero {
-  background: var(--background);
-}
-
-/* Auth page backdrop: identical flat canvas. */
-@utility hw-auth {
-  background: var(--background);
-}
-.dark .hw-auth {
-  background: var(--background);
-}
-
-/* ── AetherGate · 扁平极简侧栏 ──────────────────────────────────────────
- * 纸白底 + 一道发丝线。激活项只靠一条墨色竖线 + 加粗字重表示，
- * 不铺底色、不画圆角胶囊、不加任何阴影或渐变。 */
-[data-sidebar='sidebar'] {
-  background-image: none;
-  background-color: var(--sidebar);
-  color: var(--sidebar-foreground);
-  border-inline-end: 1px solid var(--sidebar-border);
-}
-.dark [data-sidebar='sidebar'] {
-  background-image: none;
-  background-color: var(--sidebar);
-}
-[data-slot='sidebar-group-label'] {
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  font-size: 10px;
-  color: var(--muted-foreground);
-  opacity: 0.9;
-}
-[data-slot='sidebar-menu-button'],
-[data-slot='sidebar-menu-sub-button'] {
-  color: var(--sidebar-foreground);
-  border-radius: 3px;
-  transition:
-    background-color 120ms linear,
-    color 120ms linear;
-}
-[data-slot='sidebar-menu-button']:hover,
-[data-slot='sidebar-menu-sub-button']:hover {
-  background-color: var(--sidebar-accent);
-  color: var(--foreground);
-}
-
-/* 激活态：极淡底 + 墨色字 + 左侧 2px 实线。 */
-[data-slot='sidebar-menu-button'][data-active]:not([data-active='false']),
-[data-slot='sidebar-menu-button'][data-active]:not([data-active='false']):hover {
-  background-color: var(--sidebar-accent);
-  background-image: none;
-  color: var(--foreground);
-  font-weight: 600;
-  box-shadow: none;
-}
-[data-slot='sidebar-menu-button'][data-active]:not([data-active='false'])::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  border-radius: 0;
-  background-color: var(--foreground);
-}
-[data-slot='sidebar-menu-button'] > svg,
-[data-slot='sidebar-menu-sub-button'] > svg {
-  opacity: 0.75;
-}
-[data-slot='sidebar-menu-button'][data-active]:not([data-active='false']) > svg {
-  opacity: 1;
-}
-
-/* ── AetherGate · 扁平极简 toast ────────────────────────────────────────
- * 一条发丝线 + 纸白底，不投影、不放大圆角、不着色底。 */
-[data-sonner-toast] {
-  border-radius: var(--radius) !important;
-  border: 1px solid var(--border) !important;
-  box-shadow: none !important;
-  background-image: none !important;
-  backdrop-filter: none !important;
-}
-[data-sonner-toast]::after,
-[data-sonner-toast]::before {
-  box-shadow: none !important;
-}
-[data-sonner-toast][data-styled='true'] [data-title] {
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-[data-sonner-toast][data-styled='true'] [data-description] {
-  color: var(--muted-foreground);
 }

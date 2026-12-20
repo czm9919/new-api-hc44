@@ -151,7 +151,7 @@ export function Pricing() {
   if (isLoading) {
     return (
       <PublicLayout showMainContainer={false}>
-        <div className='mx-auto w-full max-w-6xl px-4 pt-10 pb-8 sm:px-6 sm:pt-12 lg:px-8'>
+        <div className='mx-auto w-full max-w-[1800px] px-3 pt-16 pb-8 sm:px-6 sm:pt-20 sm:pb-10 xl:px-8'>
           <LoadingSkeleton viewMode={viewMode} />
         </div>
       </PublicLayout>
@@ -161,55 +161,38 @@ export function Pricing() {
   return (
     <PublicLayout showMainContainer={false}>
       <div className='relative'>
-        {/* 目录页头（flat）：一行等宽小标 + 大标题 + 计数，底部一道线。 */}
-        <div className='border-border border-b'>
-          <PageTransition className='mx-auto w-full max-w-6xl px-4 pt-10 pb-6 sm:px-6 lg:px-8'>
-            <div className='flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between'>
-              <div className='min-w-0 max-w-2xl'>
-                <div className='text-muted-foreground font-mono text-[11px] tracking-[0.14em] uppercase'>
-                  {t('AetherGate model catalog')}
-                </div>
-                <h1 className='mt-3 text-[clamp(1.8rem,3.4vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]'>
-                  {t('Model Square')}
-                </h1>
-                <p className='text-muted-foreground mt-3 max-w-xl text-[13.5px] leading-relaxed'>
-                  {t(
-                    'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
-                  )}
-                </p>
-                <SearchBar
-                  value={searchInput}
-                  onChange={setSearchInput}
-                  onClear={clearSearch}
-                  placeholder={t(
-                    'Search model name, provider, endpoint, or tag...'
-                  )}
-                  className='mt-5 max-w-lg [&_input]:h-9 [&_input]:rounded-sm'
-                />
-              </div>
-              <dl className='border-border flex shrink-0 gap-0 divide-x border-y lg:border-y-0 lg:border-t'>
-                <div className='py-3 pr-6 lg:py-0'>
-                  <dt className='text-muted-foreground text-[10.5px] tracking-[0.08em] uppercase'>
-                    {t('Available models')}
-                  </dt>
-                  <dd className='mt-1 font-mono text-[22px] leading-none font-medium tabular-nums'>
-                    {models?.length || 0}
-                  </dd>
-                </div>
-                <div className='py-3 pl-6 lg:py-0'>
-                  <dt className='text-muted-foreground text-[10.5px] tracking-[0.08em] uppercase'>
-                    {t('Providers')}
-                  </dt>
-                  <dd className='mt-1 font-mono text-[22px] leading-none font-medium tabular-nums'>
-                    {(vendors || []).length}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </PageTransition>
-        </div>
-        <PageTransition className='relative mx-auto w-full max-w-6xl px-4 pt-6 pb-10 sm:px-6 lg:px-8'>
-          <div className='min-w-0 space-y-4'>
+        {/* Flat header: hairline grid that fades out, no color glow. */}
+        <div
+          aria-hidden
+          className='pointer-events-none absolute inset-x-0 top-16 h-[320px] bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-60 [mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_100%)] dark:opacity-40'
+        />
+        <PageTransition className='relative mx-auto w-full max-w-[1800px] px-3 pt-16 pb-8 sm:px-6 sm:pt-20 sm:pb-10 xl:px-8'>
+          <header className='mx-auto mb-5 max-w-3xl pt-5 text-center sm:mb-10 sm:pt-10'>
+            <h1 className='text-[clamp(2rem,5.5vw,3.5rem)] leading-[1.15] font-semibold tracking-[-0.02em]'>
+              {t('Model Square')}
+            </h1>
+            <p className='text-muted-foreground/80 mt-3 text-sm sm:mt-4 sm:text-base'>
+              {t('This site currently has {{count}} models enabled', {
+                count: models?.length || 0,
+              })}
+            </p>
+            <p className='text-muted-foreground/60 mx-auto mt-2 max-w-2xl text-xs leading-relaxed sm:text-sm'>
+              {t(
+                'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
+              )}
+            </p>
+            <SearchBar
+              value={searchInput}
+              onChange={setSearchInput}
+              onClear={clearSearch}
+              placeholder={t(
+                'Search model name, provider, endpoint, or tag...'
+              )}
+              className='mx-auto mt-4 max-w-2xl sm:mt-6'
+            />
+          </header>
+
+          <div className='grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)]'>
             <PricingSidebar
               quotaTypeFilter={quotaTypeFilter}
               endpointTypeFilter={endpointTypeFilter}
@@ -228,41 +211,43 @@ export function Pricing() {
               models={models || []}
               hasActiveFilters={hasActiveFilters}
               onClearFilters={clearFilters}
-              className='hidden xl:block'
+              className='hover-scrollbar sticky top-20 hidden max-h-[calc(100dvh-6rem)] self-start overflow-y-auto xl:block'
             />
 
-            <PricingToolbar
-              filteredCount={filteredModels.length}
-              totalCount={models?.length}
-              sortBy={sortBy}
-              onSortChange={setSortBy}
-              tokenUnit={tokenUnit}
-              onTokenUnitChange={setTokenUnit}
-              showRechargePrice={showRechargePrice}
-              onRechargePriceChange={setShowRechargePrice}
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
-              quotaTypeFilter={quotaTypeFilter}
-              endpointTypeFilter={endpointTypeFilter}
-              vendorFilter={vendorFilter}
-              groupFilter={groupFilter}
-              tagFilter={tagFilter}
-              onQuotaTypeChange={setQuotaTypeFilter}
-              onEndpointTypeChange={setEndpointTypeFilter}
-              onVendorChange={setVendorFilter}
-              onGroupChange={setGroupFilter}
-              onTagChange={setTagFilter}
-              vendors={vendors || []}
-              groups={availableGroups}
-              groupRatios={groupRatio}
-              tags={availableTags}
-              models={models || []}
-              hasActiveFilters={hasActiveFilters}
-              activeFilterCount={activeFilterCount}
-              onClearFilters={clearFilters}
-            />
+            <main className='min-w-0 space-y-4'>
+              <PricingToolbar
+                filteredCount={filteredModels.length}
+                totalCount={models?.length}
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+                tokenUnit={tokenUnit}
+                onTokenUnitChange={setTokenUnit}
+                showRechargePrice={showRechargePrice}
+                onRechargePriceChange={setShowRechargePrice}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                quotaTypeFilter={quotaTypeFilter}
+                endpointTypeFilter={endpointTypeFilter}
+                vendorFilter={vendorFilter}
+                groupFilter={groupFilter}
+                tagFilter={tagFilter}
+                onQuotaTypeChange={setQuotaTypeFilter}
+                onEndpointTypeChange={setEndpointTypeFilter}
+                onVendorChange={setVendorFilter}
+                onGroupChange={setGroupFilter}
+                onTagChange={setTagFilter}
+                vendors={vendors || []}
+                groups={availableGroups}
+                groupRatios={groupRatio}
+                tags={availableTags}
+                models={models || []}
+                hasActiveFilters={hasActiveFilters}
+                activeFilterCount={activeFilterCount}
+                onClearFilters={clearFilters}
+              />
 
-            {renderPricingContent()}
+              {renderPricingContent()}
+            </main>
           </div>
 
           {selectedModel && (

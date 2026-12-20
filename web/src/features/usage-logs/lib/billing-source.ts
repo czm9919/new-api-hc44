@@ -16,10 +16,26 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import type {
-  PlanRecord,
-  UserSubscriptionRecord,
-} from '@/features/subscriptions/types'
+/**
+ * hc77 插件化：subscriptions 域拆到插件仓库后，主站侧保留的最小类型面
+ * （与插件内 PlanRecord/UserSubscriptionRecord 的消费字段一致）。
+ */
+type PlanRecord = {
+  plan: {
+    id: number
+    enabled?: boolean
+    enable_billing_source?: boolean
+    [key: string]: unknown
+  }
+}
+
+type UserSubscriptionRecord = {
+  subscription: {
+    status: string
+    end_time: number
+    [key: string]: unknown
+  }
+}
 
 interface BillingSourceVisibilityInput {
   isAdmin: boolean

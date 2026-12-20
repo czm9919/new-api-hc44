@@ -21,8 +21,9 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
-import { readCachedStatus } from '@/lib/status-query'
 import { cn } from '@/lib/utils'
+
+const FEEDBACK_URL = 'https://github.com/QuantumNous/new-api/issues'
 
 type GeneralErrorProps = React.HTMLAttributes<HTMLDivElement> & {
   minimal?: boolean
@@ -45,12 +46,6 @@ export function GeneralError({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { history } = useRouter()
-  // 反馈入口只指向本站自己配置的文档地址；没配就不显示，免得把用户带到
-  // 上游仓库。这里读本地缓存快照而不是发请求：错误页往往是接口已经挂掉时
-  // 才出现，再发一次 /api/status 既没用也可能卡住渲染。
-  const supportUrl = (
-    (readCachedStatus()?.docs_link as string | undefined) || ''
-  ).trim()
   useEffect(() => {
     if (
       !(error instanceof Error) ||
@@ -94,7 +89,7 @@ export function GeneralError({
         </p>
         {!minimal && (
           <p className='text-muted-foreground text-center text-sm'>
-            {t('If this keeps happening, please contact the site administrator.')}
+            {t('If this keeps happening, please report it on GitHub Issues.')}
           </p>
         )}
         {!minimal && (
@@ -102,20 +97,18 @@ export function GeneralError({
             <Button variant='outline' onClick={() => history.go(-1)}>
               {t('Go Back')}
             </Button>
-            {supportUrl && (
-              <Button
-                variant='outline'
-                render={
-                  <a
-                    href={supportUrl}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                  />
-                }
-              >
-                {t('Report an issue')}
-              </Button>
-            )}
+            <Button
+              variant='outline'
+              render={
+                <a
+                  href={FEEDBACK_URL}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                />
+              }
+            >
+              {t('Report an issue')}
+            </Button>
             <Button onClick={() => navigate({ to: '/' })}>
               {t('Back to Home')}
             </Button>

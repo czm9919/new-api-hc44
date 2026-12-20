@@ -94,7 +94,7 @@ export type NavCatalogGroup = {
 export const NAV_CATALOG: NavCatalogGroup[] = [
   {
     id: 'chat',
-    titleKey: 'AI Workspace',
+    titleKey: 'Chat',
     items: [
       {
         id: 'chat.playground',
@@ -256,14 +256,6 @@ export const NAV_CATALOG: NavCatalogGroup[] = [
         titleKey: 'Security Overview',
         url: '/security-overview',
         icon: ShieldCheck,
-        requiredRole: ROLE.ADMIN,
-      },
-      {
-        // hc49 AI 管理员：规则聚合成风险分，只提示 + 一键处置，不自动封禁
-        id: 'admin.aiRisk',
-        titleKey: 'AI Risk',
-        url: '/ai-risk',
-        icon: ShieldAlert,
         requiredRole: ROLE.ADMIN,
       },
       {

@@ -430,9 +430,6 @@ func migrateDB() error {
 		&QQBindCode{},
 		&AccelPlan{},
 		&UserAccelSub{},
-		// AI 风控：风险快照（每用户一行）+ 处置流水
-		&AIRiskSnapshot{},
-		&AIRiskAction{},
 	)
 	if err != nil {
 		return err

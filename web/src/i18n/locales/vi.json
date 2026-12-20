@@ -7847,7 +7847,6 @@
     "By creating an account, you agree to our": "Bằng cách tạo tài khoản, bạn đồng ý với",
     "Too many requests. Please try again later.": "Quá nhiều yêu cầu. Vui lòng thử lại sau.",
     "Daily quota": "Hạn mức hàng ngày",
-    "Monthly fee is charged from your balance": "Phí hàng tháng được trừ từ số dư của bạn.",
-    "A flexible channel lets you configure upstream addresses and authentication per endpoint, choose native forwarding or supported protocol conversions, and configure model listing and balance queries independently.": "Kênh kết nối linh hoạt cho phép cấu hình địa chỉ thượng nguồn và xác thực theo từng điểm cuối, chọn chuyển tiếp nguyên bản hoặc chuyển đổi giao thức được hỗ trợ, đồng thời cấu hình riêng danh sách mô hình và truy vấn số dư"
+    "Monthly fee is charged from your balance": "Phí hàng tháng được trừ từ số dư của bạn."
   }
 }

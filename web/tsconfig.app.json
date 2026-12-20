@@ -19,7 +19,8 @@
 
     /* Alias */
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@hc63/core/*": ["./node_modules/@hc63/core/src/*"]
     },
 
     /* Linting */

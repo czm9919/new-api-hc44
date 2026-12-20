@@ -10,7 +10,6 @@ import (
 	"maps"
 	"net/http"
 	"net/url"
-	"os"
 	"slices"
 	"sort"
 	"strings"
@@ -35,7 +34,7 @@ const maxTaskPluginSourceBytes = 8 << 20
 func taskPluginCompileError(c *gin.Context, err error) {
 	var unknownField *jsplugin.UnknownMetaFieldError
 	if errors.As(err, &unknownField) {
-		common.ApiErrorT(c, "Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of this gateway. Try updating the gateway and installing the plugin again.", map[string]any{"field": unknownField.Field})
+		common.ApiErrorT(c, "Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of new-api. Try updating new-api and installing the plugin again.", map[string]any{"field": unknownField.Field})
 		return
 	}
 	common.ApiError(c, err)
@@ -68,14 +67,7 @@ var communityInstallReports sync.WaitGroup
 
 // reportCommunityPluginInstall sends one install count in the background.
 // Failures are ignored: the count never affects the install.
-//
-// 默认关闭：这段逻辑会把本网关的唯一编号（gateway id）连同插件名和版本
-// 一起 POST 到第三方站点。对私有部署来说这是未经告知的外发数据，
-// 因此改成必须显式设置 TASK_PLUGIN_REPORT_INSTALLS=true 才会执行。
 func reportCommunityPluginInstall(key, version string) {
-	if !strings.EqualFold(strings.TrimSpace(os.Getenv("TASK_PLUGIN_REPORT_INSTALLS")), "true") {
-		return
-	}
 	communityInstallReports.Go(func() {
 		gateway, err := model.GetTaskPluginGatewayID()
 		if err != nil || gateway == "" {

@@ -31,33 +31,32 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const { systemName, logo, loading } = useSystemConfig()
 
   return (
-    <div className='hw-auth relative flex min-h-svh w-full flex-col items-center justify-center px-4 py-10'>
-      <div className='relative flex w-full max-w-[440px] flex-col items-center'>
-        <Link
-          to='/'
-          className='mb-6 inline-flex items-center gap-2.5 transition-opacity hover:opacity-85'
-        >
+    <div className='relative grid h-svh max-w-none'>
+      <Link
+        to='/'
+        className='absolute left-4 top-[max(1rem,env(safe-area-inset-top,0px))] z-10 flex items-center gap-2 transition-opacity hover:opacity-80 sm:top-8 sm:left-8'
+      >
+        <div className='relative h-8 w-8'>
           {loading ? (
-            <Skeleton className='size-10 rounded-sm' />
+            <Skeleton className='absolute inset-0 rounded-full' />
           ) : (
             <img
               src={logo}
               alt={t('Logo')}
-              className='size-10 rounded-sm object-cover'
+              className='h-8 w-8 rounded-full object-cover'
             />
           )}
-          <span className='text-[22px] font-semibold tracking-tight'>
-            {systemName}
-          </span>
-        </Link>
-
-        <div className='border-border bg-card w-full rounded-md border p-6 sm:p-8'>
+        </div>
+        {loading ? (
+          <Skeleton className='h-6 w-24' />
+        ) : (
+          <h1 className='text-xl font-medium'>{systemName}</h1>
+        )}
+      </Link>
+      <div className='container flex items-center pt-16 sm:pt-0'>
+        <div className='mx-auto flex w-full flex-col justify-center space-y-2 px-4 py-8 sm:w-[480px] sm:p-8'>
           {children}
         </div>
-
-        <p className='text-muted-foreground mt-6 text-center text-xs'>
-          {systemName} · {t('Secure console access')}
-        </p>
       </div>
     </div>
   )

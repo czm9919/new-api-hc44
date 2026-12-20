@@ -19,13 +19,11 @@ For commercial licensing, please contact support@quantumnous.com
 import { useMemo } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
-import { RequestPluginConfigForm } from '@/features/task-plugins/components/request-plugin-config-form'
 import {
-  fromRequestPluginConfigDraft,
-  toRequestPluginConfigDraft,
+  useTaskPluginsApi,
   type RequestPluginConfigDraft,
-} from '@/features/task-plugins/lib/request-plugins'
-import type { RequestPluginConfigSchema } from '@/features/task-plugins/types'
+  type RequestPluginConfigSchema,
+} from '@/lib/task-plugins-plugin-api'
 
 import type { ChannelFormValues } from '../../lib/channel-form'
 
@@ -46,6 +44,11 @@ export function ChannelPluginConfigFields(
   props: ChannelPluginConfigFieldsProps
 ) {
   const form = useFormContext<ChannelFormValues>()
+  const {
+    RequestPluginConfigForm,
+    fromRequestPluginConfigDraft,
+    toRequestPluginConfigDraft,
+  } = useTaskPluginsApi()
   const [config, typed] = useWatch({
     control: form.control,
     name: ['plugin_config', 'plugin_config_draft'],

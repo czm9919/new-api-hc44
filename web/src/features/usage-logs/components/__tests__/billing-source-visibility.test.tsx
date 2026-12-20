@@ -33,6 +33,15 @@ import { ROLE } from '@/lib/roles'
 import { useAuthStore } from '@/stores/auth-store'
 import { useSystemConfigStore } from '@/stores/system-config-store'
 
+// hc77 插件化：subscriptions 域拆到插件仓库后，usage-logs-table 通过动态
+// import('@hc63-plugin/subscriptions') 加载套餐/订阅 API，而插件内部走
+// @hc63/core/lib/api 的 axios 实例。把该模块桥接到主仓 @/lib/api，测试里
+// spyOn(api, 'get') 的 mock 才能覆盖插件发起的请求。
+vi.mock('@hc63/core/lib/api', async () => {
+  const { api } = await import('@/lib/api')
+  return { api }
+})
+
 import { usageLogSchema } from '../../data/schema'
 import { UsageLogsProvider, useUsageLogsContext } from '../usage-logs-provider'
 import { UsageLogsTable } from '../usage-logs-table'

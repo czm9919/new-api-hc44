@@ -114,13 +114,13 @@ it('uses the returned authentication method for personal access records', async 
 })
 
 it.each([
-  ['token.create', '创建 API 密钥「1」（ID: 11）'],
-  ['token.update', '更新 API 密钥「1」（ID: 11）'],
-  ['token.status_update', '更新 API 密钥「1」（ID: 11）'],
-  ['token.delete', '删除 API 密钥「1」（ID: 11）'],
-  ['token.delete_batch', '批量删除 API 密钥'],
-  ['token.key_view', '查看 API 密钥「1」的完整值（ID: 11）'],
-  ['token.key_view_batch', '批量查看 API 密钥'],
+  ['token.create', '创建 API 令牌「1」（ID: 11）'],
+  ['token.update', '更新 API 令牌「1」（ID: 11）'],
+  ['token.status_update', '更新 API 令牌「1」（ID: 11）'],
+  ['token.delete', '删除 API 令牌「1」（ID: 11）'],
+  ['token.delete_batch', '批量删除 API 令牌'],
+  ['token.key_view', '查看 API 令牌「1」的密钥（ID: 11）'],
+  ['token.key_view_batch', '批量查看 API 令牌密钥'],
 ])('localizes the neutral event summary for %s', async (action, summary) => {
   const i18n = createInstance()
   await i18n.init({ lng: 'zh', resources: { zh } })
@@ -637,30 +637,30 @@ it.each([
     '/api/redemption/batch',
     { count: 15 },
     true,
-    '批量删除了 15 个充值码',
+    '批量删除了 15 个兑换码',
   ],
   [
     'redemption.delete_batch',
     '/api/redemption/batch',
     { count: 0 },
     true,
-    '批量删除了 0 个充值码',
+    '批量删除了 0 个兑换码',
   ],
   [
     'redemption.delete',
     '/api/redemption/batch',
     {},
     true,
-    '批量删除充值码（数量未记录）',
+    '批量删除兑换码（数量未记录）',
   ],
   [
     'redemption.delete_batch',
     '/api/redemption/batch',
     {},
     false,
-    '批量删除充值码失败',
+    '批量删除兑换码失败',
   ],
-  ['redemption.delete', '/api/redemption/:id', {}, true, '删除了一个充值码'],
+  ['redemption.delete', '/api/redemption/:id', {}, true, '删除了一个兑换码'],
 ])(
   'renders redemption audit %s at %s with recorded result %j',
   async (action, route, params, success, summary) => {
@@ -907,7 +907,7 @@ it('loads scope labels for a generated token when its details open', async () =>
     '/api/user/access_tokens/scopes',
     expect.anything()
   )
-  expect(within(dialog).getByText('账号资料')).toBeVisible()
+  expect(within(dialog).getByText('个人资料')).toBeVisible()
   expect(within(dialog).getByText('1 项权限不在当前权限目录中')).toBeVisible()
   expect(within(dialog).getByText('永不过期')).toBeVisible()
   expect(dialog).not.toHaveTextContent(/profile:|retired/)
@@ -950,7 +950,7 @@ it('loads scope labels for a permission change when its details open', async () 
     expect.anything()
   )
   expect(within(dialog).getByText('原权限')).toBeVisible()
-  expect(within(dialog).getByText('用户管理')).toBeVisible()
+  expect(within(dialog).getByText('用户')).toBeVisible()
   expect(dialog).not.toHaveTextContent(/profile:|user:/)
 })
 

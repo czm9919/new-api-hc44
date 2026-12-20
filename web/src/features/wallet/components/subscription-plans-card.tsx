@@ -47,18 +47,11 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import {
-  getPublicPlans,
-  getSelfSubscriptionFull,
-  updateBillingPreference,
-  cancelSelfSubscription,
-} from '@/features/subscriptions/api'
-import { SubscriptionPurchaseDialog } from '@/features/subscriptions/components/dialogs/subscription-purchase-dialog'
-import { formatDuration, formatResetPeriod } from '@/features/subscriptions/lib'
-import type {
-  PlanRecord,
-  UserSubscription,
-  UserSubscriptionRecord,
-} from '@/features/subscriptions/types'
+  useSubscriptionsApi,
+  type PlanRecord,
+  type UserSubscription,
+  type UserSubscriptionRecord,
+} from '@/lib/subscriptions-plugin-api'
 import { formatQuota } from '@/lib/format'
 import { handleServerError } from '@/lib/handle-server-error'
 import { requireServerSuccess } from '@/lib/server-error-message'
@@ -103,6 +96,17 @@ export function SubscriptionPlansCard({
   userQuota,
   onPurchaseSuccess,
 }: SubscriptionPlansCardProps) {
+  const subsApi = useSubscriptionsApi()
+  const {
+    getPublicPlans,
+    getSelfSubscriptionFull,
+    updateBillingPreference,
+    cancelSelfSubscription,
+    formatDuration,
+    formatResetPeriod,
+    SubscriptionPurchaseDialog,
+  } = subsApi
+
   const { t } = useTranslation()
 
   const [plans, setPlans] = useState<PlanRecord[]>([])
@@ -312,7 +316,7 @@ export function SubscriptionPlansCard({
         contentClassName='space-y-4 sm:space-y-5'
       >
         {/* My subscriptions & billing preference */}
-        <div className='rounded-md border p-3 sm:p-4'>
+        <div className='rounded-xl border p-3 sm:p-4'>
           <div className='flex flex-wrap items-center justify-between gap-2.5 sm:gap-3'>
             <div className='flex min-w-0 flex-wrap items-center gap-2'>
               <span className='text-sm font-medium'>
@@ -707,7 +711,7 @@ export function SubscriptionPlansCard({
 
       <SubscriptionPurchaseDialog
         open={purchaseOpen}
-        onOpenChange={(open) => {
+        onOpenChange={(open: boolean) => {
           setPurchaseOpen(open)
           if (!open) {
             fetchSelfSubscription()
@@ -736,7 +740,7 @@ export function SubscriptionPlansCard({
       {/* Self-service destroy subscription confirmation */}
       <Dialog
         open={!!cancelTarget}
-        onOpenChange={(open) => {
+        onOpenChange={(open: boolean) => {
           if (!open && !cancelling) setCancelTarget(null)
         }}
         title={t('Cancel Subscription')}

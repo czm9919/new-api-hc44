@@ -17,156 +17,96 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { Activity, Layers, Settings2 } from 'lucide-react'
+import { Construction } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
 import { RichContent } from '@/components/rich-content'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useStatus } from '@/hooks/use-status'
 import { isHttpUrl, isLikelyHtml } from '@/lib/content-format'
-import { DEFAULT_LOGO, DEFAULT_SYSTEM_NAME } from '@/lib/constants'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
 import { getAboutContent } from './api'
 
 function EmptyAboutState() {
   const { t } = useTranslation()
-  const { status } = useStatus()
   const currentYear = new Date().getFullYear()
-  const version = status?.version as string | undefined
-
-  const pillars = [
-    {
-      icon: Layers,
-      title: t('Routing fabric'),
-      desc: t('One endpoint, pooled upstreams and policy-aware dispatch.'),
-    },
-    {
-      icon: Settings2,
-      title: t('Control plane'),
-      desc: t('Keys, quotas, billing and audit in one console.'),
-    },
-    {
-      icon: Activity,
-      title: t('Observability'),
-      desc: t('Every request metered, logged and traceable end to end.'),
-    },
-  ]
-
-  const stages = [
-    {
-      step: '01',
-      title: t('Your app'),
-      desc: t('One OpenAI-compatible endpoint'),
-    },
-    {
-      step: '02',
-      title: DEFAULT_SYSTEM_NAME,
-      desc: t('Policy routing, quotas and metering'),
-    },
-    {
-      step: '03',
-      title: t('AI providers'),
-      desc: t('OpenAI · Anthropic · Gemini · more'),
-    },
-  ]
 
   return (
-    <div className='relative'>
-      {/* Brand hero ---------------------------------------------------- */}
-      <div className='border-border border-b'>
-        <div className='mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6 lg:px-8 lg:pt-16'>
-          <div className='max-w-3xl'>
-            <div className='text-muted-foreground flex items-center gap-3 font-mono text-[11px] tracking-[0.14em] uppercase'>
-              <img
-                src={DEFAULT_LOGO}
-                alt={DEFAULT_SYSTEM_NAME}
-                className='border-border size-8 rounded-sm border object-cover'
-              />
-              {t('About')}
-            </div>
-            <h1 className='mt-5 text-[2.2rem] leading-[1.06] font-semibold tracking-[-0.035em] sm:text-[3rem]'>
-              {DEFAULT_SYSTEM_NAME}
-            </h1>
-            <p className='font-display mt-4 max-w-2xl text-[1.15rem] leading-[1.45] tracking-[-0.01em] text-balance sm:text-[1.35rem]'>
-              {t('The unified relay layer for modern AI applications.')}
-            </p>
-            <p className='text-muted-foreground mt-3 max-w-2xl text-[13.5px] leading-relaxed'>
-              {t(
-                'AetherGate routes, governs and meters model traffic across your upstream providers behind a single compatible endpoint.'
-              )}
-            </p>
-            <dl className='border-border mt-8 grid grid-cols-2 gap-px border-t sm:grid-cols-4'>
-              {[
-                { k: t('Compatible API'), v: 'v1' },
-                { k: t('Policy routing'), v: 'pool' },
-                { k: t('Metering & audit'), v: 'ledger' },
-                { k: t('Version'), v: version || '—' },
-              ].map((item) => (
-                <div key={item.k} className='py-3.5 pr-4'>
-                  <dt className='text-muted-foreground text-[10.5px] tracking-[0.06em] uppercase'>
-                    {item.k}
-                  </dt>
-                  <dd className='mt-1 font-mono text-[12px] tracking-tight'>
-                    {item.v}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+    <div className='flex min-h-[60vh] items-center justify-center p-8'>
+      <div className='max-w-2xl space-y-6 text-center'>
+        <div className='flex justify-center'>
+          <Construction className='text-muted-foreground h-24 w-24' />
         </div>
-      </div>
-
-      {/* Relay line ---------------------------------------------------- */}
-      <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
-        <div className='border-border grid border-b sm:grid-cols-3'>
-          {stages.map((stage) => (
-            <div
-              key={stage.step}
-              className='border-border flex items-start gap-3 py-5 sm:pr-6 sm:[&:not(:last-child)]:border-r sm:[&:not(:first-child)]:pl-6'
+        <div className='space-y-2'>
+          <h2 className='text-2xl font-bold'>{t('No About Content Set')}</h2>
+          <p className='text-muted-foreground'>
+            {t(
+              'The administrator has not configured any about content yet. You can set it in the settings page, supporting HTML or URL.'
+            )}
+          </p>
+        </div>
+        <div className='space-y-4 text-sm'>
+          <p>
+            {t('New API Project Repository:')}{' '}
+            <a
+              href='https://github.com/QuantumNous/new-api'
+              target='_blank'
+              rel='noopener noreferrer'
+              className='text-primary hover:underline'
             >
-              <span className='text-muted-foreground font-mono text-[11px] tabular-nums'>
-                {stage.step}
-              </span>
-              <div className='min-w-0'>
-                <div className='text-[13px] font-semibold tracking-tight'>
-                  {stage.title}
-                </div>
-                <div className='text-muted-foreground mt-1 text-[11.5px] leading-relaxed'>
-                  {stage.desc}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Pillars ----------------------------------------------------- */}
-        <div className='border-border grid border-b sm:grid-cols-3'>
-          {pillars.map((p) => {
-            const Icon = p.icon
-            return (
-              <div
-                key={p.title}
-                className='border-border py-6 sm:pr-6 sm:[&:not(:last-child)]:border-r sm:[&:not(:first-child)]:pl-6'
-              >
-                <Icon
-                  className='text-muted-foreground size-4'
-                  aria-hidden='true'
-                />
-                <h2 className='mt-3 text-[13.5px] font-semibold tracking-tight'>
-                  {p.title}
-                </h2>
-                <p className='text-muted-foreground mt-1.5 text-[12.5px] leading-relaxed'>
-                  {p.desc}
-                </p>
-              </div>
-            )
-          })}
-        </div>
-
-        <div className='text-muted-foreground py-6 font-mono text-[10.5px] leading-relaxed tracking-[0.04em]'>
-          &copy; {currentYear} {DEFAULT_SYSTEM_NAME} · {t('One gate for every model.')}
+              {t('https://github.com/QuantumNous/new-api')}
+            </a>
+          </p>
+          <p className='text-muted-foreground'>
+            <a
+              href='https://github.com/QuantumNous/new-api'
+              target='_blank'
+              rel='noopener noreferrer'
+              className='text-primary hover:underline'
+            >
+              {t('NewAPI')}
+            </a>{' '}
+            © {currentYear}{' '}
+            <a
+              href='https://github.com/QuantumNous'
+              target='_blank'
+              rel='noopener noreferrer'
+              className='text-primary hover:underline'
+            >
+              {t('QuantumNous')}
+            </a>{' '}
+            {t('| Based on')}{' '}
+            <a
+              href='https://github.com/songquanpeng/one-api'
+              target='_blank'
+              rel='noopener noreferrer'
+              className='text-primary hover:underline'
+            >
+              {t('One API')}
+            </a>{' '}
+            © 2023{' '}
+            <a
+              href='https://github.com/songquanpeng'
+              target='_blank'
+              rel='noopener noreferrer'
+              className='text-primary hover:underline'
+            >
+              {t('JustSong')}
+            </a>
+          </p>
+          <p className='text-muted-foreground'>
+            {t('This project must be used in compliance with the')}{' '}
+            <a
+              href='https://github.com/QuantumNous/new-api/blob/main/LICENSE'
+              target='_blank'
+              rel='noopener noreferrer'
+              className='text-primary hover:underline'
+            >
+              {t('AGPL v3.0 License')}
+            </a>
+            .
+          </p>
         </div>
       </div>
     </div>

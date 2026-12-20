@@ -34,9 +34,9 @@ export function NavigationProgress() {
 
   return (
     <LoadingBar
-      color='var(--foreground)'
+      color='var(--muted-foreground)'
       ref={ref}
-      shadow={false}
+      shadow={true}
       height={2}
     />
   )

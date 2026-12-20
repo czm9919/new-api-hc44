@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { LucideIcon } from 'lucide-react'
-import { type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 
 import { IconBadge, type IconBadgeTone } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -54,11 +54,13 @@ interface StatCardProps {
   compactMobile?: boolean
 }
 
-// Flat language: sparkline bars are solid accent columns, no vertical fade.
 const TONE_CLASSES: Record<StatCardTone, string> = {
-  'accent-1': 'bg-overview-accent-1/55 dark:bg-overview-accent-1/60',
-  'accent-2': 'bg-overview-accent-2/55 dark:bg-overview-accent-2/60',
-  'accent-3': 'bg-overview-accent-3/55 dark:bg-overview-accent-3/60',
+  'accent-1':
+    'from-overview-accent-1/80 via-overview-accent-1/45 to-overview-accent-1/5 dark:from-overview-accent-1/70 dark:via-overview-accent-1/30',
+  'accent-2':
+    'from-overview-accent-2/80 via-overview-accent-2/45 to-overview-accent-2/5 dark:from-overview-accent-2/70 dark:via-overview-accent-2/30',
+  'accent-3':
+    'from-overview-accent-3/80 via-overview-accent-3/45 to-overview-accent-3/5 dark:from-overview-accent-3/70 dark:via-overview-accent-3/30',
 }
 
 const LINE_TONE_CLASSES: Record<StatCardTone, string> = {
@@ -143,6 +145,8 @@ function buildLineSparkline(values?: number[]) {
 }
 
 function LineSparkline(props: { values?: number[]; tone: StatCardTone }) {
+  const rawGradientId = useId()
+  const gradientId = `stat-card-line-${rawGradientId.replaceAll(':', '')}`
   const paths = buildLineSparkline(props.values)
 
   if (!paths) return <div className='h-8' aria-hidden='true' />
@@ -150,7 +154,7 @@ function LineSparkline(props: { values?: number[]; tone: StatCardTone }) {
   return (
     <div
       className={cn(
-        'relative h-8 overflow-hidden',
+        'relative h-8 overflow-hidden rounded-lg',
         LINE_TONE_CLASSES[props.tone]
       )}
       aria-hidden='true'
@@ -160,7 +164,13 @@ function LineSparkline(props: { values?: number[]; tone: StatCardTone }) {
         preserveAspectRatio='none'
         className='size-full'
       >
-        <path d={paths.areaPath} fill='currentColor' fillOpacity='0.1' />
+        <defs>
+          <linearGradient id={gradientId} x1='0' x2='0' y1='0' y2='1'>
+            <stop offset='0%' stopColor='currentColor' stopOpacity='0.24' />
+            <stop offset='100%' stopColor='currentColor' stopOpacity='0' />
+          </linearGradient>
+        </defs>
+        <path d={paths.areaPath} fill={`url(#${gradientId})`} />
         <path
           d={paths.linePath}
           fill='none'
@@ -184,7 +194,7 @@ function BarSparkline(props: { values?: number[]; tone: StatCardTone }) {
         <span
           key={bucket.position}
           className={cn(
-            'flex-1 rounded-t-[2px]',
+            'flex-1 rounded-t-sm bg-linear-to-t',
             bucket.height <= 0 && 'opacity-20',
             TONE_CLASSES[props.tone]
           )}

@@ -20,6 +20,7 @@ import { Puzzle } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useTaskPluginsApi } from '@/lib/task-plugins-plugin-api'
 import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
 import { LoadingState } from '@/components/loading-state'
@@ -35,7 +36,6 @@ import {
 } from '@/components/ui/command'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AutoGroupFlowBorder } from '@/features/keys/components/auto-group-visuals'
-import { PluginIcon } from '@/features/task-plugins/components/plugin-icon'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { resolveLocalizedText } from '@/lib/localized-text'
 
@@ -69,6 +69,7 @@ type ChannelProviderPickerProps = {
 }
 
 export function ChannelProviderPicker(props: ChannelProviderPickerProps) {
+  const { PluginIcon } = useTaskPluginsApi()
   const { t, i18n } = useTranslation()
   const shouldReduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [search, setSearch] = useState('')

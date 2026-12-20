@@ -19,8 +19,8 @@ For commercial licensing, please contact support@quantumnous.com
 import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { useTaskPluginsApi } from '@/lib/task-plugins-plugin-api'
 import { Button } from '@/components/ui/button'
-import { PluginIcon } from '@/features/task-plugins/components/plugin-icon'
 import { resolveLocalizedText } from '@/lib/localized-text'
 
 import type { TaskPluginOption } from '../api'
@@ -30,6 +30,7 @@ export function ChannelPluginExtensions(props: {
   selected: string[]
   onConfigure: (pluginKey: string) => void
 }) {
+  const { PluginIcon } = useTaskPluginsApi()
   const { t, i18n } = useTranslation()
   const plugins = props.plugins.filter((plugin) => plugin.models.length > 0)
   if (plugins.length === 0) return null

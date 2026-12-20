@@ -68,7 +68,7 @@ func main() {
 		return
 	}
 
-	common.SysLog(common.LogText("AetherGate %s started", common.Version))
+	common.SysLog(common.LogText("New API %s started", common.Version))
 	if os.Getenv("GIN_MODE") != "debug" {
 		gin.SetMode(gin.ReleaseMode)
 	}
@@ -186,9 +186,6 @@ func main() {
 
 	// 每日战报：每天固定时刻把昨日的请求量、消耗、新增与渠道健康推给 root
 	service.StartDailyReportTask()
-
-	// AI 管理员：后台巡检识别风险用户，只提示不自动处置（AutoDisableToken 默认 false）。
-	service.StartAIRiskTask()
 
 	// Report this process as a system instance so the System Info page can show
 	// all currently alive nodes in multi-instance deployments.
@@ -350,7 +347,7 @@ func InjectUmamiAnalytics() {
 		}
 		analyticsInjectBuilder.WriteString("></script>")
 	}
-	analyticsInjectBuilder.WriteString("<!--AetherGate Analytics-->\n")
+	analyticsInjectBuilder.WriteString("<!--Umami QuantumNous-->\n")
 	analyticsInject := []byte(analyticsInjectBuilder.String())
 	placeholder := []byte("<!--umami-->\n")
 	indexPage = bytes.ReplaceAll(indexPage, placeholder, analyticsInject)
@@ -380,7 +377,7 @@ func InjectGoogleAnalytics() {
 		analyticsInjectBuilder.WriteString("');")
 		analyticsInjectBuilder.WriteString("</script>")
 	}
-	analyticsInjectBuilder.WriteString("<!--AetherGate Google Analytics-->\n")
+	analyticsInjectBuilder.WriteString("<!--Google Analytics QuantumNous-->\n")
 	analyticsInject := []byte(analyticsInjectBuilder.String())
 	placeholder := []byte("<!--Google Analytics-->\n")
 	indexPage = bytes.ReplaceAll(indexPage, placeholder, analyticsInject)

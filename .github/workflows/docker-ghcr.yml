@@ -60,19 +60,14 @@ jobs:
           fi
           echo "version=$VER" >> "$GITHUB_OUTPUT"
           SHORT="${GITHUB_SHA::7}"
-          # 从 v1.0.0-rc.62+hc62 里取出 hc62 作为独立 tag。
-          # 原先只打 latest + hc44，一旦最新构建失败，就没法按版本拉回上一版，
-          # 排障时只能拿 latest 覆盖，很被动。
-          HCTAG="$(printf '%s' "$VER" | sed -n 's/.*+\(hc[0-9]\+\)$/\1/p')"
           {
             echo "tags<<EOF"
             echo "${IMAGE}:latest"
             echo "${IMAGE}:hc44"
-            if [ -n "$HCTAG" ]; then echo "${IMAGE}:${HCTAG}"; fi
             echo "${IMAGE}:sha-${SHORT}"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
-          echo "building $VER -> ${IMAGE}:latest${HCTAG:+ and :$HCTAG}"
+          echo "building $VER -> ${IMAGE}:latest"
 
       - name: Build & push
         uses: docker/build-push-action@v6
