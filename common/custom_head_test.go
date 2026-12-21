@@ -8,7 +8,7 @@ import (
 const sampleIndexPage = `<!doctype html>
 <html lang="en">
   <head>
-    <title>New API</title>
+    <title>Delta API</title>
     <script>var injectedLater = "</head>";</script>
   </head>
   <body><div id="root"></div></body>

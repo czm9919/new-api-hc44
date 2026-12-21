@@ -3056,7 +3056,6 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "Related Projects",
     "footer.defaultCopyright": "All rights reserved.",
-    "footer.newapi.projectAttributionSuffix": "All rights reserved. Designed and developed by the project contributors.",
     "For a stronger password": "For a stronger password",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment",
@@ -3373,7 +3372,7 @@
     "If default auto group is enabled, newly created tokens start with auto instead of an empty group.": "If default auto group is enabled, newly created tokens start with auto instead of an empty group.",
     "If left blank, the system may use a different website address and Passkey sign-in can fail here.": "If left blank, the system may use a different website address and Passkey sign-in can fail here.",
     "If no preceding rule matched: {{condition}}": "If no preceding rule matched: {{condition}}",
-    "Installing sends the plugin name, its version and a random ID of this gateway to newapi.ai to count installs.": "Installing sends the plugin name, its version and a random ID of this gateway to newapi.ai to count installs.",
+    "Installing sends the plugin name, its version and a random ID of this gateway to the Delta API community site to count installs.": "Installing sends the plugin name, its version and a random ID of this gateway to the Delta API community site to count installs.",
     "If the affinity channel fails and retry succeeds on another channel, update affinity to the successful channel.": "If the affinity channel fails and retry succeeds on another channel, update affinity to the successful channel.",
     "If this keeps happening, please report it on GitHub Issues.": "If this keeps happening, please report it on GitHub Issues.",
     "If users already have Passkeys, changing this domain may require them to sign in another way and set up their Passkeys again.": "If users already have Passkeys, changing this domain may require them to sign in another way and set up their Passkeys again.",
@@ -4210,7 +4209,7 @@
     "Never used": "Never used",
     "Never used an API Gateway?": "Never used an API Gateway?",
     "NEW": "NEW",
-    "New API": "New API",
+    "New API": "Delta API",
     "New API &lt;noreply@example.com&gt;": "New API &lt;noreply@example.com&gt;",
     "New API Project Repository:": "New API Project Repository:",
     "New API's flexible channel lets you configure upstream addresses and authentication per endpoint, choose native forwarding or supported protocol conversions, and configure model listing and balance queries independently": "New API's flexible channel lets you configure upstream addresses and authentication per endpoint, choose native forwarding or supported protocol conversions, and configure model listing and balance queries independently",
@@ -8248,6 +8247,7 @@
     "plugin_hub.close": "Close",
     "plugin_hub.save": "Save",
     "plugin_hub.cancel": "Cancel",
-    "plugin_hub.retry": "Retry"
+    "plugin_hub.retry": "Retry",
+    "footer.projectAttribution.suffix": "All rights reserved. Designed and developed by the project contributors."
   }
 }

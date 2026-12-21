@@ -3056,7 +3056,6 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "相关项目",
     "footer.defaultCopyright": "版权所有。",
-    "footer.newapi.projectAttributionSuffix": "版权所有，由项目贡献者设计与开发。",
     "For a stronger password": "让密码更强",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "高级自定义渠道仅对 /v1/responses 且不做协议转换的路由生效。",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "对于 2025 年 5 月 10 日之后添加的渠道，在部署时无需从模型名称中移除 \".\"",
@@ -3373,7 +3372,7 @@
     "If default auto group is enabled, newly created tokens start with auto instead of an empty group.": "如果启用默认 auto 分组，新建令牌会默认使用 auto，而不是空分组。",
     "If left blank, the system may use a different website address and Passkey sign-in can fail here.": "留空时，系统可能使用另一个网站地址，导致在当前网站无法用通行密钥登录。",
     "If no preceding rule matched: {{condition}}": "前面未命中，且 {{condition}}",
-    "Installing sends the plugin name, its version and a random ID of this gateway to newapi.ai to count installs.": "安装时会把插件标识、版本号和本网关的随机编号发给 newapi.ai，用来统计安装量。",
+    "Installing sends the plugin name, its version and a random ID of this gateway to the Delta API community site to count installs.": "安装时会把插件标识、版本号和本网关的随机编号发给 Delta API 社区站点，用来统计安装量。",
     "If the affinity channel fails and retry succeeds on another channel, update affinity to the successful channel.": "如果亲和到的渠道失败，重试到其他渠道成功后，将亲和更新到成功的渠道。",
     "If this keeps happening, please report it on GitHub Issues.": "如果问题持续出现，请到 GitHub Issues 反馈。",
     "If users already have Passkeys, changing this domain may require them to sign in another way and set up their Passkeys again.": "如果用户已经绑定过通行密钥，更改这里后，可能需要通过其他方式登录并重新绑定。",
@@ -4210,7 +4209,7 @@
     "Never used": "从未使用",
     "Never used an API Gateway?": "从未使用过 API 网关/中转 API？",
     "NEW": "新",
-    "New API": "New API",
+    "New API": "Delta API",
     "New API &lt;noreply@example.com&gt;": "New API &lt;noreply@example.com&gt;",
     "New API Project Repository:": "New API 项目仓库：",
     "New API's flexible channel lets you configure upstream addresses and authentication per endpoint, choose native forwarding or supported protocol conversions, and configure model listing and balance queries independently": "New API 的灵活接入渠道，可按接口配置上游地址与认证方式，选择原生转发或项目支持的协议转换，并独立配置模型列表和余额查询",
@@ -8365,6 +8364,7 @@
     "plugin_hub.close": "关闭",
     "plugin_hub.save": "保存",
     "plugin_hub.cancel": "取消",
-    "plugin_hub.retry": "重试"
+    "plugin_hub.retry": "重试",
+    "footer.projectAttribution.suffix": "版权所有，由项目贡献者设计与开发。"
   }
 }

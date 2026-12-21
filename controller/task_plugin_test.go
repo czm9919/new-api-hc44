@@ -573,7 +573,7 @@ export function parseTaskResult() { return {}; }
 		assert.Equal(t, "count", option.UsageProfiles[0].Schema["image_count"].Unit)
 		assert.Equal(t, "text:UO", option.Icon)
 		assert.Equal(t, []int{1990, 1991}, option.ChannelTypes)
-		assert.Equal(t, []string{"vendor", "new_api"}, option.Upstreams, "the New API channel form lists only plugins declaring new_api")
+		assert.Equal(t, []string{"vendor", "new_api"}, option.Upstreams, "the Delta API-compatible channel form lists only plugins declaring new_api")
 		assert.Equal(t, "http://localhost:9000", option.BaseURL, "the drawer prefills the normalized plugin default")
 		return
 	}
@@ -1833,9 +1833,9 @@ func TestGetTaskPluginMarketplaceSourcesDefaultWhenUnset(t *testing.T) {
 	require.NoError(t, common.Unmarshal(recorder.Body.Bytes(), &response))
 	require.True(t, response.Success)
 	require.Equal(t, []setting.TaskPluginMarketplaceSource{
-		{Name: "Official", IndexURL: "https://www.newapi.ai/api/v1/plugins/index.json"},
+		{Name: "Official", IndexURL: "https://www.delta-api.cc/api/v1/plugins/index.json"},
 		{Name: "GitHub", IndexURL: "https://raw.githubusercontent.com/QuantumNous/new-api-plugins/main/index.json"},
-		{Name: "Community", IndexURL: "https://www.newapi.ai/api/v1/community/index.json"},
+		{Name: "Community", IndexURL: setting.CommunityTaskPluginMarketplaceIndexURL},
 	}, response.Data)
 	var count int64
 	require.NoError(t, model.DB.Model(&model.Option{}).Where("key = ?", setting.TaskPluginMarketplaceSourcesKey).Count(&count).Error)
@@ -1846,7 +1846,7 @@ func TestUpdateTaskPluginMarketplaceSourcesRoundTrip(t *testing.T) {
 	setupTaskPluginMarketplaceSourcesTest(t)
 	payload := []setting.TaskPluginMarketplaceSource{
 		{Name: "Mirror", IndexURL: "https://example.com/plugins/index.json"},
-		{Name: "Official", IndexURL: "https://www.newapi.ai/api/v1/plugins/index.json"},
+		{Name: "Official", IndexURL: "https://www.delta-api.cc/api/v1/plugins/index.json"},
 	}
 	body, err := common.Marshal(payload)
 	require.NoError(t, err)
@@ -2164,7 +2164,7 @@ func TestUploadTaskPluginAppliesMarketplaceKeyRulesAndCountsCommunityInstalls(t 
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	t.Cleanup(server.Close)
-	// newapi.ai cannot be reached, so the count goes to the second site.
+	// The primary install-count endpoint cannot be reached, so the count goes to the second site.
 	unreachable, err := net.Listen("tcp", "127.0.0.1:0")
 	require.NoError(t, err)
 	unreachableURL := "http://" + unreachable.Addr().String() + "/api/v1/community/installs"
@@ -2173,7 +2173,7 @@ func TestUploadTaskPluginAppliesMarketplaceKeyRulesAndCountsCommunityInstalls(t 
 	communityPluginInstallsURLs = []string{unreachableURL, server.URL + "/api/v1/community/installs"}
 	t.Cleanup(func() { communityPluginInstallsURLs = previousInstallsURLs })
 
-	const officialURL = "https://www.newapi.ai/api/v1/plugins/index.json"
+	const officialURL = "https://www.delta-api.cc/api/v1/plugins/index.json"
 	const thirdPartyURL = "https://plugins.example.com/index.json"
 	common.OptionMapRWMutex.Lock()
 	common.OptionMap[setting.TaskPluginMarketplaceSourcesKey] = fmt.Sprintf(`[{"name":"Official","index_url":%q},{"name":"Community","index_url":%q},{"name":"Mirror","index_url":%q}]`,

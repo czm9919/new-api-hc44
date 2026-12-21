@@ -13,7 +13,7 @@ func TestSQLiteDSNKeepsConcurrencyParamsForBarePaths(t *testing.T) {
 		path string
 		want string
 	}{
-		{name: "default file name", path: "one-api.db", want: "one-api.db" + params},
+		{name: "default file name", path: "delta-api.db", want: "delta-api.db" + params},
 		{name: "bare absolute path", path: "/data/new-api.db", want: "/data/new-api.db" + params},
 		{name: "bare file URI", path: "file:/data/new-api.db", want: "file:/data/new-api.db" + params},
 		{name: "in-memory database", path: ":memory:", want: ":memory:" + params},

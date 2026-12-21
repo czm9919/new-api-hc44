@@ -1,7 +1,7 @@
 {
   "api_base": {
     "type": "string",
-    "description": "New API 站点地址（不要带 /api 后缀）",
+    "description": "Delta API 站点地址（不要带 /api 后缀）",
     "default": "http://127.0.0.1:3000",
     "hint": "例如 https://api.example.com"
   },

@@ -12,11 +12,11 @@ const (
 	TaskPluginMarketplaceSourcesKey  = "TaskPluginMarketplaceSources"
 	TaskPluginDisabledFactoryKeysKey = "TaskPluginDisabledFactoryKeys"
 
-	officialTaskPluginMarketplaceIndexURL = "https://www.newapi.ai/api/v1/plugins/index.json"
+	officialTaskPluginMarketplaceIndexURL = "https://www.delta-api.cc/api/v1/plugins/index.json"
 	githubTaskPluginMarketplaceIndexURL   = "https://raw.githubusercontent.com/QuantumNous/new-api-plugins/main/index.json"
 	// CommunityTaskPluginMarketplaceIndexURL lists plugins their authors publish
-	// on newapi.ai. Install counts go to this site only.
-	CommunityTaskPluginMarketplaceIndexURL = "https://www.newapi.ai/api/v1/community/index.json"
+	// on the Delta API community site. Install counts go there.
+	CommunityTaskPluginMarketplaceIndexURL = "https://www.delta-api.cc/api/v1/community/index.json"
 )
 
 // The kind of a marketplace source is decided by its address, never by what

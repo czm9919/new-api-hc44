@@ -54,10 +54,11 @@ type taskPluginUploadRequest struct {
 }
 
 // communityPluginInstallsURLs receive the install count of a plugin installed
-// from the built-in community source, tried in order: www.newapi.ai, then the
-// backup site www.newapi.pro when newapi.ai does not answer. Both
-// sites count into the same list. Tests point them at local servers.
+// from the built-in community source. The primary endpoint is the Delta API
+// community service; the upstream endpoints are kept as fallback so community
+// plugins published there still get counted. Tests point them at local servers.
 var communityPluginInstallsURLs = []string{
+	"https://www.delta-api.cc/api/v1/community/installs",
 	"https://www.newapi.ai/api/v1/community/installs",
 	"https://www.newapi.pro/api/v1/community/installs",
 }

@@ -385,8 +385,8 @@ func TestForeignOrMisplacedCredentialsNeverLeave(t *testing.T) {
 		key         string
 		channelType int
 	}{
-		"another plugin's credential":       {key: taskCredentialLine(t, "someone-else", "tok-1", "acct-1", 0), channelType: constant.ChannelTypeTaskPlugin},
-		"a credential on a New API channel": {key: taskCredentialLine(t, "task-cred-owner", "tok-1", "acct-1", 0), channelType: constant.ChannelTypeNewAPI},
+		"another plugin's credential":                    {key: taskCredentialLine(t, "someone-else", "tok-1", "acct-1", 0), channelType: constant.ChannelTypeTaskPlugin},
+		"a credential on a Delta API-compatible channel": {key: taskCredentialLine(t, "task-cred-owner", "tok-1", "acct-1", 0), channelType: constant.ChannelTypeNewAPI},
 	} {
 		t.Run(name, func(t *testing.T) {
 			info := credentialTaskInfo(upstream.URL, tc.key, tc.channelType)
@@ -427,7 +427,7 @@ func TestStaticKeysKeepTheirBehavior(t *testing.T) {
 
 	gateway := upstream.sent(t, "/tasks/up-60")
 	assert.Equal(t, "Bearer sk-static", gateway.Header.Get("X-Seen-Auth"))
-	assert.Empty(t, gateway.Header.Get("X-Signature"), "a New API channel is another gateway, never signed")
+	assert.Empty(t, gateway.Header.Get("X-Signature"), "a Delta API-compatible channel is another gateway, never signed")
 	assert.NotContains(t, gateway.RawQuery, "signed")
 }
 
